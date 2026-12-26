@@ -1,0 +1,111 @@
+<p align="center">
+  <img src="docs/icon.png" width="128" alt="Polka icon: a white cat leaning into a black tile">
+</p>
+
+<h1 align="center">Polka</h1>
+
+<p align="center">
+  A small, quiet bookmark manager for the Mac.<br>
+  Your links stay on your computer. A cat looks after the shelf.
+</p>
+
+<p align="center">
+  <a href="https://github.com/samurinmidjorney/polka/releases/latest"><b>Download for macOS 26</b></a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/all-dark.png">
+  <img src="docs/all-light.png" alt="Polka window with a grid of saved pages">
+</picture>
+
+*Polka* (полка) means "shelf".
+
+## What it does
+
+**Save**
+- One click in Chrome, or paste or drop a link into the window.
+- Every page gets a screenshot, its text and an offline PDF copy, so it survives when the site does not.
+- Brings in bookmarks from Chrome, Safari and X, or from any browser through a bookmark file (HTML, CSV, JSON).
+
+**Sort**
+- A model of your choice suggests tags, a short description and a folder. Nothing is applied until you agree.
+- Folders inside folders, with descriptions, colours and more than 5,000 icons. One bookmark can live in several folders.
+- Smart folders collect bookmarks by rules: tag, site, text, date, unread and more.
+- Similar tags can be merged in one go.
+
+**Find**
+- Search looks through titles, notes, highlights and the full text of saved pages.
+- Ask a question in plain words and get an answer with the bookmarks it came from.
+- Forgotten bookmarks come back a few at a time. Dead links are found for you.
+
+**And also**
+- Notes, highlights, reminders and an unread list.
+- Two way sync with Chrome bookmarks. Safari bookmarks and the Reading List are read every five minutes.
+- Hidden folders behind Touch ID.
+- An MCP server, so Claude, Codex and other agents can search your bookmarks.
+- Light and dark themes. English, Українська, 简体中文, Русский.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/chat-dark.png">
+  <img src="docs/chat-light.png" alt="A question about typefaces answered from saved bookmarks">
+</picture>
+
+## Install
+
+1. Download the `.dmg` file from [Releases](https://github.com/samurinmidjorney/polka/releases/latest) and drag Polka to Applications.
+2. Open it. macOS will say that it cannot check the app: Polka is not signed with a paid Apple developer account.
+3. Go to **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. You only do this once.
+
+Needs macOS 26 or later. Works on Apple silicon and Intel.
+
+### Chrome extension
+
+The extension comes with the app. In Polka open **Settings → Browser → Chrome extension**, press **Install…** and follow the three steps. Then click the cat in the toolbar to save a page.
+
+## Models
+
+Polka works without any model. If you want tags, descriptions and answers, pick one in Settings:
+
+| Where it runs | Options |
+|---|---|
+| On your Mac | Ollama, LM Studio |
+| Through an app you already use | Codex CLI, Antigravity CLI |
+| Through an API key | Claude, OpenAI, Gemini, OpenRouter, DeepSeek, OpenCode, or any compatible address |
+
+## Privacy
+
+- No account, no analytics, no server of ours.
+- Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Polka`, in a plain SQLite database and ordinary files.
+- API keys are kept in the macOS Keychain.
+- Polka goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
+- Hidden folders are never shown to models, agents or Chrome.
+
+## Build it yourself
+
+You need Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+
+```bash
+brew install xcodegen
+sh Tools/build.sh     # builds the app and runs the tests
+sh Tools/release.sh   # makes the disk image in build/
+```
+
+The app is written in Swift 6 and SwiftUI and has no third party packages. Comments in the code are in Russian.
+
+| Folder | What is inside |
+|---|---|
+| `App/Core` | Models, database, search, rules, imports |
+| `App/Services` | Library, page capture, models, browser sync, MCP server |
+| `App/Views` | Interface and the cat |
+| `ChromeExtension` | The extension, plain JavaScript |
+| `Tests` | Tests for everything except the views |
+
+## Feedback
+
+Ideas, wishes and bug reports are welcome: write to [polka@samurin.anonaddy.me](mailto:polka@samurin.anonaddy.me) or open an issue.
+
+## Licence
+
+[MIT](LICENSE) © Samurin Roman
+
+Icons by [Tabler Icons](https://tabler.io/icons), MIT. The websites in the pictures are invented.

@@ -1,0 +1,44 @@
+{
+  "name": {
+    "message": "保存到 Polka"
+  },
+  "description": {
+    "message": "将当前网页或链接保存到这台 Mac 上的 Polka 应用。"
+  },
+  "saved": {
+    "message": "已保存到 Polka"
+  },
+  "known": {
+    "message": "Polka 中已有"
+  },
+  "failed": {
+    "message": "无法保存"
+  },
+  "unsupported": {
+    "message": "无法保存此页面"
+  },
+  "saveLink": {
+    "message": "将链接保存到 Polka"
+  },
+  "saveHighlight": {
+    "message": "将选中内容保存到 Polka"
+  },
+  "highlighted": {
+    "message": "所选内容已保存到 Polka"
+  },
+  "closed": {
+    "message": "Polka 未打开"
+  },
+  "saving": {
+    "message": "正在保存…"
+  },
+  "show": {
+    "message": "在 Polka 中显示"
+  },
+  "open": {
+    "message": "打开 Polka 并保存"
+  },
+  "again": {
+    "message": "请打开 Polka 后重试"
+  }
+}

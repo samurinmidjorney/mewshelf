@@ -1,0 +1,115 @@
+import SwiftUI
+
+enum ActiveSheet: Identifiable {
+    case add(String)
+    case folder(Folder, isNew: Bool)
+    case mergeTags
+    case renameTag(String)
+    case remind([String])
+    var id: String {
+        switch self {
+        case .add: "add"
+        case .folder(let f, _): "folder-\(f.id)"
+        case .mergeTags: "merge"
+        case .renameTag(let t): "tag-\(t)"
+        case .remind(let ids): "remind-\(ids.joined())"
+        }
+    }
+}
+
+@Observable
+final class AppState {
+    var scope: Scope = .all { didSet { if scope != oldValue { selection = []; query = "" } } }
+    /// Выбранное держим только среди того, что видно: иначе ⌫ удалила бы и спрятанное поиском.
+    var query = "" { didSet { if query != oldValue { selection = [] } } }
+    var selection: Set<String> = []
+    var anchor: String?
+    /// Куда прокрутить список. Меняется только при выборе стрелками, щелчок список не двигает.
+    var scrollTarget: String?
+    var sheet: ActiveSheet?
+    /// Место в списке, где стояла удалённая закладка: стрелки продолжают оттуда, а не с начала.
+    @ObservationIgnored private var place: Int?
+    /// Главное окно. По нему видно, что ⌘⌫ нажали именно в нём, а не в настройках.
+    @ObservationIgnored weak var window: NSWindow?
+    var focusSearch = 0
+    /// Сколько закладок добавлено с запуска. По нему кот узнаёт о новых.
+    var saved = 0
+    /// Первый запуск: кот большой и посреди окна.
+    var isWelcoming = Welcome.isNeeded()
+    /// Кот ждёт ответ в чате, поэтому на полке его нет.
+    var isCatInChat = false
+    var importing = false
+    var exporting = false
+    var folderToDelete: Folder?
+    /// Не запоминаем между запусками, чтобы закладки не «пропадали» без видимой причины.
+    var filter = ReadFilter.all { didSet { if filter != oldValue { selection = [] } } }
+    /// Панель справа открывает и закрывает только человек, поэтому сетка не перестраивается сама.
+    var showsDetails: Bool { didSet { UserDefaults.standard.set(showsDetails, forKey: "view.details") } }
+    var sort: SortOrder { didSet { UserDefaults.standard.set(sort.rawValue, forKey: "view.sort") } }
+    var isList: Bool { didSet { UserDefaults.standard.set(isList, forKey: "view.list") } }
+    var expanded: Set<String> { didSet { UserDefaults.standard.set(Array(expanded), forKey: "view.expanded") } }
+
+    init() {
+        showsDetails = UserDefaults.standard.bool(forKey: "view.details")
+        sort = SortOrder(rawValue: UserDefaults.standard.string(forKey: "view.sort") ?? "") ?? .new
+        isList = UserDefaults.standard.bool(forKey: "view.list")
+        expanded = Set(UserDefaults.standard.stringArray(forKey: "view.expanded") ?? [])
+    }
+
+    var folderID: String? { if case .folder(let id) = scope { id } else { nil } }
+    var tag: String? { if case .tag(let tag) = scope { tag } else { nil } }
+
+    func click(_ id: String, in visible: [Bookmark]) {
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.command) {
+            if selection.remove(id) == nil { selection.insert(id) }
+            anchor = id
+        } else if flags.contains(.shift), let anchor, let a = visible.firstIndex(where: { $0.id == anchor }),
+                  let b = visible.firstIndex(where: { $0.id == id }) {
+            selection = Set(visible[min(a, b)...max(a, b)].map(\.id))
+        } else {
+            selection = [id]
+            anchor = id
+        }
+    }
+
+    /// Удаляет выбранное из того, что сейчас в списке.
+    func deleteSelection(in visible: [Bookmark], _ library: Library) {
+        let ids = selection.intersection(visible.map(\.id))
+        guard !ids.isEmpty else { return }
+        place = visible.firstIndex { ids.contains($0.id) }
+        selection = []
+        library.delete(ids)
+    }
+
+    /// Показывает закладку в списке, что бы ни было включено до этого.
+    func reveal(_ id: String, in scope: Scope) {
+        self.scope = scope
+        (filter, query) = (.all, "")
+        (selection, anchor, scrollTarget) = ([id], id, id)
+    }
+
+    /// Тег переименовали или вложили в другой: открытый список остаётся на нём.
+    func follow(_ old: String, to new: String) {
+        guard let tag, TagTools.isInside(tag, old), !(TagTools.isInside(new, old) && TagTools.isInside(tag, new)) else { return }
+        scope = .tag(new + tag.dropFirst(old.count))
+    }
+
+    func step(_ delta: Int, in visible: [Bookmark]) {
+        guard !visible.isEmpty else { return }
+        let current = visible.firstIndex { $0.id == anchor && selection.contains($0.id) }
+        let next = current.map { min(max($0 + delta, 0), visible.count - 1) } ?? min(place ?? 0, visible.count - 1)
+        place = nil
+        selection = [visible[next].id]
+        anchor = visible[next].id
+        scrollTarget = anchor
+    }
+}
+
+func applyTheme(_ theme: String) {
+    NSApp.appearance = switch theme {
+    case "light": NSAppearance(named: .aqua)
+    case "dark": NSAppearance(named: .darkAqua)
+    default: nil
+    }
+}

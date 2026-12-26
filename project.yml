@@ -1,0 +1,61 @@
+name: Polka
+options:
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    MARKETING_VERSION: "0.5.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_LANGUAGE: en
+    SWIFT_EMIT_LOC_STRINGS: YES
+targets:
+  Polka:
+    type: application
+    platform: macOS
+    sources: [App, { path: ChromeExtension, type: folder, buildPhase: resources }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.polka.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: NO
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Polka
+        CFBundleName: Polka
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, ru, uk, zh-Hans]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        LSApplicationCategoryType: public.app-category.productivity
+        NSHumanReadableCopyright: © 2026 Samurin Roman. MIT License
+        ATSApplicationFontsPath: .
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoadsInWebContent: true
+          NSAllowsLocalNetworking: true
+        CFBundleURLTypes:
+          - CFBundleURLName: local.polka.app
+            CFBundleURLSchemes: [polka]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: local.polka.item
+            UTTypeDescription: Закладка Полки
+            UTTypeConformsTo: [public.data]
+  PolkaTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests, App/Core, App/Services/Library.swift, App/Services/AI.swift, App/Services/Assistant.swift, App/Services/CommandLineTool.swift, App/Services/AgentServer.swift, App/Services/Browsers.swift, App/Services/Bridge.swift, App/Services/ChromeExtension.swift]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.polka.tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Polka:
+    build: { targets: { Polka: all, PolkaTests: [test] } }
+    test: { targets: [PolkaTests] }

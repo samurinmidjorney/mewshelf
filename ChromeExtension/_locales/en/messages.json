@@ -1,0 +1,44 @@
+{
+  "name": {
+    "message": "Save to Polka"
+  },
+  "description": {
+    "message": "Saves the open page or a link to the Polka app on this Mac."
+  },
+  "saved": {
+    "message": "Saved to Polka"
+  },
+  "known": {
+    "message": "Already in Polka"
+  },
+  "failed": {
+    "message": "Could not save"
+  },
+  "unsupported": {
+    "message": "This page cannot be saved"
+  },
+  "saveLink": {
+    "message": "Save link to Polka"
+  },
+  "saveHighlight": {
+    "message": "Save selection to Polka"
+  },
+  "highlighted": {
+    "message": "Selection saved to Polka"
+  },
+  "closed": {
+    "message": "Polka is not open"
+  },
+  "saving": {
+    "message": "Saving…"
+  },
+  "show": {
+    "message": "Show in Polka"
+  },
+  "open": {
+    "message": "Open Polka and save"
+  },
+  "again": {
+    "message": "Open Polka and try again"
+  }
+}

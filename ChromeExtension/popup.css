@@ -1,0 +1,46 @@
+:root { color-scheme: light dark; --ink: #141414; --soft: #6e6e73; --pane: #fff; }
+@media (prefers-color-scheme: dark) { :root { --ink: #f5f5f5; --soft: #98989d; --pane: #1c1c1e; } }
+
+body { width: 256px; margin: 0; padding: 20px 20px 16px; box-sizing: border-box; background: var(--pane); color: var(--ink); font: 13px/18px system-ui; text-align: center; -webkit-user-select: none; user-select: none; }
+svg { display: block; width: 156px; height: 113px; margin: 0 auto 14px; overflow: visible; fill: var(--ink); }
+h1 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
+p { margin: 2px 0 0; min-height: 18px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Место под кнопку есть сразу, чтобы окошко не прыгало. */
+button:empty { visibility: hidden; }
+button { display: block; margin-top: 14px; width: 100%; height: 32px; border: 0; border-radius: 9px; background: var(--ink); color: var(--pane); font: 500 13px system-ui; }
+button:hover { opacity: 0.86; }
+button:focus-visible { outline: 2px solid var(--soft); outline-offset: 2px; }
+
+#tail { fill: none; stroke: var(--ink); stroke-width: 2.8; stroke-linecap: round; transform-origin: 26px 22.6px; }
+#eyes { fill: var(--pane); transition: transform 0.18s ease-out; }
+#smile { fill: none; stroke: var(--pane); stroke-width: 1.7; stroke-linecap: round; visibility: hidden; }
+#cat { transform-origin: 17px 26px; }
+#page { visibility: hidden; }
+
+/* Кот выныривает из-за полки, как в приложении. */
+#shelf { transform-origin: 12.5px 28.5px; animation: grow 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+#cat { animation: rise 0.42s 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes rise { from { transform: translateY(26px); } }
+
+/* Пока страница не дошла, кот ждёт её слева. */
+body[data-state="saving"] #eyes, body[data-state="saved"] #eyes, body[data-state="highlighted"] #eyes { transform: translate(-2px, -1.4px); }
+
+/* Страница встаёт на полку рядом с котом, и он доволен. */
+.landed #page { visibility: visible; animation: fall 0.34s cubic-bezier(0.5, 0, 0.9, 0.6) both, settle 0.3s 0.34s ease-out; transform-origin: -8px 26.4px; }
+.landed #cat { animation: hop 0.5s 0.36s ease-out; }
+.landed #shelf { animation: dip 0.36s 0.34s ease-out; }
+.happy #eyes { visibility: hidden; }
+.happy #smile { visibility: visible; }
+.happy #tail { animation: wag 0.5s 3 ease-in-out; }
+@keyframes fall { from { transform: translateY(-46px) rotate(24deg); } }
+@keyframes settle { 0% { transform: scale(1.14, 0.8); } 55% { transform: scale(0.95, 1.07); } }
+@keyframes hop { 0% { transform: scale(1.06, 0.9); } 45% { transform: translateY(-3px) scale(0.97, 1.05); } }
+@keyframes dip { 30% { transform: translateY(1px); } }
+@keyframes wag { 50% { transform: rotate(9deg); } }
+
+/* Не вышло: уши грустно не повесишь, поэтому кот качает головой. */
+body[data-state="failed"] #cat, body[data-state="unsupported"] #cat { animation: shake 0.5s ease-out; }
+@keyframes shake { 20%, 60% { transform: translateX(-1.4px); } 40%, 80% { transform: translateX(1.4px); } }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

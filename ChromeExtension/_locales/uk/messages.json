@@ -1,0 +1,44 @@
+{
+  "name": {
+    "message": "Зберегти в Polka"
+  },
+  "description": {
+    "message": "Зберігає відкриту сторінку або посилання в застосунок Polka на цьому Mac."
+  },
+  "saved": {
+    "message": "Збережено в Polka"
+  },
+  "known": {
+    "message": "Уже є в Polka"
+  },
+  "failed": {
+    "message": "Не вдалося зберегти"
+  },
+  "unsupported": {
+    "message": "Цю сторінку не можна зберегти"
+  },
+  "saveLink": {
+    "message": "Зберегти посилання в Polka"
+  },
+  "saveHighlight": {
+    "message": "Зберегти виділене в Polka"
+  },
+  "highlighted": {
+    "message": "Виділення збережено в Polka"
+  },
+  "closed": {
+    "message": "Polka закрита"
+  },
+  "saving": {
+    "message": "Зберігаю…"
+  },
+  "show": {
+    "message": "Показати в Polka"
+  },
+  "open": {
+    "message": "Відкрити Polka і зберегти"
+  },
+  "again": {
+    "message": "Відкрий Polka і спробуй ще раз"
+  }
+}
