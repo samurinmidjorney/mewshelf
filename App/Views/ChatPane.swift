@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Вопросы к своим закладкам. Ответ всегда идёт вместе со страницами, на которых он держится.
+/// Вопросы к своим закладкам и просьбы. Ответ всегда идёт вместе со страницами, на которых он держится, а просьба ждёт согласия.
 struct ChatPane: View {
     @Environment(Assistant.self) private var assistant
     @Environment(Library.self) private var library
@@ -22,12 +22,13 @@ struct ChatPane: View {
             if assistant.messages.isEmpty { empty } else { talk }
             input
         }
+        .overlay(alignment: .top) { ToastView(edge: .top).padding(.top, 68) }
         .onAppear { focused = true }
     }
 
     private var examples: [String] {
         let tag = library.shareableTags.max { ($0.value, $1.key) < ($1.value, $0.key) }?.key
-        return [tag.map { tr("Что у меня есть про \(TagTools.name($0))?") }, tr("Что сохранено за последнюю неделю?"), tr("Какие закладки пригодятся для нового проекта?")].compactMap { $0 }
+        return [tag.map { tr("Что у меня есть про \(TagTools.name($0))?") }, tr("Что сохранено за последнюю неделю?"), tr("Разложи закладки по папкам")].compactMap { $0 }
     }
 
     @ViewBuilder private var empty: some View { if library.bookmarks.isEmpty { nothing } else { hello } }
@@ -52,6 +53,7 @@ struct ChatPane: View {
             Icon("message-circle", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.xs)
             Text("Спроси о том, что уже сохранено").font(.system(size: 15, weight: .medium))
             Text("Модель прочитает подходящие закладки, твои заметки и выделения и покажет, откуда взяла ответ").foregroundStyle(Color.ink2)
+            Text("Ещё можно попросить создать папки, разложить закладки, поменять теги или заново проверить сайт").foregroundStyle(Color.ink2)
             VStack(spacing: 6) { ForEach(examples, id: \.self) { q in Button(q) { assistant.ask(q) }.buttonStyle(.pill) } }.padding(.top, Space.m)
                 .disabled(!organizer.settings.isReady)
             if !organizer.settings.isReady { Button("Выбрать модель…") { openSettings() }.buttonStyle(.primaryPill).padding(.top, Space.s) }
@@ -74,6 +76,10 @@ struct ChatPane: View {
                 .background(Color.selected, in: .rect(cornerRadius: Radius.pane)).frame(maxWidth: .infinity, alignment: .trailing).padding(.leading, 80)
             if let answer = message.answer {
                 Text(Self.rich(answer)).font(.system(size: 14)).lineSpacing(3).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+                if let proposal = message.proposal { ProposalCard(message: message, proposal: proposal) }
+                if !message.visited.isEmpty {
+                    HStack(spacing: 6) { Icon("world", size: 14); Text("Проверено сейчас: \(message.visited.map(Self.short).joined(separator: ", "))").lineLimit(2) }.font(.small).foregroundStyle(Color.ink2)
+                }
                 let sources = message.sources.compactMap(library.bookmark)
                 if !sources.isEmpty {
                     VStack(spacing: 1) { ForEach(sources) { SourceRow(bookmark: $0) } }.padding(.horizontal, -Space.s)
@@ -92,6 +98,11 @@ struct ChatPane: View {
         }
     }
 
+    private static func short(_ address: String) -> String {
+        let path = URL(string: address)?.path() ?? "/"
+        return URLTools.host(address) + (path == "/" ? "" : path)
+    }
+
     /// Модели любят **жирный** и `код`. Ссылки убираем: их текст мог прийти с чужой страницы.
     private static func rich(_ answer: String) -> AttributedString {
         guard var text = try? AttributedString(markdown: answer, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)) else { return AttributedString(answer) }
@@ -101,7 +112,7 @@ struct ChatPane: View {
 
     private var input: some View {
         HStack(alignment: .bottom, spacing: Space.s) {
-            TextField("Спроси что угодно о своих закладках", text: $text, axis: .vertical).textFieldStyle(.plain).lineLimit(1...6).focused($focused)
+            TextField("Спроси о закладках или попроси что-нибудь сделать", text: $text, axis: .vertical).textFieldStyle(.plain).lineLimit(1...6).focused($focused)
                 .onSubmit(send).padding(.vertical, 6)
             if assistant.isWorking { IconButton("player-stop", tr("Остановить"), size: 28) { if let question = assistant.stop(), text.isEmpty { text = question } } } else {
                 Button(action: send) { Icon("arrow-up", size: 16).foregroundStyle(isBlank ? Color.ink2 : .onInk).frame(width: 28, height: 28).background(isBlank ? Color.selected : .ink, in: .rect(cornerRadius: Radius.control)) }
@@ -111,9 +122,11 @@ struct ChatPane: View {
         .padding(.leading, Space.m).padding(6)
         .background(Color.card, in: .rect(cornerRadius: Radius.card)).overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.line) }
         .frame(maxWidth: 720).padding(.horizontal, Space.xl).padding(.vertical, Space.l)
-        .disabled(library.bookmarks.isEmpty).opacity(library.bookmarks.isEmpty ? 0.5 : 1)
+        .disabled(isOff).opacity(isOff ? 0.5 : 1)
     }
 
+    /// В пустой библиотеке спрашивать не о чем, но папки завести уже можно.
+    private var isOff: Bool { library.bookmarks.isEmpty && !organizer.settings.isReady }
     private var isBlank: Bool { text.allSatisfy(\.isWhitespace) }
 
     private func send() {
@@ -127,17 +140,26 @@ struct ChatPane: View {
 private struct Waiting: View {
     let since: Date
     @Environment(AppState.self) private var state
+    @Environment(Assistant.self) private var assistant
     @AppStorage("mascot.color") private var color: FolderColor?
     @State private var isLong = false
+
+    private var label: String {
+        switch assistant.stage {
+        case .reading: tr("Читаю закладки…")
+        case .opening(let host): tr("Открываю \(host)…")
+        case .sorting(let done, let all): tr("Раскладываю: \(done) из \(all)")
+        }
+    }
 
     var body: some View {
         Group {
             if isLong {
                 // Над котом летает закладка, ей нужно место.
-                VStack(spacing: Space.m) { WaitingCat(color: color).padding(.top, 32).accessibilityHidden(true); Text("Читаю закладки…").foregroundStyle(Color.ink2) }
+                VStack(spacing: Space.m) { WaitingCat(color: color).padding(.top, 32).accessibilityHidden(true); Text(label).foregroundStyle(Color.ink2) }
                     .frame(maxWidth: .infinity).transition(.opacity)
             } else {
-                HStack(spacing: Space.s) { ProgressView().controlSize(.small); Text("Читаю закладки…").foregroundStyle(Color.ink2) }
+                HStack(spacing: Space.s) { ProgressView().controlSize(.small); Text(label).foregroundStyle(Color.ink2) }
             }
         }
         .task {

@@ -32,10 +32,12 @@
 - Folders inside folders, with descriptions, colours and more than 5,000 icons. Drag them into any order. One bookmark can live in several folders.
 - Smart folders collect bookmarks by rules: tag, site, text, date, unread and more.
 - Similar tags can be merged in one go.
+- Tell the chat what to do: create folders, sort bookmarks, change tags, set a reminder, delete. It shows the list first and waits for your yes.
 
 **Find**
 - Search looks through titles, notes, highlights and the full text of saved pages.
 - Ask a question in plain words and get an answer with the bookmarks it came from.
+- Ask it to check a saved site: Polka opens the page again and answers only from what it says.
 - Forgotten bookmarks come back a few at a time. Dead links are found for you.
 
 **And also**

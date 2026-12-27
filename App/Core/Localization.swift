@@ -26,12 +26,29 @@ enum AppLanguage {
         for question in questions.reversed() {
             let isLatin = question.unicodeScalars.allSatisfy { !$0.properties.isAlphabetic || $0.value < 0x250 }
             if isLatin, question.split(whereSeparator: \.isWhitespace).count < 3 { continue }
+            // «Перемести папку Icons в Home»: названия на латинице сбивают с толку. Русский от украинского отличают буквы.
+            if let cyrillic = cyrillic(question) { return cyrillic }
             let recognizer = NLLanguageRecognizer()
             recognizer.languageConstraints = [.russian, .ukrainian, .english, .simplifiedChinese]
             recognizer.processString(question)
             if let found = recognizer.dominantLanguage?.rawValue, all.contains(where: { $0.0 == found }) { return found }
         }
         return current
+    }
+
+    private static func cyrillic(_ text: String) -> String? {
+        let words = text.lowercased().split { !$0.isLetter }.filter { $0.unicodeScalars.allSatisfy { (0x400...0x52F).contains($0.value) } }
+        guard words.count > 1 else { return nil }
+        if words.contains(where: { $0.contains { "іїєґ".contains($0) } }) { return "uk" }
+        if words.contains(where: { $0.contains { "ыэъё".contains($0) } }) { return "ru" }
+        // Просьбы короткие, и распознавание ошибается: «Перемести папку» оно считает украинским. Узнаём их по глаголу.
+        func has(_ stems: [String]) -> Bool { words.contains { w in stems.contains { w.hasPrefix($0) } } }
+        if has(["созда", "сдела", "удал", "убер", "перемест", "перелож", "полож", "найд", "добав", "откро", "сохран", "напомн", "отмет", "постав", "зайд", "провер"]) { return "ru" }
+        let recognizer = NLLanguageRecognizer()
+        recognizer.languageConstraints = [.russian, .ukrainian]
+        recognizer.processString(words.joined(separator: " "))
+        // Букв, которые есть только в одном из языков, нет: украинский берём, лишь если он почти наверняка.
+        return (recognizer.languageHypotheses(withMaximum: 2)[.ukrainian] ?? 0) > 0.9 ? "uk" : "ru"
     }
 
     /// Как назвать модели язык ответа. Вопрос может быть и на языке, которого в Полке нет.

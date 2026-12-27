@@ -65,16 +65,34 @@ final class PageCapture: NSObject, WKNavigationDelegate {
         try await Task.sleep(for: .seconds(1.2))
         let info = try? await script(Self.metadata, seconds: 4) as? [String: String]
         let title = info?["title"] ?? web.title ?? ""
-        if title.range(of: "^(just a moment|attention required|access denied|один момент|зачекайте|трохи зачекайте|请稍候|verifying you are human|vercel security checkpoint)",
-                       options: [.regularExpression, .caseInsensitive]) != nil {
-            throw CaptureError("Сайт просит пройти проверку на робота")
-        }
+        if Self.isRobotCheck(title) { throw CaptureError("Сайт просит пройти проверку на робота") }
         var image = try await snapshot()
         for _ in 0..<2 where Self.looksEmpty(image) {
             try await Task.sleep(for: .seconds(2.5))
             image = try await snapshot()
         }
         return CapturedPage(image: image, title: title, summary: info?["summary"] ?? "", text: info?["text"] ?? "")
+    }
+
+    /// Только текст и ссылки, без снимка: так чат заново смотрит, что сейчас на странице.
+    func read(_ url: URL) async throws -> SitePage {
+        try await load(url)
+        guard status < 400 else { throw status == 404 || status == 410 ? CaptureError("Страница не найдена (\(status))", gone: true) : CaptureError("Сайт ответил ошибкой \(status)") }
+        _ = try? await script(Self.settle, seconds: 5)
+        _ = try? await script(Self.closeBanners, seconds: 3)
+        // Многие сайты дорисовывают текст уже после загрузки.
+        var info = try? await script(Self.metadata, seconds: 4) as? [String: String]
+        for _ in 0..<3 where (info?["text"] ?? "").count < 200 {
+            try await Task.sleep(for: .seconds(1))
+            info = (try? await script(Self.metadata, seconds: 4) as? [String: String]) ?? info
+        }
+        if Self.isRobotCheck(info?["title"] ?? web.title ?? "") { throw CaptureError("Сайт просит пройти проверку на робота") }
+        let links = (try? await script(Self.links, seconds: 3) as? [[String]]) ?? []
+        return SitePage(text: info?["text"] ?? "", links: links.filter { $0.count == 2 }.map { .init(title: $0[0], url: $0[1]) })
+    }
+
+    private static func isRobotCheck(_ title: String) -> Bool {
+        title.range(of: "^(just a moment|attention required|access denied|один момент|зачекайте|трохи зачекайте|请稍候|verifying you are human|vercel security checkpoint)", options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Вся страница целиком в PDF. Сначала прокручиваем, чтобы подгрузились картинки ниже первого экрана.
@@ -233,6 +251,19 @@ final class PageCapture: NSObject, WKNavigationDelegate {
       if ((s.position === 'fixed' || s.position === 'sticky') && name.test(e.id + ' ' + e.className + ' ' + (e.getAttribute('aria-label') || ''))) e.style.setProperty('display', 'none', 'important');
     }
     return true;
+    """
+
+    /// Ссылки на другие страницы того же сайта. Выход, корзину и файлы не трогаем.
+    private static let links = """
+    const seen = new Set([location.href.split('#')[0]]), list = [];
+    for (const a of document.querySelectorAll('a[href]')) {
+      if (a.host !== location.host || !/^https?:$/.test(a.protocol)) continue;
+      const url = a.href.split('#')[0], title = (a.innerText || a.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim();
+      if (!title || seen.has(url) || /log-?out|sign-?out|delete|remove|unsubscribe|cart|checkout/i.test(url) || /\\.(zip|dmg|pdf|exe|pkg|png|jpe?g|mp4)$/i.test(a.pathname)) continue;
+      seen.add(url); list.push([title.slice(0, 80), url]);
+      if (list.length >= 80) break;
+    }
+    return list;
     """
 
     private static let metadata = """

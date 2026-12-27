@@ -34,6 +34,14 @@ final class AppModel {
         x = XImport(library: library)
         agents = AgentServer(library: library)
         assistant = Assistant(library: library, settings: settings)
+        assistant.visit = { address in
+            guard let url = URL(string: address) else { throw CaptureError("Сайт не найден") }
+            let page = PageCapture()
+            defer { page.close() }
+            return try await page.read(url)
+        }
+        assistant.onRemind = { [reminders] in Task { await reminders.allow() } }
+        assistant.onFolders = { [state] in state.expanded.formUnion($0) }
         connect()
         captures.onFinished = { [organizer, settings] id in
             guard settings.automatic, settings.isReady, let b = library.bookmark(id), b.organizedAt == nil, !library.isSecret(b) else { return }
@@ -320,7 +328,8 @@ struct RootView: View {
         .ignoresSafeArea()
         .background { WindowReader { state.window = $0 } }
         .frame(minWidth: 900, minHeight: 560)
-        .overlay(alignment: .bottom) { ToastView().padding(.bottom, model.organizer.lastError == nil ? Space.xl : 84) }
+        // В чате внизу поле ввода и кнопки согласия, поэтому там сообщение показывается сверху.
+        .overlay(alignment: .bottom) { if state.scope != .chat { ToastView().padding(.bottom, model.organizer.lastError == nil ? Space.xl : 84) } }
         .dropDestination(for: DragItem.self) { items, _ in
             for case .link(let url) in items {
                 if url.isFileURL { model.importFile(url) } else { library.add([url.absoluteString], folderID: state.folderID, tag: state.tag) }
@@ -406,6 +415,7 @@ private struct FolderRemoval: ViewModifier {
 }
 
 struct ToastView: View {
+    var edge = Edge.bottom
     @Environment(Library.self) private var library
     var body: some View {
         ZStack {
@@ -419,7 +429,7 @@ struct ToastView: View {
                 .font(.base).foregroundStyle(Color.onInk)
                 .padding(.horizontal, Space.l).frame(height: 36)
                 .background(Color.ink, in: .capsule)
-                .transition(.move(edge: .bottom).combined(with: .opacity)).id(toast.id)
+                .transition(.move(edge: edge).combined(with: .opacity)).id(toast.id)
             }
         }
         .animation(.snappy(duration: 0.25), value: library.toast?.id)

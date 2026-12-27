@@ -377,7 +377,8 @@ final class Library {
     struct Choice {
         /// otherTime: за эти дни закладки есть, но подходящие по словам сохранены в другое время.
         /// pointed: спросили про закладку из прошлого ответа, например «а подробнее про вторую?».
-        enum Reason { case all, matching, period, otherTime, emptyPeriod, newest, pointed }
+        /// visited: страницы только что открыли заново.
+        enum Reason { case all, matching, period, otherTime, emptyPeriod, newest, pointed, visited }
         var pages: [Bookmark], reason: Reason
         /// Сколько закладок подходит всего: показать модели можно не все.
         var total: Int
@@ -388,7 +389,8 @@ final class Library {
     func choose(for question: String, words: [String], tags: [String], period: Range<Date>?, earlier: [String] = [], limit: Int = 12) -> Choice {
         let items = shareable.sorted { $0.createdAt > $1.createdAt }
         // Слова из самого вопроса помогают, когда модель не подсказала, что искать. Короткие вроде «у» и «про» только мешают.
-        let own = SearchTools.words(question).map { $0.trimmingCharacters(in: .punctuationCharacters) }.filter { $0.count > 3 || SearchTools.isSolid($0) }
+        // Когда спросили о днях, «last month» и «save» не тема: по ним находились посторонние страницы.
+        let own = period != nil ? SearchTools.topic(question) : SearchTools.words(question).map { $0.trimmingCharacters(in: .punctuationCharacters) }.filter { $0.count > 3 || SearchTools.isSolid($0) }
         func matching(_ list: [Bookmark]) -> [Bookmark] {
             let found = words.isEmpty && tags.isEmpty ? [] : relevant(to: words, tags: tags, among: list, limit: .max)
             return found.isEmpty && !own.isEmpty ? relevant(to: own, among: list, limit: .max) : found
@@ -681,10 +683,16 @@ final class Library {
         show(before.count == 1 ? tr("Предложение принято") : tr("Принято предложений: \(before.count)")) { [self] in
             restore(before)
             // Папки, которые появились вместе с этими предложениями, уходят, если в них ничего не положили.
-            let empty = made.filter { id in !allBookmarks.contains { $0.folderIDs.contains(id) } && !allFolders.contains { $0.parentID == id } }
-            guard !empty.isEmpty, write({ try store.deleteFolders(empty) }) else { return }
-            allFolders.removeAll { empty.contains($0.id) }
+            dropEmpty(made)
         }
+    }
+
+    /// Убирает из этих папок те, в которых ничего нет. Папку, внутри которой осталась непустая, не трогаем.
+    private func dropEmpty(_ ids: [String]) {
+        var empty = Set(ids.filter { id in !allBookmarks.contains { $0.folderIDs.contains(id) } })
+        while let busy = empty.first(where: { id in allFolders.contains { $0.parentID == id && !empty.contains($0.id) } }) { empty.remove(busy) }
+        guard !empty.isEmpty, write({ try store.deleteFolders(Array(empty)) }) else { return }
+        allFolders.removeAll { empty.contains($0.id) }
     }
 
     func reject(_ ids: [String]) {
@@ -731,25 +739,30 @@ final class Library {
         allFolders = Self.ordered(allFolders.filter { !ids.contains($0.id) } + changed)
     }
 
-    func deleteFolder(_ id: String) {
-        guard let root = folder(id) else { return }
-        let ids = subtree(id)
+    func deleteFolder(_ id: String) { deleteFolders([id]) }
+
+    @discardableResult
+    func deleteFolders(_ list: [String]) -> Bool {
+        let roots = list.compactMap(folder).filter { f in !list.contains { $0 != f.id && subtree($0).contains(f.id) } }
+        guard let root = roots.first else { return false }
+        let ids = Set(roots.flatMap { subtree($0.id) })
         guard isUnlocked || ids.isDisjoint(with: hiddenFolders) else {
             errorMessage = tr("Внутри есть скрытая папка. Сначала открой скрытые папки, чтобы её содержимое не оказалось на виду.")
-            return
+            return false
         }
         let removed = rows().map(\.folder).filter { ids.contains($0.id) }
         let affected = Dictionary(uniqueKeysWithValues: allBookmarks.filter { $0.folderIDs.contains(where: ids.contains) }.map { ($0.id, $0.folderIDs) })
-        guard write({ try store.deleteFolders([id]) }) else { return }
+        guard write({ try store.deleteFolders(roots.map(\.id)) }) else { return false }
         allFolders.removeAll { ids.contains($0.id) }
         update(affected.keys) { $0.folderIDs.removeAll(where: ids.contains) }
-        show(root.isSmart ? tr("Умная папка «\(root.name)» удалена") : tr("Папка «\(root.name)» удалена, закладки остались")) { [self] in
+        show(roots.count > 1 ? tr("Папки удалены: \(roots.count), закладки остались") : root.isSmart ? tr("Умная папка «\(root.name)» удалена") : tr("Папка «\(root.name)» удалена, закладки остались")) { [self] in
             guard write({ try store.save(removed) }) else { return }
             allFolders = Self.ordered(allFolders + removed)
             let known = Set(allFolders.map(\.id))
             // То, что человек успел разложить по-новому, не трогаем: только возвращаем прежние папки.
             update(affected.keys) { b in b.folderIDs += (affected[b.id] ?? []).filter { ids.contains($0) && known.contains($0) && !b.folderIDs.contains($0) } }
         }
+        return true
     }
 
     /// Находит папку по пути из названий, а недостающие складывает в new.
@@ -772,6 +785,74 @@ final class Library {
         guard let id = folderID(path, &new) else { return nil }
         if !new.isEmpty { guard write({ try store.save(new) }) else { return nil }; allFolders += new }
         return id
+    }
+
+    /// Папка с таким путём, если она уже есть. Скрытые и умные не считаем.
+    func findFolder(_ path: [String]) -> String? {
+        var new: [Folder] = []
+        let id = folderID(path, &new)
+        return new.isEmpty ? id : nil
+    }
+
+    // MARK: Просьбы из чата
+
+    /// Когда человек отменит последнее действие, об этом узнает и тот, кто его начал.
+    func afterUndo(_ action: @escaping () -> Void) {
+        guard let undo = toast?.undo else { return }
+        toast?.undo = { undo(); action() }
+    }
+
+    /// Меняет закладки и даёт вернуть всё как было.
+    @discardableResult
+    func edit(_ ids: [String], _ message: String, _ change: (inout Bookmark) -> Void) -> Bool {
+        let before = ids.compactMap(bookmark)
+        guard !before.isEmpty, update(ids, change) else { return false }
+        show(message) { [self] in restore(before) }
+        return true
+    }
+
+    /// Создаёт недостающие папки разом.
+    func makeFolders(_ paths: [[String]]) -> Bool {
+        var new: [Folder] = []
+        for path in paths { _ = folderID(path, &new) }
+        guard !new.isEmpty, write({ try store.save(new) }) else { return false }
+        allFolders += new
+        let made = new.map(\.id)
+        show(made.count == 1 ? tr("Папка «\(new[0].name)» создана") : tr("Папки созданы: \(made.count)")) { [self] in dropEmpty(made) }
+        return true
+    }
+
+    /// Раскладывает закладки: у каждой своя папка. folder пуст у новой папки, её создаём по пути.
+    func sort(_ places: [(id: String, folder: String?, path: [String])]) -> Bool {
+        var new: [Folder] = [], targets: [String: String] = [:]
+        for place in places where bookmark(place.id) != nil {
+            // Папку успели удалить: закладка остаётся где была.
+            if let id = place.folder { if folder(id)?.isSmart == false { targets[place.id] = id } } else { targets[place.id] = folderID(place.path, &new) }
+        }
+        let before = targets.keys.compactMap(bookmark)
+        guard !before.isEmpty, new.isEmpty || write({ try store.save(new) }) else { return false }
+        allFolders += new
+        guard update(targets.keys, { b in b.folderIDs = [targets[b.id]!]; Self.settleFolder(&b) }) else { return false }
+        show(tr("Закладки разложены: \(before.count)")) { [self] in restore(before); dropEmpty(new.map(\.id)) }
+        return true
+    }
+
+    func rename(_ id: String, to name: String) -> Bool {
+        guard var f = folder(id) else { return false }
+        let old = f.name
+        f.name = name
+        guard save(f) else { return false }
+        show(tr("Папка переименована в «\(name)»")) { [self] in if var f = folder(id) { f.name = old; save(f) } }
+        return true
+    }
+
+    func nest(_ id: String, into parent: String?) -> Bool {
+        guard let old = folder(id), parent == nil || folder(parent)?.isSmart == false else { return false }
+        let next = children(of: old.parentID).drop { $0.id != id }.dropFirst().first?.id
+        moveFolder(id, into: parent)
+        guard folder(id)?.parentID == parent, old.parentID != parent else { return false }
+        show(tr("Папка «\(old.name)» переложена")) { [self] in placeFolder(id, into: old.parentID, before: next.flatMap { folder($0)?.id }) }
+        return true
     }
 
     // MARK: Импорт
