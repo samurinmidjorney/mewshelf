@@ -19,7 +19,9 @@ struct ContentPane: View {
     private var columns: Int { max(1, Int((width - Space.xl * 2 + Space.l) / (260 + Space.l))) }
 
     var body: some View {
-        if state.scope == .chat { ChatPane().onChange(of: state.focusSearch) { startsInSearch = true; state.scope = .all } } else { bookmarks }
+        if state.scope == .chat { ChatPane().onChange(of: state.focusSearch) { startsInSearch = true; state.scope = .all } }
+        else if let folder = library.folder(state.folderID), folder.isLocked { LockedPane(folder: folder).id(folder.id) }
+        else { bookmarks }
     }
 
     @ViewBuilder private var bookmarks: some View {
@@ -293,6 +295,8 @@ struct SortMenu: View {
 
 struct FolderChoices: View {
     var canClear = true
+    /// Папки на выбор. Без списка: все обычные, а для переноса и открытые паролем.
+    var rows: [FolderRow]?
     let choose: (String?) -> Void
     @Environment(Library.self) private var library
     var body: some View {
@@ -300,7 +304,7 @@ struct FolderChoices: View {
             Button("Без папки") { choose(nil) }
             Divider()
         }
-        ForEach(library.plainRows) { row in Button(library.path(row.id)) { choose(row.id) } }
+        ForEach(rows ?? (canClear ? library.openRows : library.plainRows)) { row in Button(library.path(row.id)) { choose(row.id) } }
     }
 }
 
@@ -309,7 +313,7 @@ struct SuggestionChips: View {
     @Environment(Library.self) private var library
     var body: some View {
         if let s = bookmark.suggestion {
-            if let folder = library.folder(s.folderID) { Chip(text: folder.name, icon: folder.icon == FolderMark.dot ? "folder" : folder.icon, suggested: true) }
+            if let folder = library.folder(s.folderID), folder.isPlain { Chip(text: folder.name, icon: folder.icon == FolderMark.dot ? "folder" : folder.icon, suggested: true) }
             if let name = s.newFolder { Chip(text: tr("новая папка: \(name)"), icon: "folder-plus", suggested: true) }
             ForEach(s.tags, id: \.self) { Chip(text: $0, icon: "plus", suggested: true) }
         }

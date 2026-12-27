@@ -62,7 +62,7 @@ enum BookmarkFile {
         let byFolder = Dictionary(grouping: bookmarks.flatMap { b in b.folderIDs.isEmpty ? [(String?.none, b)] : b.folderIDs.map { ($0, b) } }, by: \.0).mapValues { $0.map(\.1) }
         func write(_ parent: String?, _ indent: String) {
             out += "\(indent)<DL><p>\n"
-            for folder in folders where folder.parentID == parent && !folder.isSmart {
+            for folder in folders where folder.parentID == parent && folder.isPlain {
                 out += "\(indent)    <DT><H3>\(escape(folder.name))</H3>\n"
                 write(folder.id, indent + "    ")
             }

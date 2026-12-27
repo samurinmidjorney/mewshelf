@@ -1,4 +1,5 @@
 import AppKit
+import CryptoKit
 import Observation
 
 enum Scope: Hashable {
@@ -59,8 +60,8 @@ final class Library {
 
     @ObservationIgnored let store: Store
     /// Всё, что есть в базе, вместе со скрытым.
-    @ObservationIgnored private var allFolders: [Folder] = [] { didSet { reindex() } }
-    @ObservationIgnored private var allBookmarks: [Bookmark] = [] { didSet { reindex() } }
+    @ObservationIgnored var allFolders: [Folder] = [] { didSet { reindex() } }
+    @ObservationIgnored var allBookmarks: [Bookmark] = [] { didSet { reindex() } }
     @ObservationIgnored private var allPositions: [String: Int] = [:]
     @ObservationIgnored private var positions: [String: Int] = [:]
     @ObservationIgnored private var keys: [String: String] = [:]
@@ -82,6 +83,18 @@ final class Library {
     @ObservationIgnored var onAdded: ([String]) -> Void = { _ in }
     @ObservationIgnored var onChange: () -> Void = {}
 
+    // Папки с паролем. Вся работа с ними в LockedFolders.swift.
+    var locks: [String: FolderLock] = [:]
+    /// Открытые сейчас. Их закладок нет ни в bookmarks, ни в поиске, ни в счётчиках: видно их только внутри самой папки.
+    var openFolders: [String: OpenFolder] = [:]
+    /// Папка, пароль которой сейчас проверяется.
+    var checking: String?
+    /// Растёт, когда всё закрывается: проверка, начатая до этого, папку уже не откроет.
+    @ObservationIgnored var closings = 0
+    @ObservationIgnored let lockedImages = NSCache<NSString, NSImage>()
+    /// В открытой папке появились закладки без снимка: номера и папка.
+    @ObservationIgnored var onLocked: ([String], String) -> Void = { _, _ in }
+
     init(store: Store) throws {
         self.store = store
         try load()
@@ -90,6 +103,7 @@ final class Library {
 
     private func load() throws {
         let (folders, bookmarks) = (try store.folders(), try store.bookmarks())
+        locks = Dictionary(uniqueKeysWithValues: try store.locks().map { ($0.folderID, $0) })
         allFolders = folders
         allBookmarks = bookmarks
         textHits = [:]
@@ -100,6 +114,7 @@ final class Library {
 
     /// Возвращает библиотеку к резервной копии.
     func restore(_ backup: Store.Backup) {
+        closeFolders()
         guard write({ try store.restore(backup.url); try load() }) else { return }
         // Снимки с тех пор могли обновиться: берём тот файл, который есть.
         func present(_ name: String?, _ id: String, _ folder: URL) -> String? {
@@ -155,7 +170,7 @@ final class Library {
 
     /// Пишет в базу; если не вышло, показывает ошибку и не меняет то, что на экране.
     @discardableResult
-    private func write(_ body: () throws -> Void) -> Bool {
+    func write(_ body: () throws -> Void) -> Bool {
         do { try body(); return true } catch {
             failures += 1
             errorMessage = tr("Не удалось сохранить изменения. \(error.localizedDescription)")
@@ -163,11 +178,11 @@ final class Library {
         }
     }
 
-    func show(_ text: String, undo: (() -> Void)? = nil) {
+    func show(_ text: String, seconds: Double? = nil, undo: (() -> Void)? = nil) {
         let item = Toast(text: text, undo: undo)
         toast = item
         Task {
-            try? await Task.sleep(for: .seconds(undo == nil ? 3 : 8))
+            try? await Task.sleep(for: .seconds(seconds ?? (undo == nil ? 3 : 8)))
             if toast?.id == item.id { toast = nil }
         }
     }
@@ -184,7 +199,7 @@ final class Library {
     }
 
     func isSecret(_ b: Bookmark) -> Bool { !hiddenFolders.isEmpty && b.folderIDs.contains(where: hiddenFolders.contains) }
-    func isSecret(folder id: String) -> Bool { hiddenFolders.contains(id) }
+    func isSecret(folder id: String) -> Bool { hiddenFolders.contains(id) || locks[id] != nil }
 
     /// Без скрытого, даже если оно сейчас открыто. Только это видят модели, агенты и браузер.
     var shareable: [Bookmark] { isUnlocked && !hiddenFolders.isEmpty ? bookmarks.filter { !isSecret($0) } : bookmarks }
@@ -240,6 +255,7 @@ final class Library {
     }
 
     func count(in folder: Folder) -> Int {
+        if folder.isLocked { return openFolders[folder.id]?.items.count ?? 0 }
         guard folder.isSmart else { return folderTotals[folder.id] ?? 0 }
         if let smartTotals, smartTotals.revision == revision { return smartTotals.counts[folder.id] ?? 0 }
         var counts: [String: Int] = [:]
@@ -261,8 +277,12 @@ final class Library {
         return rows
     }
 
-    /// Папки, в которые можно положить закладку: умные наполняются сами.
-    var plainRows: [FolderRow] { rows().filter { !$0.folder.isSmart } }
+    /// Папки, в которые можно положить закладку: умные наполняются сами, а папки с паролем живут отдельно.
+    var plainRows: [FolderRow] { rows().filter(\.folder.isPlain) }
+    /// То же вместе с папками, которые человек сейчас открыл паролем.
+    var openRows: [FolderRow] { rows().filter { $0.folder.isPlain || openFolders[$0.id] != nil } }
+    /// Папки, номера которых можно вернуть закладке. В папку с паролем обычная закладка попасть не должна.
+    private var places: Set<String> { Set(allFolders.filter(\.isPlain).map(\.id)) }
 
     /// Теги деревом: сначала те, где закладок больше.
     func tagRows(expanded: (String) -> Bool) -> [TagRow] {
@@ -474,7 +494,8 @@ final class Library {
     /// Добавляет новые адреса и возвращает закладки: и новые, и те, что уже были.
     @discardableResult
     func add(_ urls: [String], title: String? = nil, folderID: String?, tag: String? = nil, quiet: Bool = false) -> (added: [Bookmark], known: [Bookmark]) {
-        let folderIDs = folder(folderID).flatMap { $0.isSmart ? nil : [$0.id] } ?? []
+        if let folderID, locks[folderID] != nil { return addLocked(urls, title: title, to: folderID) }
+        let folderIDs = folder(folderID).flatMap { $0.isPlain ? [$0.id] : nil } ?? []
         var added: [Bookmark] = [], known: [Bookmark] = [], seen = Set<String>()
         for url in urls.compactMap(URLTools.normalize) where seen.insert(URLTools.key(url)).inserted {
             if let old = existing(url) { known.append(old); continue }
@@ -504,7 +525,7 @@ final class Library {
         allBookmarks.removeAll { ids.contains($0.id) }
         show(removed.count == 1 ? tr("Закладка удалена") : tr("Удалено закладок: \(removed.count)")) { [self] in
             // Папку за это время могли удалить, а такой же адрес добавить снова.
-            let known = Set(allFolders.map(\.id))
+            let known = places
             let back = removed.filter { existing($0.url) == nil }.map { b in
                 var b = b
                 b.folderIDs.removeAll { !known.contains($0) }
@@ -520,8 +541,10 @@ final class Library {
 
     /// Переносит закладки. Если они открыты внутри папки, уходят только из неё, а в остальных папках остаются.
     func move(_ ids: [String], to folderID: String?, from source: String? = nil) {
+        if let folderID, locks[folderID] != nil { putAway(ids, in: folderID); return }
         guard folder(folderID)?.isSmart != true else { return }
-        let leaving = folder(source).flatMap { $0.isSmart ? nil : subtree($0.id) }
+        if let locked = openFolders.first(where: { $0.value.items.contains { ids.contains($0.id) } })?.key { Task { await takeOut(ids, of: locked, to: folderID) }; return }
+        let leaving = folder(source).flatMap { $0.isPlain ? subtree($0.id) : nil }
         func target(_ b: Bookmark) -> [String] {
             let rest = leaving.map { leaving in b.folderIDs.contains(where: leaving.contains) ? b.folderIDs.filter { !leaving.contains($0) } : [] } ?? []
             return (folderID.map { [$0] } ?? []) + rest.filter { $0 != folderID }
@@ -542,7 +565,9 @@ final class Library {
 
     /// Кладёт закладки ещё в одну папку и не убирает из прежних.
     func addFolder(_ folderID: String, to ids: [String]) {
-        guard let folder = folder(folderID), !folder.isSmart else { return }
+        // В папке с паролем закладка может лежать только одна, без копии снаружи.
+        if locks[folderID] != nil || openFolders.values.contains(where: { $0.items.contains { ids.contains($0.id) } }) { move(ids, to: folderID); return }
+        guard let folder = folder(folderID), folder.isPlain else { return }
         let before = ids.compactMap(bookmark).filter { !$0.folderIDs.contains(folderID) }
         guard !before.isEmpty, update(before.map(\.id), { b in b.folderIDs.append(folderID); Self.settleFolder(&b) }) else { return }
         show(tr("Добавлено в «\(folder.name)»")) { [self] in restore(before) }
@@ -560,7 +585,7 @@ final class Library {
     }
 
     private func restore(_ before: [Bookmark]) {
-        let old = Dictionary(uniqueKeysWithValues: before.map { ($0.id, $0) }), known = Set(allFolders.map(\.id))
+        let old = Dictionary(uniqueKeysWithValues: before.map { ($0.id, $0) }), known = places
         update(old.keys) { b in
             guard let was = old[b.id] else { return }
             b.tags = was.tags
@@ -665,7 +690,7 @@ final class Library {
         var created: [String: String] = [:], made: [String] = []
         for b in before {
             guard b.folderIDs.isEmpty, let name = b.suggestion?.newFolder, created[name.lowercased()] == nil else { continue }
-            if let old = folders.first(where: { !$0.isSmart && $0.name.lowercased() == name.lowercased() }) {
+            if let old = folders.first(where: { $0.isPlain && $0.name.lowercased() == name.lowercased() }) {
                 created[name.lowercased()] = old.id
             } else {
                 let folder = Folder(name: name)
@@ -677,7 +702,7 @@ final class Library {
         guard update(before.map(\.id), { b in
             guard let s = b.suggestion else { return }
             b.tags += s.tags.filter { !b.tags.contains($0) }
-            if b.folderIDs.isEmpty, let id = folder(s.folderID)?.id ?? s.newFolder.flatMap({ created[$0.lowercased()] }) { b.folderIDs = [id] }
+            if b.folderIDs.isEmpty, let id = folder(s.folderID).flatMap({ $0.isPlain ? $0.id : nil }) ?? s.newFolder.flatMap({ created[$0.lowercased()] }) { b.folderIDs = [id] }
             b.suggestion = nil
         }) else { return }
         show(before.count == 1 ? tr("Предложение принято") : tr("Принято предложений: \(before.count)")) { [self] in
@@ -689,7 +714,7 @@ final class Library {
 
     /// Убирает из этих папок те, в которых ничего нет. Папку, внутри которой осталась непустая, не трогаем.
     private func dropEmpty(_ ids: [String]) {
-        var empty = Set(ids.filter { id in !allBookmarks.contains { $0.folderIDs.contains(id) } })
+        var empty = Set(ids.filter { id in locks[id] == nil && !allBookmarks.contains { $0.folderIDs.contains(id) } })
         while let busy = empty.first(where: { id in allFolders.contains { $0.parentID == id && !empty.contains($0.id) } }) { empty.remove(busy) }
         guard !empty.isEmpty, write({ try store.deleteFolders(Array(empty)) }) else { return }
         allFolders.removeAll { empty.contains($0.id) }
@@ -703,18 +728,20 @@ final class Library {
 
     // MARK: Папки
 
-    private static func ordered(_ folders: [Folder]) -> [Folder] { folders.sorted { ($0.position, $0.name) < ($1.position, $1.name) } }
+    static func ordered(_ folders: [Folder]) -> [Folder] { folders.sorted { ($0.position, $0.name) < ($1.position, $1.name) } }
 
     @discardableResult
     func save(_ folder: Folder) -> Bool {
         var folder = folder
         // Ищем среди всех папок: скрытая внешняя папка не должна потеряться, даже если скрытое уже закрылось.
         let old = allFolders.first { $0.id == folder.id }
-        // В умной папке ничего не лежит: ни закладки, ни другие папки.
-        if let parent = folder.parentID, subtree(folder.id).contains(parent) || allFolders.first(where: { $0.id == parent })?.isSmart != false { folder.parentID = old?.parentID }
+        // В умной папке ничего не лежит, а в папке с паролем могут быть только закладки.
+        if let parent = folder.parentID, subtree(folder.id).contains(parent) || allFolders.first(where: { $0.id == parent })?.isPlain != true { folder.parentID = old?.parentID }
         if old == nil || old?.parentID != folder.parentID {
             folder.position = (allFolders.filter { $0.parentID == folder.parentID }.map(\.position).max() ?? 0) + 1
         }
+        // Замок ставят и снимают только вместе с закладками.
+        folder.isLocked = locks[folder.id] != nil
         guard write({ try store.save([folder]) }) else { return false }
         allFolders = Self.ordered(allFolders.filter { $0.id != folder.id } + [folder])
         return true
@@ -728,7 +755,7 @@ final class Library {
 
     /// Ставит папку внутрь parent перед папкой next, а без неё последней.
     func placeFolder(_ id: String, into parent: String?, before next: String?) {
-        guard var f = folder(id), next != id, !(parent.map { subtree(id).contains($0) } ?? false), parent == nil || folder(parent)?.isSmart == false else { return }
+        guard var f = folder(id), next != id, !(parent.map { subtree(id).contains($0) } ?? false), parent == nil || folder(parent)?.isPlain == true else { return }
         f.parentID = parent
         // Скрытые соседи тоже в счёте: они должны остаться на своих местах, когда их откроют.
         var row = allFolders.filter { $0.parentID == parent && $0.id != id }
@@ -750,6 +777,10 @@ final class Library {
             errorMessage = tr("Внутри есть скрытая папка. Сначала открой скрытые папки, чтобы её содержимое не оказалось на виду.")
             return false
         }
+        if let locked = allFolders.first(where: { ids.contains($0.id) && $0.isLocked }) {
+            errorMessage = tr("Папка «\(locked.name)» закрыта паролем, и вместе с другой её не удалить. Сначала вынеси её или удали отдельно.")
+            return false
+        }
         let removed = rows().map(\.folder).filter { ids.contains($0.id) }
         let affected = Dictionary(uniqueKeysWithValues: allBookmarks.filter { $0.folderIDs.contains(where: ids.contains) }.map { ($0.id, $0.folderIDs) })
         guard write({ try store.deleteFolders(roots.map(\.id)) }) else { return false }
@@ -758,7 +789,7 @@ final class Library {
         show(roots.count > 1 ? tr("Папки удалены: \(roots.count), закладки остались") : root.isSmart ? tr("Умная папка «\(root.name)» удалена") : tr("Папка «\(root.name)» удалена, закладки остались")) { [self] in
             guard write({ try store.save(removed) }) else { return }
             allFolders = Self.ordered(allFolders + removed)
-            let known = Set(allFolders.map(\.id))
+            let known = places
             // То, что человек успел разложить по-новому, не трогаем: только возвращаем прежние папки.
             update(affected.keys) { b in b.folderIDs += (affected[b.id] ?? []).filter { ids.contains($0) && known.contains($0) && !b.folderIDs.contains($0) } }
         }
@@ -770,7 +801,7 @@ final class Library {
         var parent: String?
         for name in path {
             // В скрытую папку извне ничего не кладём, даже если имя совпало.
-            let match: (Folder) -> Bool = { [self] in $0.parentID == parent && !$0.isSmart && !isSecret(folder: $0.id) && $0.name.lowercased() == name.lowercased() }
+            let match: (Folder) -> Bool = { [self] in $0.parentID == parent && $0.isPlain && !isSecret(folder: $0.id) && $0.name.lowercased() == name.lowercased() }
             if let old = folders.first(where: match) ?? new.first(where: match) { parent = old.id; continue }
             let f = Folder(parentID: parent, name: name, position: Double(allFolders.count + new.count + 1))
             new.append(f)
@@ -787,7 +818,7 @@ final class Library {
         return id
     }
 
-    /// Папка с таким путём, если она уже есть. Скрытые и умные не считаем.
+    /// Папка с таким путём, если она уже есть. Скрытые, умные и закрытые паролем не считаем.
     func findFolder(_ path: [String]) -> String? {
         var new: [Folder] = []
         let id = folderID(path, &new)
@@ -827,7 +858,7 @@ final class Library {
         var new: [Folder] = [], targets: [String: String] = [:]
         for place in places where bookmark(place.id) != nil {
             // Папку успели удалить: закладка остаётся где была.
-            if let id = place.folder { if folder(id)?.isSmart == false { targets[place.id] = id } } else { targets[place.id] = folderID(place.path, &new) }
+            if let id = place.folder { if folder(id)?.isPlain == true { targets[place.id] = id } } else { targets[place.id] = folderID(place.path, &new) }
         }
         let before = targets.keys.compactMap(bookmark)
         guard !before.isEmpty, new.isEmpty || write({ try store.save(new) }) else { return false }
@@ -847,7 +878,7 @@ final class Library {
     }
 
     func nest(_ id: String, into parent: String?) -> Bool {
-        guard let old = folder(id), parent == nil || folder(parent)?.isSmart == false else { return false }
+        guard let old = folder(id), parent == nil || folder(parent)?.isPlain == true else { return false }
         let next = children(of: old.parentID).drop { $0.id != id }.dropFirst().first?.id
         moveFolder(id, into: parent)
         guard folder(id)?.parentID == parent, old.parentID != parent else { return false }

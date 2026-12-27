@@ -76,5 +76,14 @@
   },
   "create": {
     "message": "Создать «%»"
+  },
+  "renewed": {
+    "message": "Расширение обновилось"
+  },
+  "renewedHint": {
+    "message": "Нажми на значок Полки ещё раз."
+  },
+  "newFolder": {
+    "message": "Новая папка"
   }
 }

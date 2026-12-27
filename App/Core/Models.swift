@@ -13,8 +13,12 @@ struct Folder: Identifiable, Hashable {
     var rule: SmartRule?
     /// Папку и всё, что внутри, видно только после Touch ID или пароля Mac.
     var isHidden = false
+    /// Папка закрыта паролем, а её закладки зашифрованы. Меняется только вместе с самим замком.
+    var isLocked = false
 
     var isSmart: Bool { rule != nil }
+    /// Обычная папка: в неё можно класть и закладки, и другие папки.
+    var isPlain: Bool { !isSmart && !isLocked }
     static var newSmart: Folder { Folder(name: "", icon: "folder-search", rule: SmartRule(conditions: [.init()])) }
 }
 
@@ -50,7 +54,7 @@ struct Suggestion: Codable, Hashable {
 }
 
 /// Кусок текста со страницы, который человек сохранил.
-struct Highlight: Identifiable, Hashable {
+struct Highlight: Identifiable, Hashable, Codable {
     var id = UUID().uuidString
     var text: String
     var createdAt = Date.now

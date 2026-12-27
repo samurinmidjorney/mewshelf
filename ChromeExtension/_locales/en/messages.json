@@ -76,5 +76,14 @@
   },
   "create": {
     "message": "Create “%”"
+  },
+  "renewed": {
+    "message": "Extension updated"
+  },
+  "renewedHint": {
+    "message": "Click the Polka icon once more."
+  },
+  "newFolder": {
+    "message": "New folder"
   }
 }

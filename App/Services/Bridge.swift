@@ -155,7 +155,7 @@ extension Library {
     /// Сохраняет страницу из расширения в выбранную папку. Ответ: added, known, moved или error.
     func receive(_ page: SharedPage) -> (result: String, bookmark: Bookmark?) {
         // Папку могли удалить, пока окошко было открыто: тогда страница сохранится без папки.
-        var target = page.folder.flatMap { id in folder(id).flatMap { $0.isSmart || isSecret(folder: id) ? nil : id } }
+        var target = page.folder.flatMap { id in folder(id).flatMap { !$0.isPlain || isSecret(folder: id) ? nil : id } }
         if let name = page.newFolder?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty { target = makeFolder([String(name.prefix(60))]) }
         let (added, known) = add([page.url], title: page.title, folderID: target, quiet: page.highlight != nil || page.move == true)
         if let new = added.first { return ("added", new) }

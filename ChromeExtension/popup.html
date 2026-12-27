@@ -3,17 +3,8 @@
 <link rel="stylesheet" href="popup.css">
 <main>
   <header>
-    <div id="tile" aria-hidden="true">
-      <span id="letter"></span>
-      <img id="icon" alt="" hidden>
-      <!-- Тот же кот, что и в приложении: App/Core/MascotMotion.swift -->
-      <svg id="cat" viewBox="-1 -9 36 36">
-        <path d="M10.8 27C7 27 5 24.2 5 20.6C5 17.6 5.8 15.4 6.1 12.6L6.7 4.9Q7 2.6 9 4.1L13 8.7Q17 8 21 8.7L25 4.1Q27 2.6 27.3 4.9L27.9 12.6C28.2 15.4 29 17.6 29 20.6C29 24.2 27 27 23.2 27Z"/>
-        <g id="eyes"><ellipse cx="12.5" cy="16.8" rx="2" ry="3.1"/><ellipse cx="21.5" cy="16.8" rx="2" ry="3.1"/></g>
-        <path id="smile" d="M10 18Q12.5 14 15 18M19 18Q21.5 14 24 18"/>
-      </svg>
-    </div>
-    <div id="about" role="status"><h1></h1><p></p></div>
+    <svg id="done" viewBox="0 0 24 24" aria-hidden="true"><path pathLength="1" d="M5 12l5 5L20 7"/></svg>
+    <div id="about" role="status"><h1></h1><p><img id="icon" alt="" hidden><span></span></p></div>
     <button id="show" hidden></button>
   </header>
   <section id="choose">

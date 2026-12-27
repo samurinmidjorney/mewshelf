@@ -7,22 +7,24 @@ final class Store {
     var screenshots: URL { directory.appending(path: "Screenshots") }
     var copies: URL { directory.appending(path: "Copies") }
     var backups: URL { directory.appending(path: "Backups") }
+    /// Снимки и копии страниц из папок с паролем. Только зашифрованные.
+    var locked: URL { directory.appending(path: "Locked") }
     private var file: String { directory.appending(path: "library.sqlite").path(percentEncoded: false) }
     private let db: SQLite
 
     init(directory: URL) throws {
         self.directory = directory
-        for name in ["Screenshots", "Copies", "Backups"] {
+        for name in ["Screenshots", "Copies", "Backups", "Locked"] {
             try FileManager.default.createDirectory(at: directory.appending(path: name), withIntermediateDirectories: true)
         }
         db = try SQLite(path: directory.appending(path: "library.sqlite").path(percentEncoded: false))
-        try db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;")
+        try db.exec("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;")
         let old = try Self.version(db)
         if old > 0, old < Self.latest { try Self.vacuum(from: file, to: backups.appending(path: "library-before-update-\(old).sqlite")) }
         try Self.migrate(db)
     }
 
-    private static let latest = 3
+    private static let latest = 4
 
     private static func version(_ db: SQLite) throws -> Int { try db.query("PRAGMA user_version") { $0.int(0) }.first ?? 0 }
 
@@ -30,6 +32,25 @@ final class Store {
         if try version(db) < 1 { try createTables(db) }
         if try version(db) < 2 { try addPages(db) }
         if try version(db) < 3 { try addNotes(db) }
+        if try version(db) < 4 { try addLocks(db) }
+    }
+
+    /// Папки с паролем. scrubs помнит, что ещё не вычищено из резервных копий.
+    private static func addLocks(_ db: SQLite) throws {
+        try db.transaction {
+            try db.exec("""
+            CREATE TABLE locks (
+              folder_id TEXT PRIMARY KEY REFERENCES folders(id) ON DELETE CASCADE,
+              salt BLOB NOT NULL, rounds INTEGER NOT NULL, key BLOB NOT NULL, mistakes INTEGER NOT NULL DEFAULT 0
+            );
+            CREATE TABLE locked_items (
+              id TEXT PRIMARY KEY, folder_id TEXT NOT NULL REFERENCES locks(folder_id) ON DELETE CASCADE, data BLOB NOT NULL
+            );
+            CREATE INDEX locked_items_folder ON locked_items(folder_id);
+            CREATE TABLE scrubs (kind TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY (kind, id));
+            PRAGMA user_version = 4;
+            """)
+        }
     }
 
     /// Несколько папок у закладки, заметки, выделения, напоминания, умные и скрытые папки, связь с браузерами.
@@ -134,10 +155,10 @@ final class Store {
     }
 
     func folders() throws -> [Folder] {
-        try db.query("SELECT id,parent_id,name,details,icon,position,rule,hidden,color FROM folders ORDER BY position,name") {
+        try db.query("SELECT id,parent_id,name,details,icon,position,rule,hidden,color,id IN (SELECT folder_id FROM locks) FROM folders ORDER BY position,name") {
             Folder(id: $0.string(0)!, parentID: $0.string(1), name: $0.string(2)!, details: $0.string(3)!, icon: $0.string(4)!,
                    color: $0.string(8).flatMap(FolderColor.init), position: $0.double(5) ?? 0,
-                   rule: $0.string(6).flatMap { try? JSONDecoder().decode(SmartRule.self, from: Data($0.utf8)) }, isHidden: $0.int(7) == 1)
+                   rule: $0.string(6).flatMap { try? JSONDecoder().decode(SmartRule.self, from: Data($0.utf8)) }, isHidden: $0.int(7) == 1, isLocked: $0.int(9) == 1)
         }
     }
 
@@ -187,28 +208,28 @@ final class Store {
         }
     }
 
-    func save(_ bookmarks: [Bookmark]) throws {
-        try db.transaction {
-            for b in bookmarks {
-                try db.run("""
-                INSERT INTO bookmarks(id,url,title,title_locked,summary,note,created_at,screenshot,capture_error,suggestion,organized_at,summary_locked,
-                copy,opened_at,checked_at,link_error,read_at,remind_at,kept_at)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                ON CONFLICT(id) DO UPDATE SET url=excluded.url,title=excluded.title,title_locked=excluded.title_locked,
-                summary=excluded.summary,note=excluded.note,created_at=excluded.created_at,
-                screenshot=excluded.screenshot,capture_error=excluded.capture_error,
-                suggestion=excluded.suggestion,organized_at=excluded.organized_at,
-                summary_locked=excluded.summary_locked,copy=excluded.copy,opened_at=excluded.opened_at,
-                checked_at=excluded.checked_at,link_error=excluded.link_error,
-                read_at=excluded.read_at,remind_at=excluded.remind_at,kept_at=excluded.kept_at
-                """, b.id, b.url, b.title, b.titleLocked, b.summary, b.note, b.createdAt, b.screenshot,
-                           b.captureError, try Self.json(b.suggestion), b.organizedAt, b.summaryLocked, b.copy, b.openedAt, b.checkedAt, b.linkError,
-                           b.readAt, b.remindAt, b.keptAt)
-                for table in ["bookmark_tags", "bookmark_folders", "highlights"] { try db.run("DELETE FROM \(table) WHERE bookmark_id=?", b.id) }
-                for (i, tag) in b.tags.enumerated() { try db.run("INSERT OR IGNORE INTO bookmark_tags(bookmark_id,tag,position) VALUES(?,?,?)", b.id, tag, i) }
-                for (i, folder) in b.folderIDs.enumerated() { try db.run("INSERT OR IGNORE INTO bookmark_folders(bookmark_id,folder_id,position) VALUES(?,?,?)", b.id, folder, i) }
-                for h in b.highlights { try db.run("INSERT INTO highlights(id,bookmark_id,text,created_at) VALUES(?,?,?,?)", h.id, b.id, h.text, h.createdAt) }
-            }
+    func save(_ bookmarks: [Bookmark]) throws { try db.transaction { try put(bookmarks) } }
+
+    private func put(_ bookmarks: [Bookmark]) throws {
+        for b in bookmarks {
+            try db.run("""
+            INSERT INTO bookmarks(id,url,title,title_locked,summary,note,created_at,screenshot,capture_error,suggestion,organized_at,summary_locked,
+            copy,opened_at,checked_at,link_error,read_at,remind_at,kept_at)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+            ON CONFLICT(id) DO UPDATE SET url=excluded.url,title=excluded.title,title_locked=excluded.title_locked,
+            summary=excluded.summary,note=excluded.note,created_at=excluded.created_at,
+            screenshot=excluded.screenshot,capture_error=excluded.capture_error,
+            suggestion=excluded.suggestion,organized_at=excluded.organized_at,
+            summary_locked=excluded.summary_locked,copy=excluded.copy,opened_at=excluded.opened_at,
+            checked_at=excluded.checked_at,link_error=excluded.link_error,
+            read_at=excluded.read_at,remind_at=excluded.remind_at,kept_at=excluded.kept_at
+            """, b.id, b.url, b.title, b.titleLocked, b.summary, b.note, b.createdAt, b.screenshot,
+                       b.captureError, try Self.json(b.suggestion), b.organizedAt, b.summaryLocked, b.copy, b.openedAt, b.checkedAt, b.linkError,
+                       b.readAt, b.remindAt, b.keptAt)
+            for table in ["bookmark_tags", "bookmark_folders", "highlights"] { try db.run("DELETE FROM \(table) WHERE bookmark_id=?", b.id) }
+            for (i, tag) in b.tags.enumerated() { try db.run("INSERT OR IGNORE INTO bookmark_tags(bookmark_id,tag,position) VALUES(?,?,?)", b.id, tag, i) }
+            for (i, folder) in b.folderIDs.enumerated() { try db.run("INSERT OR IGNORE INTO bookmark_folders(bookmark_id,folder_id,position) VALUES(?,?,?)", b.id, folder, i) }
+            for h in b.highlights { try db.run("INSERT INTO highlights(id,bookmark_id,text,created_at) VALUES(?,?,?,?)", h.id, b.id, h.text, h.createdAt) }
         }
     }
 
@@ -233,6 +254,130 @@ final class Store {
             try db.run("DELETE FROM browser_links WHERE source=?", source)
             for (key, state) in links { try db.run("INSERT INTO browser_links(source,key,state) VALUES(?,?,?)", source, key, try Self.json(state)) }
         }
+    }
+
+    // MARK: Папки с паролем
+
+    typealias Sealed = (id: String, data: Data)
+
+    func locks() throws -> [FolderLock] {
+        try db.query("SELECT folder_id,salt,rounds,key,mistakes FROM locks") { FolderLock(folderID: $0.string(0)!, salt: $0.data(1), rounds: $0.int(2), key: $0.data(3), mistakes: $0.int(4)) }
+    }
+
+    func setMistakes(_ count: Int, _ folder: String) throws { try db.run("UPDATE locks SET mistakes=? WHERE folder_id=?", count, folder) }
+
+    func lockedItems(in folder: String) throws -> [Sealed] {
+        try db.query("SELECT id,data FROM locked_items WHERE folder_id=?", folder) { ($0.string(0)!, $0.data(1)) }
+    }
+
+    func saveLocked(_ items: [Sealed], in folder: String) throws { try db.transaction { try put(items, in: folder) } }
+
+    private func put(_ items: [Sealed], in folder: String) throws {
+        for item in items { try db.run("INSERT INTO locked_items(id,folder_id,data) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", item.id, folder, item.data) }
+    }
+
+    func deleteLocked(_ ids: [String]) throws { try db.transaction { for id in ids { try db.run("DELETE FROM locked_items WHERE id=?", id) } } }
+
+    /// Меняет обычные закладки на зашифрованные. lock есть, когда папку закрывают впервые.
+    func hide(_ items: [Sealed], in folder: String, lock: FolderLock? = nil) throws {
+        try db.transaction {
+            if let lock { try db.run("INSERT INTO locks(folder_id,salt,rounds,key) VALUES(?,?,?,?)", folder, lock.salt, lock.rounds, lock.key) }
+            try put(items, in: folder)
+            for item in items {
+                try db.run("DELETE FROM bookmarks WHERE id=?", item.id)
+                try db.run("INSERT OR IGNORE INTO scrubs(kind,id) VALUES('bookmark',?)", item.id)
+            }
+        }
+    }
+
+    /// Возвращает закладки из папки с паролем в обычные. С removesLock папка снова становится обычной.
+    func reveal(_ ids: [String], as bookmarks: [Bookmark], texts: [String: String], folder: String, removesLock: Bool) throws {
+        try db.transaction {
+            for id in ids {
+                try db.run("DELETE FROM locked_items WHERE id=?", id)
+                // Закладка снова обычная: из новых копий её вычищать не нужно.
+                try db.run("DELETE FROM scrubs WHERE kind='bookmark' AND id=?", id)
+            }
+            if removesLock { try db.run("DELETE FROM locks WHERE folder_id=?", folder) }
+            try put(bookmarks)
+            for (id, text) in texts { try setPageText(text, for: id) }
+        }
+    }
+
+    /// Удаляет папку с паролем и всё, что в ней. Возвращает номера её закладок.
+    func destroy(_ folder: String) throws -> [String] {
+        let ids = try db.query("SELECT id FROM locked_items WHERE folder_id=?", folder) { $0.string(0)! }
+        try db.transaction {
+            try db.run("DELETE FROM folders WHERE id=?", folder)
+            try db.run("INSERT OR IGNORE INTO scrubs(kind,id) VALUES('folder',?)", folder)
+        }
+        for id in ids { removeLockedFiles(id) }
+        return ids
+    }
+
+    func lockedFile(_ id: String, _ kind: String) -> URL { locked.appending(path: "\(id)-\(kind)") }
+    func removeLockedFiles(_ id: String) { for kind in ["jpg", "pdf"] { try? FileManager.default.removeItem(at: lockedFile(id, kind)) } }
+
+    /// Снимки и копии этих закладок, даже прежние.
+    func removePlainFiles(_ ids: Set<String>) {
+        for folder in [screenshots, copies] {
+            for file in (try? FileManager.default.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? [] where ids.contains(Self.owner(file)) {
+                try? FileManager.default.removeItem(at: folder.appending(path: file))
+            }
+        }
+    }
+
+    /// Вычищает закрытое и удалённое из резервных копий и из свободного места в самой базе. Возвращает false, если какую-то копию вычистить не удалось.
+    func scrub() async -> Bool {
+        while isCopying { try? await Task.sleep(for: .milliseconds(50)) }
+        guard let list = try? db.query("SELECT kind,id FROM scrubs", map: { ($0.string(0)!, $0.string(1)!) }), !list.isEmpty else { return true }
+        isCopying = true
+        defer { isCopying = false }
+        func ids(_ kind: String) -> [String] { list.filter { $0.0 == kind }.map(\.1) }
+        let files = ((try? FileManager.default.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil)) ?? []).filter { ["sqlite", "part"].contains($0.pathExtension) }
+        guard await Self.scrub(file, copies: files, bookmarks: ids("bookmark"), folders: ids("folder")) else { return false }
+        try? db.transaction { for (kind, id) in list { try db.run("DELETE FROM scrubs WHERE kind=? AND id=?", kind, id) } }
+        return true
+    }
+
+    @concurrent nonisolated private static func scrub(_ main: String, copies: [URL], bookmarks: [String], folders: [String]) async -> Bool {
+        func list(_ ids: [String]) -> String { "(" + ids.map { "'\($0.replacingOccurrences(of: "'", with: "''"))'" }.joined(separator: ",") + ")" }
+        /// Сколько найдено. nil, если такой таблицы нет или файл не читается.
+        func count(_ db: OpaquePointer?, _ sql: String) -> Int? {
+            var statement: OpaquePointer?
+            defer { sqlite3_finalize(statement) }
+            guard sqlite3_prepare_v2(db, sql, -1, &statement, nil) == SQLITE_OK, sqlite3_step(statement) == SQLITE_ROW else { return nil }
+            return Int(sqlite3_column_int64(statement, 0))
+        }
+        func work(_ path: String, _ body: (OpaquePointer?) -> Bool) -> Bool {
+            var db: OpaquePointer?
+            defer { sqlite3_close(db) }
+            guard sqlite3_open_v2(path, &db, SQLITE_OPEN_READWRITE, nil) == SQLITE_OK else { return false }
+            sqlite3_busy_timeout(db, 10000)
+            return body(db)
+        }
+        func run(_ db: OpaquePointer?, _ sql: String) -> Bool { sqlite3_exec(db, sql, nil, nil, nil) == SQLITE_OK }
+        /// Индекс и база собираются заново, поэтому старых слов не остаётся и в свободных местах файла.
+        func rebuild(_ db: OpaquePointer?) -> Bool {
+            let hasIndex = count(db, "SELECT count(*) FROM sqlite_master WHERE name='page_index'") == 1
+            return (!hasIndex || run(db, "INSERT INTO page_index(page_index) VALUES('rebuild')")) && run(db, "VACUUM")
+        }
+        var isClean = work(main) { rebuild($0) && run($0, "PRAGMA wal_checkpoint(TRUNCATE)") }
+        for copy in copies {
+            // Недописанная копия никому не нужна.
+            if copy.pathExtension == "part" { try? FileManager.default.removeItem(at: copy); continue }
+            let path = copy.path(percentEncoded: false), date = try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate]
+            isClean = work(path) { db in
+                guard let marked = count(db, "SELECT count(*) FROM bookmarks WHERE id IN \(list(bookmarks))"), let closed = count(db, "SELECT count(*) FROM folders WHERE id IN \(list(folders))") else { return false }
+                return marked + closed == 0 || run(db, """
+                PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;
+                DELETE FROM bookmarks WHERE id IN \(list(bookmarks)); DELETE FROM folders WHERE id IN \(list(folders));
+                """) && rebuild(db)
+            } && isClean
+            // По дате файла Полка показывает, от какого дня копия.
+            if let date { try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: path) }
+        }
+        return isClean
     }
 
     // MARK: Текст страниц
@@ -308,8 +453,14 @@ final class Store {
         try FileManager.default.moveItem(at: part, to: target)
     }
 
+    /// Копию делаем или чистим: вместе нельзя, иначе в свежую копию попало бы то, что уже закрыто паролем.
+    private var isCopying = false
+
     /// Раз в день сохраняет копию базы и держит последние четырнадцать.
     func backUpToday() async throws {
+        while isCopying { try await Task.sleep(for: .milliseconds(50)) }
+        isCopying = true
+        defer { isCopying = false }
         let target = backups.appending(path: "library-\(Date.now.formatted(.iso8601.year().month().day())).sqlite")
         guard !FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) else { return }
         try await Self.vacuumInBackground(from: file, to: target)
@@ -340,16 +491,26 @@ final class Store {
         try Self.vacuum(from: file, to: backups.appending(path: "library-before-restore-\(stamp).sqlite"))
         try db.run("ATTACH ? AS old", work.path(percentEncoded: false))
         defer { try? db.exec("DETACH old") }
+        /// Условие отсеивает то, что сейчас закрыто паролем: папки с паролем остаются как есть.
         let tables = [
-            ("folders", "id,parent_id,name,details,icon,position,rule,hidden,color"),
-            ("bookmarks", "id,url,title,title_locked,summary,summary_locked,note,created_at,screenshot,capture_error,suggestion,organized_at,copy,opened_at,checked_at,link_error,read_at,remind_at,kept_at"),
-            ("bookmark_folders", "bookmark_id,folder_id,position"), ("bookmark_tags", "bookmark_id,tag,position"),
-            ("highlights", "id,bookmark_id,text,created_at"), ("pages", "id,text"),
+            ("folders", "id,parent_id,name,details,icon,position,rule,hidden,color", "id NOT IN (SELECT id FROM main.folders)"),
+            ("bookmarks", "id,url,title,title_locked,summary,summary_locked,note,created_at,screenshot,capture_error,suggestion,organized_at,copy,opened_at,checked_at,link_error,read_at,remind_at,kept_at", "id NOT IN (SELECT id FROM main.locked_items)"),
+            ("bookmark_folders", "bookmark_id,folder_id,position", "bookmark_id IN (SELECT id FROM main.bookmarks) AND folder_id NOT IN (SELECT folder_id FROM main.locks)"),
+            ("bookmark_tags", "bookmark_id,tag,position", "bookmark_id IN (SELECT id FROM main.bookmarks)"),
+            ("highlights", "id,bookmark_id,text,created_at", "bookmark_id IN (SELECT id FROM main.bookmarks)"), ("pages", "id,text", "id IN (SELECT id FROM main.bookmarks)"),
+            // Сначала закладки, потом замки: пока замка нет, видно, что папка пришла из копии.
+            ("locked_items", "id,folder_id,data", "id NOT IN (SELECT id FROM main.locked_items) AND folder_id NOT IN (SELECT folder_id FROM main.locks)"),
+            ("locks", "folder_id,salt,rounds,key,mistakes", "folder_id NOT IN (SELECT folder_id FROM main.locks)"),
         ]
+        let kept = try db.query("SELECT id,parent_id FROM folders WHERE id IN (SELECT folder_id FROM locks)") { ($0.string(0)!, $0.string(1)) }
         try db.transaction {
+            // Папка с паролем не должна исчезнуть вместе с внешней.
+            for (id, _) in kept { try db.run("UPDATE folders SET parent_id=NULL WHERE id=?", id) }
             // Память о браузерах сбрасываем: иначе то, чего нет в копии, выглядело бы удалённым и исчезло бы и из Chrome.
-            try db.exec("PRAGMA defer_foreign_keys=ON; DELETE FROM main.bookmarks; DELETE FROM main.folders; DELETE FROM main.browser_links;")
-            for (table, columns) in tables { try db.exec("INSERT INTO main.\(table)(\(columns)) SELECT \(columns) FROM old.\(table);") }
+            try db.exec("PRAGMA defer_foreign_keys=ON; DELETE FROM main.bookmarks; DELETE FROM main.folders WHERE id NOT IN (SELECT folder_id FROM main.locks); DELETE FROM main.browser_links;")
+            for (table, columns, condition) in tables { try db.exec("INSERT INTO main.\(table)(\(columns)) SELECT \(columns) FROM old.\(table) WHERE \(condition);") }
+            for (id, parent) in kept { try db.run("UPDATE folders SET parent_id=? WHERE id=? AND EXISTS(SELECT 1 FROM folders WHERE id=? AND rule IS NULL)", parent, id, parent) }
+            try db.exec("UPDATE main.folders SET parent_id=NULL WHERE parent_id IN (SELECT folder_id FROM main.locks) OR parent_id NOT IN (SELECT id FROM main.folders);")
         }
     }
 
@@ -365,6 +526,7 @@ final class Store {
 
     /// Удаляет файлы, которые не нужны ни библиотеке, ни одной из резервных копий.
     func removeOrphanedFiles(keeping bookmarks: [Bookmark]) {
+        guard var sealed = try? Set(db.query("SELECT id FROM locked_items", map: { $0.string(0)! })) else { return }
         var old = Set<String>()
         let files = (try? FileManager.default.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil)) ?? []
         for url in files where url.pathExtension == "sqlite" {
@@ -372,6 +534,7 @@ final class Store {
             guard let copy = try? SQLite(path: url.path(percentEncoded: false), readOnly: true),
                   let ids = try? copy.query("SELECT id FROM bookmarks", map: { $0.string(0)! }) else { return }
             old.formUnion(ids)
+            sealed.formUnion((try? copy.query("SELECT id FROM locked_items", map: { $0.string(0)! })) ?? [])
         }
         let current = Set(bookmarks.map(\.id)), used = Set(bookmarks.flatMap { [$0.screenshot, $0.copy].compactMap { $0 } })
         for folder in [screenshots, copies] {
@@ -380,6 +543,9 @@ final class Store {
                 let id = Self.owner(file)
                 if !used.contains(file), current.contains(id) || !old.contains(id) { try? FileManager.default.removeItem(at: folder.appending(path: file)) }
             }
+        }
+        for file in (try? FileManager.default.contentsOfDirectory(atPath: locked.path(percentEncoded: false))) ?? [] where !sealed.contains(Self.owner(file)) {
+            try? FileManager.default.removeItem(at: locked.appending(path: file))
         }
     }
 }

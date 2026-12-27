@@ -76,5 +76,14 @@
   },
   "create": {
     "message": "新建“%”"
+  },
+  "renewed": {
+    "message": "扩展已更新"
+  },
+  "renewedHint": {
+    "message": "请再点一次 Polka 图标。"
+  },
+  "newFolder": {
+    "message": "新建文件夹"
   }
 }

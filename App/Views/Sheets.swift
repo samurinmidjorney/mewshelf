@@ -47,15 +47,15 @@ struct AddSheet: View {
             TextField("Ссылка или несколько ссылок", text: $text, selection: $selection, axis: .vertical).lineLimit(1...8).field().focused($focused).onSubmit(save)
             Picker("Папка", selection: $folderID) {
                 Text("Без папки").tag(String?.none)
-                ForEach(library.plainRows) { Text(library.path($0.id)).tag(Optional($0.id)) }
+                ForEach(library.openRows) { Text(library.path($0.id)).tag(Optional($0.id)) }
             }
             if links.count > 1 { Text("Найдено ссылок: \(links.count)").font(.small).foregroundStyle(Color.ink2) }
-            else if let link = links.first, library.existing(link) != nil { Text("Такая закладка уже есть").font(.small).foregroundStyle(Color.ink2) }
+            else if let link = links.first, isKnown(link) { Text("Такая закладка уже есть").font(.small).foregroundStyle(Color.ink2) }
         } buttons: {
             CancelButton()
             Button("Сохранить", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(links.isEmpty)
         }
-        .onAppear { folderID = library.folder(state.folderID).flatMap { $0.isSmart ? nil : $0.id }; focused = true }
+        .onAppear { folderID = library.folder(state.folderID).flatMap { $0.isPlain || library.isOpen($0.id) ? $0.id : nil }; focused = true }
         .task {
             guard text.isEmpty, let copied = await Clipboard.address(), text.isEmpty else { return }
             (text, board) = (copied, NSPasteboard.general.changeCount)
@@ -63,6 +63,11 @@ struct AddSheet: View {
             try? await Task.sleep(for: .milliseconds(120))
             if text == copied { selection = .init(range: text.startIndex..<text.endIndex) }
         }
+    }
+
+    private func isKnown(_ link: String) -> Bool {
+        guard let folderID, let open = library.openFolders[folderID] else { return library.existing(link) != nil }
+        return open.items.contains { URLTools.key($0.bookmark.url) == URLTools.key(link) }
     }
 
     private func save() {

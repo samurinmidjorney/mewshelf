@@ -6,6 +6,7 @@ enum ActiveSheet: Identifiable {
     case mergeTags
     case renameTag(String)
     case remind([String])
+    case lock(Folder)
     var id: String {
         switch self {
         case .add: "add"
@@ -13,6 +14,7 @@ enum ActiveSheet: Identifiable {
         case .mergeTags: "merge"
         case .renameTag(let t): "tag-\(t)"
         case .remind(let ids): "remind-\(ids.joined())"
+        case .lock(let f): "lock-\(f.id)"
         }
     }
 }
@@ -41,6 +43,8 @@ final class AppState {
     var importing = false
     var exporting = false
     var folderToDelete: Folder?
+    /// Папка, с которой хотят снять пароль.
+    var folderToUnlock: Folder?
     /// Не запоминаем между запусками, чтобы закладки не «пропадали» без видимой причины.
     var filter = ReadFilter.all { didSet { if filter != oldValue { selection = [] } } }
     /// Панель справа открывает и закрывает только человек, поэтому сетка не перестраивается сама.

@@ -45,7 +45,8 @@
     if (isClosing) return true;
     isClosing = true;
     globalThis.polkaCard = undefined;
-    chrome.runtime.onMessage.removeListener(listen);
+    // Расширение могло обновиться, пока карточка открыта. Закрыться она всё равно должна.
+    try { chrome.runtime.onMessage.removeListener(listen); } catch {}
     const isShown = dialog.style.opacity === "1";
     dialog.style.opacity = 0;
     move([{ opacity: isShown ? 1 : 0 }, { opacity: 0, transform: "translateY(-6px) scale(0.98)" }], 120).finally(() => { dialog.close(); host.remove(); });

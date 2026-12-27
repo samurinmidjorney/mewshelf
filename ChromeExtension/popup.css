@@ -12,9 +12,10 @@ main { padding: 14px; }
 header { display: flex; align-items: center; gap: 12px; }
 #about { flex: 1; min-width: 0; }
 h1 { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-p { margin: 1px 0 0; color: var(--soft); font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-p.long { white-space: normal; }
-p:empty { display: none; }
+p { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; color: var(--soft); font-size: 12px; line-height: 16px; }
+p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+p.long span { white-space: normal; }
+#icon { flex: none; width: 14px; height: 14px; border-radius: 3px; object-fit: contain; }
 
 button, input { font: inherit; color: inherit; border: 0; outline: 0; }
 button { height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 500; background: var(--field); white-space: nowrap; }
@@ -24,7 +25,7 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--soft);
 #main:hover { opacity: 0.86; }
 #main:disabled { background: var(--field); color: var(--soft); opacity: 1; }
 footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-footer button:only-of-type, footer button[hidden] + button { grid-column: 1 / -1; }
+footer:has([hidden]) button { grid-column: 1 / -1; }
 
 label { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 14px; padding: 0 10px; border-radius: 10px; background: var(--field); }
 label svg, li svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
@@ -34,10 +35,11 @@ ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 176px; overflow-
 li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 8px; }
 li:hover { background: var(--field); }
 li[aria-selected="true"] { background: var(--chosen); }
+li input { height: 100%; }
 li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li small { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); font-size: 12px; }
 li svg.check { stroke: var(--ink); visibility: hidden; }
-li[aria-selected="true"] svg.check { visibility: visible; }
+li[aria-selected="true"]:not(:has(:placeholder-shown)) svg.check { visibility: visible; }
 
 /* Цвета папок те же, что в приложении: App/Views/Design.swift */
 [data-color] { stroke: var(--c) !important; }
@@ -47,19 +49,9 @@ li[aria-selected="true"] svg.check { visibility: visible; }
 [data-color="purple"] { --c: light-dark(#9444d4, #c58bfd); } [data-color="pink"] { --c: light-dark(#d63a99, #ff80c8); } [data-color="brown"] { --c: light-dark(#8a664a, #c9a888); }
 [data-color="gray"] { --c: light-dark(#7a7a7a, #9a9a9a); }
 
-/* Плитка слева: значок сайта, а после сохранения из-за её края выглядывает кот. */
-#tile { flex: none; position: relative; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; background: var(--field); display: grid; place-items: center; transition: background 0.16s; }
-#tile > * { grid-area: 1 / 1; }
-#icon { width: 22px; height: 22px; border-radius: 4px; object-fit: contain; }
-#letter { font-size: 17px; font-weight: 600; color: var(--soft); text-transform: uppercase; }
-#icon, #letter { transition: opacity 0.12s, transform 0.16s; }
-#cat { width: 44px; height: 44px; fill: var(--pane); transform: translateY(32px); }
-#eyes, #smile { fill: var(--ink); }
-#smile { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; visibility: hidden; }
-.cat #tile { background: var(--ink); }
-.cat #icon, .cat #letter { opacity: 0; transform: scale(0.8); }
-.cat #cat { transform: none; transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
-.happy #eyes { visibility: hidden; }
-.happy #smile { visibility: visible; }
+/* После сохранения рядом с заголовком рисуется галочка. */
+#done { flex: none; display: none; width: 20px; height: 20px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+[data-state="saved"] #done { display: block; animation: draw 0.32s 0.08s cubic-bezier(0.3, 0.7, 0.3, 1) backwards; }
+@keyframes draw { from { stroke-dashoffset: 1; opacity: 0; } 20% { opacity: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

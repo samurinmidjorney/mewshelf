@@ -50,6 +50,17 @@ final class LinkChecker {
         }
     }
 
+    /// Ничего не пишет на диск: иначе адреса закладок оставались бы в кэше системы, даже когда папку закрыли паролем.
+    nonisolated private static let session = URLSession(configuration: .ephemeral)
+
+    /// Сетевой кэш приложения только в памяти, а то, что накопили прежние версии, удаляется. Вызывать до первого запроса.
+    static func forgetNetworkCache() {
+        URLCache.shared = URLCache(memoryCapacity: 4_000_000, diskCapacity: 0)
+        HTTPCookieStorage.shared.removeCookies(since: .distantPast)
+        guard let id = Bundle.main.bundleIdentifier, let caches = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first else { return }
+        for name in ["Cache.db", "Cache.db-shm", "Cache.db-wal", "fsCachedData"] { try? FileManager.default.removeItem(at: caches.appending(path: id).appending(path: name)) }
+    }
+
     @concurrent nonisolated private static func ask(_ url: URL) async -> Answer {
         var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
         let plain = parts?.scheme == "http"
@@ -59,10 +70,10 @@ final class LinkChecker {
         request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
         do {
             request.httpMethod = "HEAD"
-            if let status = (try await URLSession.shared.data(for: request).1 as? HTTPURLResponse)?.statusCode, status < 400 { return .alive }
+            if let status = (try await session.data(for: request).1 as? HTTPURLResponse)?.statusCode, status < 400 { return .alive }
             // Многие сайты не умеют отвечать на HEAD, поэтому перепроверяем обычным запросом.
             request.httpMethod = "GET"
-            let (bytes, response) = try await URLSession.shared.bytes(for: request)
+            let (bytes, response) = try await session.bytes(for: request)
             bytes.task.cancel()
             guard let status = (response as? HTTPURLResponse)?.statusCode else { return .silent }
             if status < 400 { return .alive }

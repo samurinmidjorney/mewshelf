@@ -44,6 +44,7 @@
 - Notes, highlights, reminders and an unread list.
 - Two way sync with Chrome bookmarks. Safari bookmarks and the Reading List are read every five minutes.
 - Hidden folders behind Touch ID.
+- Locked folders: links, page text and screenshots are encrypted with a password only you know. It can't be reset, and after five wrong passwords in a row the folder deletes itself with everything in it.
 - An MCP server, so Claude, Codex and other agents can search your bookmarks.
 - Light and dark themes. English, Українська, 简体中文, Русский.
 
@@ -86,7 +87,8 @@ Polka works without any model. If you want tags, descriptions and answers, pick 
 - Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Polka`, in a plain SQLite database and ordinary files.
 - API keys are kept in the macOS Keychain.
 - Polka goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
-- Hidden folders are never shown to models, agents or Chrome.
+- Hidden and locked folders are never shown to models, agents or Chrome.
+- Locked folders use AES-256-GCM with a key derived from your password (PBKDF2-SHA512, one million rounds). The folder's name stays readable, and Polka removes what it locked from its own older backups. Copies made outside Polka, such as Time Machine, still hold what was there before you locked the folder.
 
 ## Build it yourself
 

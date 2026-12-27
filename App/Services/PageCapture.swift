@@ -183,10 +183,15 @@ final class PageCapture: NSObject, WKNavigationDelegate {
         return Double(histogram.max() ?? 0) > Double(w * h) * 0.985
     }
 
-    @concurrent nonisolated static func writeJPEG(_ image: CGImage, to url: URL) async throws {
-        guard let out = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else { throw CaptureError("Не удалось сохранить снимок") }
+    @concurrent nonisolated static func writeJPEG(_ image: CGImage, to url: URL) async throws { try jpeg(image).write(to: url) }
+    @concurrent nonisolated static func makeJPEG(_ image: CGImage) async throws -> Data { try jpeg(image) }
+
+    nonisolated private static func jpeg(_ image: CGImage) throws -> Data {
+        let data = NSMutableData()
+        guard let out = CGImageDestinationCreateWithData(data, UTType.jpeg.identifier as CFString, 1, nil) else { throw CaptureError("Не удалось сохранить снимок") }
         CGImageDestinationAddImage(out, image, [kCGImageDestinationLossyCompressionQuality: 0.82] as CFDictionary)
         guard CGImageDestinationFinalize(out) else { throw CaptureError("Не удалось сохранить снимок") }
+        return data as Data
     }
 
     // MARK: WKNavigationDelegate
@@ -295,6 +300,8 @@ final class CaptureQueue {
     @ObservationIgnored var onFinished: (String) -> Void = { _ in }
     /// Закладки, снимок которых пришёл из браузера, и название страницы, которое видел человек.
     @ObservationIgnored private var seen: [String: String] = [:]
+    /// Закладки из папок с паролем и сами эти папки.
+    @ObservationIgnored private var lockedIn: [String: String] = [:]
 
     init(library: Library) { self.library = library }
 
@@ -304,6 +311,11 @@ final class CaptureQueue {
     func add(_ ids: some Sequence<String>) {
         for id in ids where !isWorking(id) { pending.append(id) }
         next()
+    }
+
+    func add(_ ids: some Sequence<String>, lockedIn folder: String) {
+        for id in ids { lockedIn[id] = folder }
+        add(ids)
     }
 
     /// Снимок и текст прямо из вкладки. Так сохраняются страницы за входом и сайты, которые не пускают программы.
@@ -330,10 +342,11 @@ final class CaptureQueue {
         while active.count < 2, !pending.isEmpty {
             let id = pending.removeFirst()
             // Скрытые папки могли закрыться, пока закладка ждала: снимок всё равно нужен.
-            guard let bookmark = library.stored(id), let url = URL(string: bookmark.url) else { continue }
+            let folder = library.stored(id) == nil ? lockedIn[id] : nil
+            guard let bookmark = library.stored(id) ?? folder.flatMap({ library.lockedItem(id, in: $0)?.bookmark }), let url = URL(string: bookmark.url) else { continue }
             active.insert(id)
             Task {
-                await capture(id, url)
+                if let folder { await capture(id, url, lockedIn: folder) } else { await capture(id, url) }
                 active.remove(id)
                 onFinished(id)
                 next()
@@ -351,7 +364,11 @@ final class CaptureQueue {
             let name = "\(id)-\(UUID().uuidString.prefix(8)).jpg"
             let folder = library.store.screenshots
             try await PageCapture.writeJPEG(result.image, to: folder.appending(path: name))
-            guard let before = library.stored(id) else { return }
+            guard let before = library.stored(id) else {
+                // Закладку успели удалить или закрыть паролем: снимок не должен остаться на диске.
+                try? FileManager.default.removeItem(at: folder.appending(path: name))
+                return
+            }
             library.setPageText(result.text, for: id)
             let saved = library.update([id]) { b in
                 b.screenshot = name
@@ -371,6 +388,21 @@ final class CaptureQueue {
                 if (error as? CaptureError)?.gone == true { b.linkError = error.localizedDescription; b.checkedAt = .now }
             }
         }
+    }
+
+    /// Закладка лежит в папке с паролем: снимок и копия попадают на диск только зашифрованными.
+    private func capture(_ id: String, _ url: URL, lockedIn folder: String) async {
+        let page = PageCapture()
+        defer { page.close() }
+        do {
+            let result = try await page.capture(url), image = try await PageCapture.makeJPEG(result.image)
+            library.fill(id, in: folder, files: ["jpg": image]) { item in
+                (item.bookmark.captureError, item.bookmark.linkError, item.bookmark.checkedAt, item.text) = (nil, nil, .now, result.text)
+                if !item.bookmark.titleLocked, !result.title.isEmpty { item.bookmark.title = result.title }
+                if item.bookmark.summary.isEmpty, !item.bookmark.summaryLocked { item.bookmark.summary = result.summary }
+            }
+            if Self.keepsCopies, let copy = try? await page.copy() { library.fill(id, in: folder, files: ["pdf": copy]) { _ in } }
+        } catch { library.fill(id, in: folder) { $0.bookmark.captureError = error.localizedDescription } }
     }
 
     static var keepsCopies: Bool { UserDefaults.standard.object(forKey: "copies") as? Bool ?? true }

@@ -9,7 +9,9 @@ struct CopyView: View {
     @State private var hasSelection = false
 
     var body: some View {
-        if let b = library.bookmark(id), let url = library.copyURL(b) {
+        if let folder = library.openFolders.first(where: { $0.value.items.contains { $0.id == id } })?.key, let item = library.lockedItem(id, in: folder) {
+            LockedCopy(view: view, id: id, folder: folder).navigationTitle(item.bookmark.title)
+        } else if let b = library.bookmark(id), let url = library.copyURL(b) {
             CopyPages(view: view, url: url, highlights: b.highlights.map(\.text), hasSelection: $hasSelection)
                 .navigationTitle(b.title)
                 .toolbar {
@@ -27,6 +29,21 @@ struct CopyView: View {
         library.addHighlight(text, to: id)
         view.clearSelection()
     }
+}
+
+/// Копия страницы из папки с паролем. Расшифрована только в памяти и пропадает вместе с закрытой папкой.
+private struct LockedCopy: NSViewRepresentable {
+    let view: PDFView
+    let id: String, folder: String
+    @Environment(Library.self) private var library
+
+    func makeNSView(context: Context) -> PDFView {
+        (view.autoScales, view.displaysPageBreaks) = (true, false)
+        Task { if let data = await library.lockedData(id, "pdf", in: folder) { view.document = PDFDocument(data: data) } }
+        return view
+    }
+    func updateNSView(_ view: PDFView, context: Context) {}
+    static func dismantleNSView(_ view: PDFView, coordinator: ()) { view.document = nil }
 }
 
 private struct CopyPages: NSViewRepresentable {

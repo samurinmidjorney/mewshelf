@@ -76,5 +76,14 @@
   },
   "create": {
     "message": "Створити «%»"
+  },
+  "renewed": {
+    "message": "Розширення оновилося"
+  },
+  "renewedHint": {
+    "message": "Натисни на значок Polka ще раз."
+  },
+  "newFolder": {
+    "message": "Нова папка"
   }
 }

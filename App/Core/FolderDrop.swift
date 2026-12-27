@@ -12,8 +12,8 @@ enum FolderDrop: Equatable {
     static func place(_ point: CGPoint, over index: Int, in rows: [FolderRow]) -> FolderDrop? {
         guard rows.indices.contains(index) else { return nil }
         let row = rows[index], next = index + 1 < rows.count ? rows[index + 1] : nil
-        // В умную папку ничего не положишь, поэтому вся её строка делится на верх и низ.
-        let edge = row.folder.isSmart ? height / 2 : 9
+        // В умную папку и в папку с паролем другую не положишь, поэтому вся её строка делится на верх и низ.
+        let edge = row.folder.isPlain ? 9 : height / 2
         if point.y < edge { return .line(parent: row.folder.parentID, before: row.folder.id, depth: row.depth, isAbove: true) }
         guard point.y >= height - edge else { return .into(row.folder.id) }
         // Под раскрытой папкой линия ведёт внутрь неё, на первое место.

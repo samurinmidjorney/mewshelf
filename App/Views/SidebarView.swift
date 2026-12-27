@@ -153,6 +153,8 @@ struct SidebarView: View {
 
     /// То, что бросили на строку папки или на линию между строками.
     private func put(_ item: DragItem, _ place: FolderDrop) {
+        // Закрытую паролем папку сначала нужно открыть: показываем, где ввести пароль.
+        if case .into(let id) = place, library.folder(id)?.isLocked == true, !library.isOpen(id) { state.scope = .folder(id) }
         switch (item, place) {
         case (.folder(let id), .into(let parent)): library.moveFolder(id, into: parent); state.expanded.insert(parent)
         case (.folder(let id), .line(let parent, let next, _, _)): library.placeFolder(id, into: parent, before: next)
@@ -169,7 +171,8 @@ struct SidebarView: View {
                           isOpen: row.hasChildren ? open : nil, toggle: { state.expanded.formSymmetricDifference([folder.id]) })
         .draggable(DragItem.lift(.folder(folder.id)))
         .contextMenu {
-            if !folder.isSmart { Button("Новая подпапка…") { state.expanded.insert(folder.id); state.sheet = .folder(Folder(parentID: folder.id, name: ""), isNew: true) } }
+            if folder.isLocked, library.isOpen(folder.id) { Button("Закрыть папку") { library.closeFolders(folder.id) } }
+            if folder.isPlain { Button("Новая подпапка…") { state.expanded.insert(folder.id); state.sheet = .folder(Folder(parentID: folder.id, name: ""), isNew: true) } }
             Button("Изменить…") { state.sheet = .folder(folder, isNew: false) }
             Menu("Цвет") { ColorChoices(folder: folder) }
             if !folder.isSmart {
@@ -180,6 +183,8 @@ struct SidebarView: View {
                     if library.save(folder), hides { library.show(tr("Папка скрыта. Открыть её можно внизу списка папок.")) }
                 }
             }
+            if folder.isPlain { Button("Закрыть паролем…") { state.sheet = .lock(folder) } }
+            if library.isOpen(folder.id) { Button("Убрать пароль…") { state.folderToUnlock = folder } }
             if folder.parentID != nil { Button("Вынести на верхний уровень") { library.moveFolder(folder.id, into: nil) } }
             Divider()
             Button("Удалить…", role: .destructive) { state.folderToDelete = folder }
@@ -328,6 +333,7 @@ struct SidebarRow: View {
     var toggle: () -> Void = {}
     var drop: (([DragItem]) -> Void)?
     @Environment(AppState.self) private var state
+    @Environment(Library.self) private var library
     @State private var hovering = false
     @State private var targeted = false
 
@@ -345,6 +351,10 @@ struct SidebarRow: View {
                 if let folder { FolderMark(folder, plain: selected ? .ink : .ink2) } else { Icon(icon).foregroundStyle(selected ? Color.ink : .ink2) }
                 Text(title).lineLimit(1).fontWeight(selected ? .medium : .regular)
                 if isOpen != nil { Color.clear.frame(width: 14, height: 1) }
+                if let folder, folder.isLocked {
+                    let isOpen = library.isOpen(folder.id)
+                    Icon(isOpen ? "lock-open" : "lock", size: 13).foregroundStyle(Color.ink2).tip(isOpen ? tr("Папка с паролем, сейчас открыта") : tr("Папка с паролем"))
+                }
                 if folder?.isHidden == true { Icon("eye-off", size: 13).foregroundStyle(Color.ink2).tip(tr("Скрытая папка")) }
                 Spacer(minLength: Space.xs)
                 if count > 0 { Text(count, format: .number).font(.small).monospacedDigit().foregroundStyle(Color.ink2) }

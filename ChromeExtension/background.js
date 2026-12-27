@@ -125,10 +125,11 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 // MARK: Синхронизация закладок. Список уходит в Полку, только если человек включил её в настройках.
 
-// Полка обновила файлы расширения: перечитываем их, но ради каждой версии только раз.
-async function renew(version) {
+// Файлы расширения на диске обновились: перечитываем их, но ради каждой версии только раз.
+async function renew() {
+  const { version } = await fetch(chrome.runtime.getURL("manifest.json"), { cache: "no-store" }).then((response) => response.json());
   const { renewed } = await chrome.storage.local.get("renewed");
-  if (!version || version === chrome.runtime.getManifest().version || version === renewed) return;
+  if (version === chrome.runtime.getManifest().version || version === renewed) return;
   await chrome.storage.local.set({ renewed: version });
   chrome.runtime.reload();
 }
@@ -146,8 +147,8 @@ async function sync() {
       await chrome.storage.local.set({ client });
     }
     const { dirty = true } = await chrome.storage.session.get("dirty");
-    const { want, version } = await post("sync", { client, dirty });
-    if (!want) return renew(version);
+    const { want } = await post("sync", { client, dirty });
+    if (!want) return;
     await chrome.storage.session.set({ dirty: false });
     // Второй и третий раз нужны, чтобы Полка увидела, что её просьбы выполнены.
     for (let round = 0; round < 3; round++) {
@@ -276,7 +277,7 @@ if (location.protocol === "chrome-extension:" && chrome.bookmarks) {
   for (const event of ["onCreated", "onRemoved", "onChanged", "onMoved"]) chrome.bookmarks[event].addListener(changed);
   chrome.bookmarks.onImportBegan.addListener(() => { importing = true; });
   chrome.bookmarks.onImportEnded.addListener(() => { importing = false; changed(); });
-  chrome.alarms.onAlarm.addListener(sync);
+  chrome.alarms.onAlarm.addListener(() => { renew().catch(() => {}); sync(); });
   chrome.alarms.get("sync").then((alarm) => alarm ?? chrome.alarms.create("sync", { periodInMinutes: 1 }));
   chrome.runtime.onStartup.addListener(sync);
   chrome.runtime.onInstalled.addListener(sync);

@@ -1,7 +1,7 @@
 import AppKit
 import LocalAuthentication
 
-/// Открывает скрытые папки по Touch ID или паролю Mac и сам закрывает их, когда человек отошёл.
+/// Открывает скрытые папки по Touch ID или паролю Mac. Когда человек отошёл, сам закрывает и их, и папки со своим паролем.
 @Observable
 final class Vault {
     @ObservationIgnored private let library: Library
@@ -21,10 +21,11 @@ final class Vault {
     func lock() {
         timer?.cancel()
         library.setUnlocked(false)
+        library.closeFolders()
     }
 
     private func lockSoon() {
-        guard library.isUnlocked else { return }
+        guard library.isUnlocked || !library.openFolders.isEmpty else { return }
         timer?.cancel()
         timer = Task { [weak self] in
             try? await Task.sleep(for: .seconds(300))

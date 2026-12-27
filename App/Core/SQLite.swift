@@ -19,7 +19,8 @@ final class SQLite {
             db = nil
             throw error
         }
-        sqlite3_busy_timeout(db, 3000)
+        // Чистка базы после закрытия папки может занять несколько секунд: запись её дождётся.
+        sqlite3_busy_timeout(db, 10000)
     }
 
     isolated deinit { sqlite3_close(db) }
@@ -62,6 +63,7 @@ final class SQLite {
             case let value as Bool: sqlite3_bind_int64(statement, index, value ? 1 : 0)
             case let value as Int: sqlite3_bind_int64(statement, index, Int64(value))
             case let value as Double: sqlite3_bind_double(statement, index, value)
+            case let value as Data: _ = value.withUnsafeBytes { sqlite3_bind_blob64(statement, index, $0.baseAddress, sqlite3_uint64(value.count), Self.transient) }
             case let value as Date: sqlite3_bind_double(statement, index, value.timeIntervalSince1970)
             case nil: sqlite3_bind_null(statement, index)
             default: throw SQLiteError(message: tr("Неизвестный тип значения в запросе"))
@@ -85,6 +87,7 @@ final class SQLite {
             sqlite3_column_type(statement, i) == SQLITE_NULL ? nil : sqlite3_column_double(statement, i)
         }
         func int(_ i: Int32) -> Int { Int(sqlite3_column_int64(statement, i)) }
+        func data(_ i: Int32) -> Data { sqlite3_column_blob(statement, i).map { Data(bytes: $0, count: Int(sqlite3_column_bytes(statement, i))) } ?? Data() }
         func date(_ i: Int32) -> Date? { double(i).map(Date.init(timeIntervalSince1970:)) }
     }
 }

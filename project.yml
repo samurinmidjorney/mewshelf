@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    MARKETING_VERSION: "0.7.0"
+    MARKETING_VERSION: "0.8.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -78,7 +78,7 @@ targets:
   PolkaTests:
     type: bundle.unit-test
     platform: macOS
-    sources: [Tests, App/Core, App/Services/Library.swift, App/Services/AI.swift, App/Services/Assistant.swift, App/Services/ChatActions.swift, App/Services/CommandLineTool.swift, App/Services/AgentServer.swift, App/Services/Browsers.swift, App/Services/Bridge.swift, App/Services/ChromeExtension.swift, App/Services/SaveButton.swift]
+    sources: [Tests, App/Core, App/Services/Library.swift, App/Services/LockedFolders.swift, App/Services/AI.swift, App/Services/Assistant.swift, App/Services/ChatActions.swift, App/Services/CommandLineTool.swift, App/Services/AgentServer.swift, App/Services/Browsers.swift, App/Services/Bridge.swift, App/Services/ChromeExtension.swift, App/Services/SaveButton.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.polka.tests

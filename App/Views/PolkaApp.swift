@@ -21,6 +21,7 @@ final class AppModel {
     private let network = NWPathMonitor()
 
     init() throws {
+        LinkChecker.forgetNetworkCache()
         let custom = ProcessInfo.processInfo.environment["POLKA_DATA_DIR"].map { URL(filePath: $0) }
         let library = try Library(store: Store(directory: custom ?? .applicationSupportDirectory.appending(path: "Polka")))
         self.library = library
@@ -48,7 +49,10 @@ final class AppModel {
             organizer.add([id])
         }
         library.onAdded = { [captures, state] ids in captures.add(ids); state.saved += ids.count }
+        library.onLocked = { [captures] ids, folder in captures.add(ids, lockedIn: folder) }
         library.onChange = { [reminders] in reminders.refresh() }
+        // В прошлый раз Полку могли закрыть раньше, чем закрытое паролем ушло из её копий.
+        library.scrub(quietly: true)
         reminders.onOpen = { [state, vault] id in
             guard let id else { state.scope = .forgotten; return }
             state.scope = .reminders
@@ -253,7 +257,7 @@ struct MainCommands: Commands {
         }
         CommandGroup(replacing: .newItem) {
             Button("Добавить закладку…") { state.sheet = .add("") }.keyboardShortcut("n")
-            Button("Новая папка…") { state.sheet = .folder(Folder(parentID: model.library.folder(state.folderID).flatMap { $0.isSmart ? nil : $0.id }, name: ""), isNew: true) }.keyboardShortcut("n", modifiers: [.command, .shift])
+            Button("Новая папка…") { state.sheet = .folder(Folder(parentID: model.library.folder(state.folderID).flatMap { $0.isPlain ? $0.id : nil }, name: ""), isNew: true) }.keyboardShortcut("n", modifiers: [.command, .shift])
             Button("Новая умная папка…") { state.sheet = .folder(.newSmart, isNew: true) }.keyboardShortcut("n", modifiers: [.command, .option])
         }
         CommandGroup(replacing: .importExport) {
@@ -275,6 +279,7 @@ struct MainCommands: Commands {
                 Button(model.library.isUnlocked ? "Спрятать скрытые папки" : "Открыть скрытые папки…") { if model.library.isUnlocked { model.vault.lock() } else { Task { await model.vault.unlock() } } }
                     .keyboardShortcut("l", modifiers: [.command, .shift])
             }
+            if !model.library.openFolders.isEmpty { Button("Закрыть папки с паролем") { model.library.closeFolders() }.keyboardShortcut("l", modifiers: [.command, .option]) }
             Divider()
         }
         CommandMenu("Закладка") {
@@ -344,6 +349,7 @@ struct RootView: View {
                 case .mergeTags: MergeSheet()
                 case .renameTag(let tag): RenameTagSheet(tag: tag)
                 case .remind(let ids): RemindSheet(ids: ids)
+                case .lock(let folder): LockSheet(folder: folder)
                 }
             }
             .foregroundStyle(Color.ink).font(.base).tint(.ink)
@@ -352,7 +358,7 @@ struct RootView: View {
         .fileExporter(isPresented: $state.exporting, document: HTMLFile(text: state.exporting ? BookmarkFile.export(folders: library.folders, bookmarks: library.bookmarks) : ""),
                       contentType: .html, defaultFilename: tr("Закладки")) { if case .success = $0 { library.show(tr("Закладки сохранены в файл")) } }
         .alert("Не получилось", isPresented: Binding { library.errorMessage != nil } set: { if !$0 { library.errorMessage = nil } }) {} message: { Text(library.errorMessage ?? "") }
-        .modifier(ChromeQuestion()).modifier(FolderRemoval())
+        .modifier(ChromeQuestion()).modifier(FolderRemoval()).modifier(LockRemoval())
         .onChange(of: library.isUnlocked) { leaveHidden() }
         .onChange(of: library.folders) { leaveHidden() }
         .onChange(of: library.bookmarks.count) { leaveHidden() }
@@ -367,6 +373,7 @@ struct RootView: View {
         switch state.sheet {
         case .folder(let folder, let isNew): if !isNew && library.folder(folder.id) == nil || folder.parentID != nil && library.folder(folder.parentID) == nil { state.sheet = nil }
         case .renameTag(let tag): if !exists(tag) { state.sheet = nil }
+        case .lock(let folder): if library.folder(folder.id) == nil { state.sheet = nil }
         case .remind(let ids): if !ids.contains(where: { library.bookmark($0) != nil }) { state.sheet = nil }
         default: break
         }
@@ -406,11 +413,23 @@ private struct FolderRemoval: ViewModifier {
     func body(content: Content) -> some View {
         content
         .confirmationDialog("Удалить папку «\(state.folderToDelete?.name ?? "")»?", isPresented: Binding { state.folderToDelete != nil } set: { if !$0 { state.folderToDelete = nil } }, presenting: state.folderToDelete) { folder in
-            Button("Удалить папку", role: .destructive) {
+            Button(folder.isLocked ? "Удалить вместе со ссылками" : "Удалить папку", role: .destructive) {
                 if let id = state.folderID, library.subtree(folder.id).contains(id) { state.scope = .all }
-                library.deleteFolder(folder.id)
+                if !folder.isLocked { library.deleteFolder(folder.id) }
+                else if library.destroy(folder.id) { library.show(tr("Папка «\(folder.name)» удалена вместе со ссылками")) }
             }
-        } message: { Text($0.isSmart ? "Закладки, которые в ней видны, останутся на своих местах." : "Подпапки тоже удалятся. Закладки останутся в других своих папках или в разделе «Без папки».") }
+        } message: { Text($0.isLocked ? "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Полки нельзя." : $0.isSmart ? "Закладки, которые в ней видны, останутся на своих местах." : "Подпапки тоже удалятся. Закладки останутся в других своих папках или в разделе «Без папки».") }
+    }
+}
+
+private struct LockRemoval: ViewModifier {
+    @Environment(Library.self) private var library
+    @Environment(AppState.self) private var state
+    func body(content: Content) -> some View {
+        content
+        .confirmationDialog("Убрать пароль с папки «\(state.folderToUnlock?.name ?? "")»?", isPresented: Binding { state.folderToUnlock != nil } set: { if !$0 { state.folderToUnlock = nil } }, presenting: state.folderToUnlock) { folder in
+            Button("Убрать пароль") { Task { await library.removeLock(folder.id) } }
+        } message: { _ in Text("Закладки снова станут обычными: появятся в списках и поиске, их увидят модели и браузер, если они подключены.") }
     }
 }
 
