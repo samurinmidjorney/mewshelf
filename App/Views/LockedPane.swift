@@ -24,7 +24,7 @@ struct PasswordField: View {
                 .textFieldStyle(.plain).font(.base).focused($isFocused).onSubmit(submit)
             if hasEye { IconButton(isShown ? "eye-off" : "eye", isShown ? tr("Скрыть пароль") : tr("Показать пароль"), size: 24) { isShown.toggle(); Task { isFocused = true } } }
         }
-        .padding(.leading, 10).padding(.trailing, Space.xs).frame(height: 32)
+        .padding(.leading, 10).padding(.trailing, 3).frame(height: 30)
         .background(Color.hover, in: .rect(cornerRadius: Radius.control))
     }
 }
@@ -33,17 +33,18 @@ struct NewPassword {
     var first = "", second = ""
     var isReady: Bool { FolderLock.isAllowed(first) && first == second }
 
-    /// Что поправить. Пока человек печатает второй раз и всё совпадает, не торопим.
-    var advice: String {
-        if !FolderLock.isTypable(first) { return tr("Только латинские буквы, цифры и знаки: такой пароль вводится в любой раскладке") }
-        if first.count < FolderLock.shortest { return tr("Не короче шести символов. Надёжнее всего несколько слов подряд") }
-        if !first.hasPrefix(second) { return tr("Пароли не совпадают") }
-        return isReady ? tr("Пароли совпадают") : tr("Введи пароль ещё раз")
+    /// Что мешает. Пока человек печатает второй раз и всё совпадает, не торопим.
+    var problem: String? {
+        if first.isEmpty { return nil }
+        if !FolderLock.isTypable(first) { return tr("Нужна латиница") }
+        if first.count < FolderLock.shortest { return tr("Минимум 6 символов") }
+        return first.hasPrefix(second) ? nil : tr("Пароли не совпадают")
     }
 }
 
 struct NewPasswordFields: View {
     @Binding var password: NewPassword
+    let isOn: Bool
     let submit: () -> Void
     @State private var isShown = false
     @FocusState private var first: Bool
@@ -51,56 +52,16 @@ struct NewPasswordFields: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.s) {
-            PasswordField(title: tr("Пароль"), text: $password.first, isShown: $isShown, submit: { second = true }, isFocused: $first)
+            PasswordField(title: tr("Пароль, от 6 символов"), text: $password.first, isShown: $isShown, submit: { second = true }, isFocused: $first)
             PasswordField(title: tr("Пароль ещё раз"), text: $password.second, isShown: $isShown, hasEye: false, submit: submit, isFocused: $second)
-            Text(password.advice).font(.small).foregroundStyle(Color.ink2).lineLimit(2, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
-            HStack(alignment: .top, spacing: Space.s) {
-                Icon("alert-triangle", size: 16).padding(.top, 1)
-                Text("Узнать или сбросить пароль нельзя: запомни его или запиши. После пяти ошибок подряд папка удалится вместе со ссылками.").fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 6) {
+                Icon("alert-triangle", size: 15)
+                Text("Сбросить нельзя. После 5 ошибок папка удалится.").lineLimit(1)
             }
-            .padding(Space.m).frame(maxWidth: .infinity, alignment: .leading).background(Color.hover, in: .rect(cornerRadius: Radius.control))
+            .font(.small).padding(.leading, 10).frame(height: Space.l)
         }
-        .onAppear { Task { first = true } }
-    }
-}
-
-/// Закрывает паролем папку, которая уже есть.
-struct LockSheet: View {
-    let folder: Folder
-    @State private var password = NewPassword()
-    @Environment(Library.self) private var library
-    @Environment(AppState.self) private var state
-    @Environment(\.dismiss) private var dismiss
-
-    private var isWorking: Bool { library.checking != nil }
-
-    var body: some View {
-        let count = library.count(in: folder), canLock = library.canLock(folder.id) || isWorking
-        SheetFrame(title: tr("Закрыть папку «\(folder.name)» паролем"), note: isWorking ? tr("Шифрую…") : nil) {
-            if canLock {
-                Text(count == 0 ? tr("Ссылки в этой папке будут зашифрованы. Модели, агенты и браузер их не увидят. Название папки останется видно.")
-                     : tr("Закладок внутри: \(count). Они зашифруются, останутся только в этой папке и пропадут из списков, поиска, тегов и резервных копий Полки. Модели, агенты и браузер их не увидят. Название папки останется видно."))
-                    .foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
-                NewPasswordFields(password: $password, submit: save).disabled(isWorking)
-            } else {
-                Text("Внутри есть другие папки, а в папке с паролем могут быть только ссылки. Сначала вынеси или удали вложенные папки.").foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-        } buttons: {
-            CancelButton(title: canLock ? tr("Отмена") : tr("Понятно")).disabled(isWorking)
-            if canLock { Button("Закрыть паролем", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(!password.isReady || isWorking) }
-        }
-        .interactiveDismissDisabled(isWorking)
-    }
-
-    private func save() {
-        guard password.isReady, !isWorking else { return }
-        Task {
-            if await library.lock(folder.id, password: password.first) {
-                state.scope = .folder(folder.id)
-                library.show(tr("Папка под паролем. Сейчас она открыта, закрыть её можно кнопкой с замком"), seconds: 6)
-            }
-            dismiss()
-        }
+        .onAppear { if isOn { Task { first = true } } }
+        .onChange(of: isOn) { if isOn { Task { first = true } } }
     }
 }
 

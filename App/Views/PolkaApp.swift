@@ -349,7 +349,7 @@ struct RootView: View {
                 case .mergeTags: MergeSheet()
                 case .renameTag(let tag): RenameTagSheet(tag: tag)
                 case .remind(let ids): RemindSheet(ids: ids)
-                case .lock(let folder): LockSheet(folder: folder)
+                case .lock(let folder): FolderSheet(folder: folder, isNew: false, wantsLock: true)
                 }
             }
             .foregroundStyle(Color.ink).font(.base).tint(.ink)

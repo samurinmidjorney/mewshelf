@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA19xuBecadVKU7Uj27zZ/XTMDXuNsvPVq8v6OMZz5PT/m2n/GUXDx5oQHob+xfeJK7YnGAOEkVUIDoDiv62XG2m6DXWbodu6iYdpn6W9DEa8yh8bpp8WP08ed4LUJJ5ADT6nz3ikh7IM94l7rMn0ydMilk1wcH1dg4Gzl9VDDKhJyRWJjCxHIv1PjQNbys41NhBD0sqZEsxMFIHS5T18vqKuC7Us7E8+7JM+C2ArdkyXureYkwh7QvHxpqT8qJ40vmcthLW1T9J1RKnDOXIQj1iws/ATHgDz8hHFVcbPB1QcrwUTiqVUxNqA9iwv33qMAvdO5UP1w0e1ZudfQbebctwIDAQAB",
   "name": "__MSG_name__",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "__MSG_description__",
   "permissions": [
     "activeTab",

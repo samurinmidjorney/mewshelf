@@ -42,6 +42,8 @@ extension Library {
             // Пока закладки шифровались, Mac мог уснуть: тогда папка сразу закрыта.
             if closings == self.closings { openFolders[id] = OpenFolder(key: key, items: Self.sorted(items)) }
             if let i = allFolders.firstIndex(where: { $0.id == id }) { allFolders[i].isLocked = true }
+            // Папка из прежних версий пряталась по Touch ID. Двух замков на ней не нужно.
+            if var folder = allFolders.first(where: { $0.id == id }), folder.isHidden { folder.isHidden = false; save(folder) }
             onLocked(Self.unseen(items), id)
             scrub()
             return true

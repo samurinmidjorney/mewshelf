@@ -9,7 +9,8 @@ struct SelectLabel<Mark: View>: View {
     var body: some View {
         HStack(spacing: 6) {
             mark
-            Text(title).lineLimit(1).foregroundStyle(isEmpty ? Color.ink2 : .ink)
+            // У пути важны и начало, и сама папка в конце.
+            Text(title).lineLimit(1).truncationMode(.middle).foregroundStyle(isEmpty ? Color.ink2 : .ink)
             Spacer(minLength: 0)
             Icon("chevron-down", size: 13).foregroundStyle(Color.ink2)
         }

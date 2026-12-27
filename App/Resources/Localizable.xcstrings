@@ -1093,34 +1093,6 @@
         }
       }
     },
-    "Введи пароль ещё раз": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enter the password again"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введи пароль ещё раз"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Введи пароль ще раз"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请再次输入密码"
-          }
-        }
-      }
-    },
     "Вернуть в Chrome": {
       "localizations": {
         "en": {
@@ -1317,30 +1289,30 @@
         }
       }
     },
-    "Внутри есть другие папки, а в папке с паролем могут быть только ссылки. Сначала вынеси или удали вложенные папки.": {
+    "Внутри есть папки": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "There are other folders inside, and a locked folder can only hold links. Move or delete the inner folders first."
+            "value": "It has folders inside"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внутри есть другие папки, а в папке с паролем могут быть только ссылки. Сначала вынеси или удали вложенные папки."
+            "value": "Внутри есть папки"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усередині є інші папки, а в папці з паролем можуть бути лише посилання. Спочатку винеси або видали вкладені папки."
+            "value": "Усередині є папки"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "里面还有其他文件夹，而加密文件夹只能存放链接。请先移出或删除里面的文件夹。"
+            "value": "里面还有文件夹"
           }
         }
       }
@@ -2405,6 +2377,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "完成。请返回 Polka，此标签页可以关闭。"
+          }
+        }
+      }
+    },
+    "Готово. Когда закончишь, нажми «Закрыть папку» вверху": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done. When you’re finished, click Lock Folder at the top"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Когда закончишь, нажми «Закрыть папку» вверху"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готово. Коли закінчиш, натисни «Закрити папку» вгорі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成。用完后，点按上方的“锁上文件夹”"
           }
         }
       }
@@ -3781,34 +3781,6 @@
         }
       }
     },
-    "Закладок внутри: %lld. Они зашифруются, останутся только в этой папке и пропадут из списков, поиска, тегов и резервных копий Полки. Модели, агенты и браузер их не увидят. Название папки останется видно.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bookmarks inside: %lld. They will be encrypted, stay only in this folder and disappear from lists, search, tags and Polka’s backups. Models, agents and your browser won’t see them. The folder name stays visible."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закладок внутри: %lld. Они зашифруются, останутся только в этой папке и пропадут из списков, поиска, тегов и резервных копий Полки. Модели, агенты и браузер их не увидят. Название папки останется видно."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закладок усередині: %lld. Вони зашифруються, залишаться лише в цій папці та зникнуть зі списків, пошуку, тегів і резервних копій Полки. Моделі, агенти й браузер їх не побачать. Назва папки залишиться видимою."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "里面的书签：%lld。它们将被加密，只保留在此文件夹中，并从列表、搜索、标签和 Polka 的备份中消失。模型、代理和浏览器都看不到它们。文件夹名称仍然可见。"
-          }
-        }
-      }
-    },
     "Закладок пока нет": {
       "localizations": {
         "en": {
@@ -3973,34 +3945,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "锁上文件夹"
-          }
-        }
-      }
-    },
-    "Закрыть папку «%@» паролем": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lock “%@” with a password"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закрыть папку «%@» паролем"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закрити папку «%@» паролем"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用密码锁定“%@”"
           }
         }
       }
@@ -4649,6 +4593,34 @@
         }
       }
     },
+    "Как у внешней": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inherited"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Как у внешней"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Як у зовнішньої"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "继承"
+          }
+        }
+      }
+    },
     "Как у внешней папки": {
       "localizations": {
         "en": {
@@ -5037,6 +5009,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "用圆点代替图标"
+          }
+        }
+      }
+    },
+    "Минимум 6 символов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "At least 6 characters"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Минимум 6 символов"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Щонайменше 6 символів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "至少 6 个字符"
           }
         }
       }
@@ -6329,34 +6329,6 @@
         }
       }
     },
-    "Не короче шести символов. Надёжнее всего несколько слов подряд": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "At least six characters. Several words in a row are the strongest"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не короче шести символов. Надёжнее всего несколько слов подряд"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Щонайменше шість символів. Найнадійніше кілька слів поспіль"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "至少六个字符。连续几个单词最安全"
-          }
-        }
-      }
-    },
     "Не найден на этом Mac": {
       "localizations": {
         "en": {
@@ -7529,6 +7501,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要登录。请在终端运行：%@"
+          }
+        }
+      }
+    },
+    "Нужна латиница": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Latin letters only"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нужна латиница"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібна латиниця"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅限拉丁字母"
           }
         }
       }
@@ -9381,34 +9381,6 @@
         }
       }
     },
-    "Папка и закладки в ней исчезнут из списков и поиска. Открыть их можно по Touch ID или паролю Mac. Файлы на диске при этом не шифруются.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The folder and its bookmarks disappear from lists and search. Unlock them with Touch ID or your Mac password. Files on disk are not encrypted."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папка и закладки в ней исчезнут из списков и поиска. Открыть их можно по Touch ID или паролю Mac. Файлы на диске при этом не шифруются."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папка й закладки в ній зникнуть зі списків і пошуку. Відкрити їх можна за Touch ID або паролем Mac. Файли на диску при цьому не шифруються."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件夹及其中的书签会从列表和搜索中消失。可用触控 ID 或 Mac 密码解锁。磁盘上的文件不会加密。"
-          }
-        }
-      }
-    },
     "Папка переименована в «%@»": {
       "localizations": {
         "en": {
@@ -9433,34 +9405,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "文件夹已重命名为“%@”"
-          }
-        }
-      }
-    },
-    "Папка под паролем. Сейчас она открыта, закрыть её можно кнопкой с замком": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The folder now has a password. It’s open for now, use the lock button to lock it"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папка под паролем. Сейчас она открыта, закрыть её можно кнопкой с замком"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папка тепер під паролем. Зараз вона відкрита, закрити її можна кнопкою із замком"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件夹已设密码。目前处于打开状态，可用锁形按钮锁上"
           }
         }
       }
@@ -9517,34 +9461,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "加密文件夹，目前已打开"
-          }
-        }
-      }
-    },
-    "Папка скрыта. Открыть её можно внизу списка папок.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folder hidden. Unlock it at the bottom of the folder list."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папка скрыта. Открыть её можно внизу списка папок."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Папку приховано. Відкрити її можна внизу списку папок."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "文件夹已隐藏。可在文件夹列表底部解锁。"
           }
         }
       }
@@ -9717,34 +9633,6 @@
         }
       }
     },
-    "Пароли совпадают": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The passwords match"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароли совпадают"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Паролі збігаються"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "两次密码一致"
-          }
-        }
-      }
-    },
     "Пароль": {
       "localizations": {
         "en": {
@@ -9909,6 +9797,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法移除密码：此文件夹中的部分书签无法读取，移除后会丢失。"
+          }
+        }
+      }
+    },
+    "Пароль, от 6 символов": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Password, 6 characters or more"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль, от 6 символов"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль, від 6 символів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码，至少 6 个字符"
           }
         }
       }
@@ -10441,34 +10357,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按名称"
-          }
-        }
-      }
-    },
-    "По описанию модель понимает, какие закладки сюда предлагать": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The description tells the model which bookmarks belong here"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По описанию модель понимает, какие закладки сюда предлагать"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "За описом модель розуміє, які закладки сюди пропонувати"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "模型会根据说明判断哪些书签适合放在这里"
           }
         }
       }
@@ -11281,34 +11169,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "修改标签"
-          }
-        }
-      }
-    },
-    "Понятно": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Got It"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Понятно"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зрозуміло"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "知道了"
           }
         }
       }
@@ -12713,6 +12573,34 @@
         }
       }
     },
+    "Сбросить нельзя. После 5 ошибок папка удалится.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It can’t be reset. Five wrong tries delete the folder."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сбросить нельзя. После 5 ошибок папка удалится."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скинути не можна. Після 5 помилок папка видалиться."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "密码无法重置。输错 5 次，文件夹将被删除。"
+          }
+        }
+      }
+    },
     "Свернуть": {
       "localizations": {
         "en": {
@@ -13441,6 +13329,34 @@
         }
       }
     },
+    "Сначала вынеси вложенные папки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move the inner folders out first"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала вынеси вложенные папки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку винеси вкладені папки"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先移出里面的文件夹"
+          }
+        }
+      }
+    },
     "Сначала новые": {
       "localizations": {
         "en": {
@@ -13465,6 +13381,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "最新优先"
+          }
+        }
+      }
+    },
+    "Сначала открой папку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock the folder first"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала открой папку"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку відкрий папку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先打开文件夹"
           }
         }
       }
@@ -14365,62 +14309,6 @@
         }
       }
     },
-    "Ссылки в этой папке будут зашифрованы. Модели, агенты и браузер их не увидят. Название папки останется видно.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Links in this folder will be encrypted. Models, agents and your browser won’t see them. The folder name stays visible."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ссылки в этой папке будут зашифрованы. Модели, агенты и браузер их не увидят. Название папки останется видно."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Посилання в цій папці буде зашифровано. Моделі, агенти й браузер їх не побачать. Назва папки залишиться видимою."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "此文件夹中的链接将被加密。模型、代理和浏览器都看不到它们。文件夹名称仍然可见。"
-          }
-        }
-      }
-    },
-    "Ссылки зашифруются. Открыть папку можно только этим паролем.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Links are encrypted. Only this password opens the folder."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ссылки зашифруются. Открыть папку можно только этим паролем."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Посилання зашифруються. Відкрити папку можна лише цим паролем."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "链接会被加密。只有此密码能打开文件夹。"
-          }
-        }
-      }
-    },
     "Ссылки скопированы: %lld.": {
       "localizations": {
         "en": {
@@ -14977,34 +14865,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "现在是标签“%@”"
-          }
-        }
-      }
-    },
-    "Только латинские буквы, цифры и знаки: такой пароль вводится в любой раскладке": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Only Latin letters, digits and symbols, so you can type it with any keyboard layout"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только латинские буквы, цифры и знаки: такой пароль вводится в любой раскладке"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Лише латинські літери, цифри та знаки: такий пароль вводиться в будь-якій розкладці"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仅限拉丁字母、数字和符号，这样任何键盘布局都能输入"
           }
         }
       }
@@ -15765,30 +15625,30 @@
         }
       }
     },
-    "Узнать или сбросить пароль нельзя: запомни его или запиши. После пяти ошибок подряд папка удалится вместе со ссылками.": {
+    "Уже есть в Полке": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The password can’t be recovered or reset, so remember it or write it down. After five wrong passwords in a row the folder and its links are deleted."
+            "value": "Already in Polka"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узнать или сбросить пароль нельзя: запомни его или запиши. После пяти ошибок подряд папка удалится вместе со ссылками."
+            "value": "Уже есть в Полке"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дізнатися або скинути пароль не можна: запам’ятай його або запиши. Після п’яти помилок поспіль папку буде видалено разом із посиланнями."
+            "value": "Уже є в Полці"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "密码无法找回或重置，请记住或写下来。连续输错五次，文件夹及其链接将被删除。"
+            "value": "Polka 中已有"
           }
         }
       }

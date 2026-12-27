@@ -1,16 +1,24 @@
 import SwiftUI
 
 struct FolderSheet: View {
-    @State var folder: Folder
-    let isNew: Bool
+    @State private var folder: Folder
+    private let isNew: Bool
+    /// Окно открыли, чтобы закрыть папку паролем.
+    private let wantsLock: Bool
     @State private var picking = false
     @State private var coloring = false
-    @State private var locks = false
+    @State private var locks: Bool
     @State private var password = NewPassword()
     @Environment(Library.self) private var library
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
     @FocusState private var focused: Bool
+
+    init(folder: Folder, isNew: Bool, wantsLock: Bool = false) {
+        _folder = State(initialValue: folder)
+        (self.isNew, self.wantsLock) = (isNew, wantsLock)
+        _locks = State(initialValue: folder.isLocked || wantsLock)
+    }
 
     private var name: String {
         let own = folder.name.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -26,7 +34,19 @@ struct FolderSheet: View {
         case .days, .none: first.field.name
         }
     }
-    private var canSave: Bool { !name.isEmpty && folder.rule.map { !$0.ready.isEmpty } ?? true && (!locks || password.isReady) && library.checking == nil }
+    private var canSave: Bool { !name.isEmpty && folder.rule.map { !$0.ready.isEmpty } ?? true && (!isLocking || password.isReady) && library.checking == nil }
+    private var isLocking: Bool { locks && !folder.isLocked }
+    /// Почему замок сейчас не поставить или не снять.
+    private var obstacle: String? {
+        if folder.isLocked { return library.isOpen(folder.id) || library.checking != nil ? nil : tr("Сначала открой папку") }
+        return isNew || library.canLock(folder.id) || library.checking != nil ? nil : tr("Сначала вынеси вложенные папки")
+    }
+    private func note(_ found: Int) -> String? {
+        if library.checking != nil { return tr("Шифрую…") }
+        if isLocking { return password.problem }
+        if wantsLock, obstacle != nil { return tr("Внутри есть папки") }
+        return folder.rule?.ready.isEmpty == false ? tr("Подходит закладок: \(found)") : nil
+    }
     private var found: [Bookmark] { folder.rule.map { rule in library.bookmarks.filter { rule.matches($0, inside: library.isInside) } } ?? [] }
     /// Цвет, который папка получит от внешней, если своего нет.
     private var inherited: FolderColor? { library.folder(folder.parentID).flatMap(library.color) }
@@ -38,7 +58,7 @@ struct FolderSheet: View {
 
     var body: some View {
         let found = found
-        SheetFrame(title: title, width: folder.isSmart ? 600 : 420, note: folder.rule?.ready.isEmpty == false ? tr("Подходит закладок: \(found.count)") : nil) {
+        SheetFrame(title: title, width: folder.isSmart ? 600 : 420, note: note(found.count)) {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.s) {
                     Button { picking.toggle() } label: {
@@ -51,41 +71,42 @@ struct FolderSheet: View {
                     TextField("Название", text: $folder.name, prompt: Text(suggestedName.isEmpty ? tr("Название") : suggestedName)).field().focused($focused).onSubmit(save)
                 }
                 HStack(spacing: Space.s) { colorButton; parentButton }
+                if !folder.isSmart { access }
             }
             if folder.isSmart {
                 RuleEditor(rule: Binding { folder.rule ?? SmartRule() } set: { folder.rule = $0 })
                 RuleMatches(found: found, isReady: folder.rule?.ready.isEmpty == false)
-            } else {
-                if !folder.isLocked, !locks {
-                    VStack(alignment: .leading, spacing: 6) {
-                        TextField("Описание: что сюда складывать", text: $folder.details, axis: .vertical).lineLimit(3...6).field()
-                        Text("По описанию модель понимает, какие закладки сюда предлагать").font(.small).foregroundStyle(Color.ink2)
-                    }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    Toggle("Скрытая папка", isOn: $folder.isHidden)
-                    Text("Папка и закладки в ней исчезнут из списков и поиска. Открыть их можно по Touch ID или паролю Mac. Файлы на диске при этом не шифруются.")
-                        .font(.small).foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-                if isNew {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Toggle("Закрыть паролем", isOn: $locks)
-                        Text("Ссылки зашифруются. Открыть папку можно только этим паролем.").font(.small).foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
-                    }
-                    if locks { NewPasswordFields(password: $password, submit: save) }
-                }
             }
         } buttons: {
-            CancelButton()
+            CancelButton().disabled(library.checking != nil)
             Button(isNew ? "Создать" : "Сохранить", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(!canSave)
         }
-        .onAppear { focused = true }
+        .interactiveDismissDisabled(library.checking != nil)
+        .onAppear { if obstacle != nil, !folder.isLocked { locks = false }; focused = !isLocking }
+    }
+
+    /// Доступ к папке. Описание и пароль занимают одно место, поэтому окно не меняет высоту.
+    @ViewBuilder private var access: some View {
+        Toggle(isOn: $locks) { HStack(spacing: 6) { Icon("lock", size: 15).foregroundStyle(Color.ink2); Text("Закрыть паролем").font(.base) } }
+            .toggleStyle(SwitchStyle()).disabled(obstacle != nil || library.checking != nil)
+            .padding(.leading, 10).padding(.trailing, 6).frame(height: 30).background(Color.hover, in: .rect(cornerRadius: Radius.control))
+            .tip(obstacle ?? "")
+        if !folder.isLocked {
+            NewPasswordFields(password: $password, isOn: isLocking, submit: save).opacity(isLocking ? 1 : 0).disabled(!isLocking || library.checking != nil).accessibilityHidden(!isLocking)
+                .overlay {
+                    TextField("Описание: что сюда складывать", text: $folder.details, axis: .vertical).lineLimit(1...4).frame(maxHeight: .infinity, alignment: .top).field()
+                        .opacity(isLocking ? 0 : 1).disabled(isLocking).accessibilityHidden(isLocking)
+                }
+        }
     }
 
     private var colorButton: some View {
-        let name = folder.color?.name ?? (inherited == nil ? tr("Без цвета") : tr("Как у внешней папки"))
+        let own = tr("Без цвета"), outer = tr("Как у внешней"), name = folder.color?.name ?? (inherited == nil ? own : outer)
         return Button { coloring.toggle() } label: {
-            SelectLabel(title: name) { ColorDot(color: folder.color, inherited: inherited).frame(width: 13, height: 13) }.background(Color.hover, in: .rect(cornerRadius: Radius.control))
+            // Ширина по самому длинному названию: другой цвет ничего не сдвигает.
+            ZStack { ForEach([own, outer] + FolderColor.allCases.map(\.name), id: \.self) { SelectLabel(title: $0) { Color.clear.frame(width: 15, height: 15) } } }.hidden()
+                .overlay { SelectLabel(title: name) { ColorDot(color: folder.color, inherited: inherited).frame(width: 13, height: 13).frame(width: 15) } }
+                .background(Color.hover, in: .rect(cornerRadius: Radius.control))
         }
         .buttonStyle(.plain).fixedSize().accessibilityLabel("Цвет").accessibilityValue(name)
         .popover(isPresented: $coloring, arrowEdge: .bottom) { ColorRow(color: Binding { folder.color } set: { folder.color = $0; coloring = false }, inherited: inherited).padding(Space.m) }
@@ -100,7 +121,6 @@ struct FolderSheet: View {
         }, selected: folder.parentID ?? "") { folder.parentID = $0.isEmpty ? nil : $0 } mark: {
             if let parent { FolderMark(parent, size: 15) } else { Icon("folders", size: 15).foregroundStyle(Color.ink2) }
         }
-        .fixedSize()
     }
 
     private var tint: Color { (folder.color ?? inherited).map(Color.folder) ?? .ink }
@@ -114,20 +134,19 @@ struct FolderSheet: View {
         folder.name = name
         folder.details = folder.details.trimmingCharacters(in: .whitespacesAndNewlines)
         folder.rule?.conditions = folder.rule?.ready ?? []
-        let hides = folder.isHidden && !library.isUnlocked
         guard library.save(folder) else { return }
-        if locks { Task { await finish(hides) } } else { close(hides) }
+        guard locks != folder.isLocked else { return close() }
+        Task {
+            // Не вышло: папка останется какой была, а причину покажет сообщение.
+            if !locks { _ = await library.removeLock(folder.id) }
+            else if await library.lock(folder.id, password: password.first) { library.show(tr("Готово. Когда закончишь, нажми «Закрыть папку» вверху"), seconds: 6) }
+            close()
+        }
     }
 
-    private func finish(_ hides: Bool) async {
-        // Не вышло закрыть: папка останется обычной, а причину покажет сообщение.
-        _ = await library.lock(folder.id, password: password.first)
-        close(hides)
-    }
-
-    private func close(_ hides: Bool) {
+    private func close() {
         if let parent = folder.parentID { state.expanded.insert(parent) }
-        if hides { library.show(tr("Папка скрыта. Открыть её можно внизу списка папок.")) } else if isNew { state.scope = .folder(folder.id) }
+        if isNew || isLocking { state.scope = .folder(folder.id) }
         dismiss()
     }
 }

@@ -219,6 +219,23 @@ import Testing
         #expect(try Library(store: Store(directory: library.store.directory)).folder(folder.id)?.name == "Новое имя")
     }
 
+    /// Скрытая папка из прежних версий: пароль заменяет Touch ID, а не добавляется к нему.
+    @Test func passwordReplacesHiding() async throws {
+        let (library, folder, rich, _) = try make()
+        var hidden = folder; hidden.isHidden = true
+        library.save(hidden)
+        #expect(library.hasHidden && library.folder(folder.id) == nil)
+        library.setUnlocked(true)
+        #expect(await library.lock(folder.id, password: Self.password))
+        await settle(library)
+        library.setUnlocked(false); library.closeFolders()
+        #expect(!library.hasHidden && library.folder(folder.id)?.isLocked == true && library.isSecret(folder: folder.id) && library.bookmark(rich) == nil)
+        let again = try Library(store: Store(directory: library.store.directory))
+        #expect(!again.hasHidden && again.folder(folder.id)?.isHidden == false)
+        #expect(await again.open(folder.id, password: Self.password) == .opened)
+        #expect(again.lockedItem(rich, in: folder.id)?.bookmark.note == "zebranote")
+    }
+
     @Test func survivesRestoringBackup() async throws {
         let (library, folder, rich, plain) = try make()
         let parent = Folder(name: "Внешняя"); library.save(parent)

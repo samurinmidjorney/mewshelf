@@ -11,8 +11,8 @@ struct SheetFrame<Content: View, Buttons: View>: View {
             Text(title).font(.system(size: 15, weight: .semibold))
             content
             HStack(spacing: Space.s) {
-                if let note { Text(note).monospacedDigit().foregroundStyle(Color.ink2) }
-                Spacer()
+                if let note { Text(note).monospacedDigit().lineLimit(1).foregroundStyle(Color.ink2) }
+                Spacer(minLength: 0)
                 buttons
             }
         }
@@ -42,15 +42,13 @@ struct AddSheet: View {
 
     var body: some View {
         let links = URLTools.extract(text)
-        SheetFrame(title: tr("Новая закладка")) {
-            if let title, !title.isEmpty, text == sent { Text(title).foregroundStyle(Color.ink2).lineLimit(2) }
-            TextField("Ссылка или несколько ссылок", text: $text, selection: $selection, axis: .vertical).lineLimit(1...8).field().focused($focused).onSubmit(save)
-            Picker("Папка", selection: $folderID) {
-                Text("Без папки").tag(String?.none)
-                ForEach(library.openRows) { Text(library.path($0.id)).tag(Optional($0.id)) }
+        SheetFrame(title: tr("Новая закладка"), note: links.count > 1 ? tr("Найдено ссылок: \(links.count)") : links.first.map(isKnown) == true ? tr("Уже есть в Полке") : nil) {
+            // Место под название остаётся, даже если адрес поменяли: окно не дёргается.
+            if let title, !title.isEmpty { Text(title).foregroundStyle(Color.ink2).lineLimit(1).opacity(text == sent ? 1 : 0) }
+            VStack(spacing: Space.s) {
+                TextField("Ссылка или несколько ссылок", text: $text, selection: $selection, axis: .vertical).lineLimit(3, reservesSpace: true).field().focused($focused).onSubmit(save)
+                folderButton
             }
-            if links.count > 1 { Text("Найдено ссылок: \(links.count)").font(.small).foregroundStyle(Color.ink2) }
-            else if let link = links.first, isKnown(link) { Text("Такая закладка уже есть").font(.small).foregroundStyle(Color.ink2) }
         } buttons: {
             CancelButton()
             Button("Сохранить", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(links.isEmpty)
@@ -62,6 +60,15 @@ struct AddSheet: View {
             // Адрес выделен: если нужен другой, его можно сразу набрать или вставить поверх.
             try? await Task.sleep(for: .milliseconds(120))
             if text == copied { selection = .init(range: text.startIndex..<text.endIndex) }
+        }
+    }
+
+    private var folderButton: some View {
+        let folder = library.folder(folderID)
+        return SelectButton(title: folder.map { library.path($0.id) } ?? tr("Без папки"), label: tr("Папка"), items: {
+            [PickItem(id: "", title: tr("Без папки"), icon: "inbox")] + library.openRows.map { PickItem(id: $0.id, title: library.path($0.id), folder: $0.folder) }
+        }, selected: folderID ?? "") { folderID = $0.isEmpty ? nil : $0 } mark: {
+            if let folder { FolderMark(folder, size: 15) } else { Icon("inbox", size: 15).foregroundStyle(Color.ink2) }
         }
     }
 
@@ -90,9 +97,12 @@ struct RenameTagSheet: View {
     var body: some View {
         let clean = TagTools.clean(name)
         SheetFrame(title: tr("Переименовать тег"), width: 360) {
-            TextField("Название", text: $name).field().focused($focused).onSubmit(save)
-            Text("Косая черта вкладывает тег в другой: дизайн/иконки").font(.small).foregroundStyle(Color.ink2)
-            if let clean, clean != tag, library.tagCounts[clean] != nil { Text("Такой тег уже есть, они объединятся").font(.small).foregroundStyle(Color.ink2) }
+            let isTaken = clean.map { $0 != tag && library.tagCounts[$0] != nil } ?? false
+            VStack(alignment: .leading, spacing: Space.s) {
+                TextField("Название", text: $name).field().focused($focused).onSubmit(save)
+                Text(isTaken ? "Такой тег уже есть, они объединятся" : "Косая черта вкладывает тег в другой: дизайн/иконки")
+                    .font(.small).foregroundStyle(isTaken ? Color.ink : .ink2).lineLimit(2, reservesSpace: true).padding(.horizontal, 10)
+            }
         } buttons: {
             CancelButton()
             Button("Переименовать", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(clean == nil || clean == tag)
@@ -122,14 +132,17 @@ struct MergeSheet: View {
     var body: some View {
         SheetFrame(title: tr("Разбор тегов"), width: 520) {
             Text("Похожие теги можно объединить. Закладки останутся на месте, действие можно отменить.").foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
-            if !merges.isEmpty {
-                ScrollView {
-                    VStack(spacing: Space.xs) { ForEach(merges) { row($0) } }
+            // Высота постоянная: пока модель ищет и когда нашла, окно остаётся на месте.
+            ScrollView {
+                VStack(spacing: Space.s) {
+                    ForEach(merges) { row($0) }
+                    HStack(spacing: Space.s) {
+                        if working { ProgressView().controlSize(.small); Text("Модель ищет синонимы…") } else if let note { Text(note).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
+                    }
+                    .foregroundStyle(Color.ink2).frame(maxWidth: .infinity, minHeight: merges.isEmpty ? 200 : 30)
                 }
-                .frame(maxHeight: 320).fixedSize(horizontal: false, vertical: merges.count < 6)
             }
-            if working { HStack(spacing: Space.s) { ProgressView().controlSize(.small); Text("Модель ищет синонимы…") }.foregroundStyle(Color.ink2) }
-            if let note { Text(note).foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true) }
+            .frame(height: 200)
         } buttons: {
             Button { Task { await ask() } } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 15); Text("Найти синонимы") } }
                 .buttonStyle(.pill).disabled(working || !organizer.settings.isReady)

@@ -171,6 +171,26 @@ extension View {
     func field() -> some View { modifier(FieldBackground()) }
 }
 
+/// Выключатель в цветах приложения: у системного в тёмной теме белая ручка пропадает на белой дорожке.
+struct SwitchStyle: ToggleStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: {
+            HStack(spacing: Space.s) {
+                configuration.label
+                Spacer(minLength: 0)
+                Capsule().fill(configuration.isOn ? Color.ink : .dash).frame(width: 30, height: 18)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(configuration.isOn ? Color.onInk : .white).padding(2) }
+                    .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: configuration.isOn)
+            }
+            .opacity(enabled ? 1 : 0.4).contentShape(.rect)
+        }
+        .buttonStyle(SteadyButtonStyle())
+        .accessibilityRepresentation { Toggle(isOn: configuration.$isOn) { configuration.label } }
+    }
+}
+
 nonisolated struct FlowLayout: Layout {
     var spacing: CGFloat = 4
 

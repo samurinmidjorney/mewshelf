@@ -175,14 +175,8 @@ struct SidebarView: View {
             if folder.isPlain { Button("Новая подпапка…") { state.expanded.insert(folder.id); state.sheet = .folder(Folder(parentID: folder.id, name: ""), isNew: true) } }
             Button("Изменить…") { state.sheet = .folder(folder, isNew: false) }
             Menu("Цвет") { ColorChoices(folder: folder) }
-            if !folder.isSmart {
-                Button(folder.isHidden ? "Больше не скрывать" : "Скрыть") {
-                    var folder = folder
-                    folder.isHidden.toggle()
-                    let hides = folder.isHidden && !library.isUnlocked
-                    if library.save(folder), hides { library.show(tr("Папка скрыта. Открыть её можно внизу списка папок.")) }
-                }
-            }
+            // Скрытые папки остались от прежних версий. Новые закрываются только паролем.
+            if folder.isHidden { Button("Больше не скрывать") { var folder = folder; folder.isHidden = false; library.save(folder) } }
             if folder.isPlain { Button("Закрыть паролем…") { state.sheet = .lock(folder) } }
             if library.isOpen(folder.id) { Button("Убрать пароль…") { state.folderToUnlock = folder } }
             if folder.parentID != nil { Button("Вынести на верхний уровень") { library.moveFolder(folder.id, into: nil) } }
