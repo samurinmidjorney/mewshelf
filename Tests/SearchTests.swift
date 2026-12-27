@@ -116,7 +116,7 @@ struct SearchTests {
     }
 
     @Test func respectsTagSetting() {
-        let answer = AIFormat.Organized(tags: ["swift"], new_tags: ["новый"], folder: nil, new_folder: nil, summary: nil)
+        let answer = AIFormat.Organized(topics: [.init("новый"), .init("swift")])
         let b = Bookmark(url: "https://a.com/", title: "A")
         func tags(_ allow: Bool) -> [String] {
             AIFormat.suggestion(from: answer, for: b, folderIDs: [], folderNames: [], existingTags: ["swift"], allowNewTags: allow).tags

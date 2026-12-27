@@ -93,7 +93,7 @@ enum CommandLineTool {
         try files.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? files.removeItem(at: folder) }
         let schemaFile = folder.appending(path: "schema.json"), answerFile = folder.appending(path: "answer.json")
-        try JSONSerialization.data(withJSONObject: schema).write(to: schemaFile)
+        try JSONSerialization.data(withJSONObject: schema, options: .sortedKeys).write(to: schemaFile)
 
         let command = AICommand.ask(preset, model: model, prompt: prompt, schema: schemaFile, answer: answerFile, directory: work)
         let output = try await run(preset.program, command.arguments, input: command.input, directory: work, timeout: 240)

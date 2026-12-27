@@ -718,6 +718,19 @@ final class Library {
         save(f)
     }
 
+    /// Ставит папку внутрь parent перед папкой next, а без неё последней.
+    func placeFolder(_ id: String, into parent: String?, before next: String?) {
+        guard var f = folder(id), next != id, !(parent.map { subtree(id).contains($0) } ?? false), parent == nil || folder(parent)?.isSmart == false else { return }
+        f.parentID = parent
+        // Скрытые соседи тоже в счёте: они должны остаться на своих местах, когда их откроют.
+        var row = allFolders.filter { $0.parentID == parent && $0.id != id }
+        row.insert(f, at: next.flatMap { next in row.firstIndex { $0.id == next } } ?? row.count)
+        for i in row.indices { row[i].position = Double(i + 1) }
+        let changed = row.filter { new in allFolders.first { $0.id == new.id } != new }, ids = Set(changed.map(\.id))
+        guard !changed.isEmpty, write({ try store.save(changed) }) else { return }
+        allFolders = Self.ordered(allFolders.filter { !ids.contains($0.id) } + changed)
+    }
+
     func deleteFolder(_ id: String) {
         guard let root = folder(id) else { return }
         let ids = subtree(id)

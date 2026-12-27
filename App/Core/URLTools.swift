@@ -35,6 +35,13 @@ enum URLTools {
         return parts.string
     }
 
+    /// Текст, в котором нет ничего, кроме адресов. Письмо или статью со ссылкой внутри не берём.
+    static func onlyLinks(_ text: String) -> String? {
+        let parts = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard (1...200).contains(parts.count), parts.allSatisfy({ $0.range(of: "^(https?://|www\\.)", options: [.regularExpression, .caseInsensitive]) != nil && normalize($0) != nil }) else { return nil }
+        return parts.joined(separator: "\n")
+    }
+
     /// Записывает адрес так же, как его записал бы браузер. Иначе Chrome и Полка вечно считали бы одну страницу двумя.
     private static func settle(_ parts: inout URLComponents) {
         if let query = parts.percentEncodedQuery, query.contains("'") { parts.percentEncodedQuery = query.replacingOccurrences(of: "'", with: "%27") }

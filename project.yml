@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    MARKETING_VERSION: "0.5.0"
+    MARKETING_VERSION: "0.6.0"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -19,6 +19,7 @@ targets:
     type: application
     platform: macOS
     sources: [App, { path: ChromeExtension, type: folder, buildPhase: resources }]
+    dependencies: [{ target: PolkaSafari }]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.polka.app
@@ -47,10 +48,37 @@ targets:
           - UTTypeIdentifier: local.polka.item
             UTTypeDescription: Закладка Полки
             UTTypeConformsTo: [public.data]
+  # Safari takes the same extension files, but only from inside an app.
+  PolkaSafari:
+    type: app-extension
+    platform: macOS
+    sources:
+      - Safari
+      - { path: ChromeExtension, buildPhase: resources, excludes: [_locales] }
+      - { path: ChromeExtension/_locales, type: folder, buildPhase: resources }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.polka.app.safari
+        PRODUCT_NAME: Polka for Safari
+        SKIP_INSTALL: YES
+    info:
+      path: Safari/Info.plist
+      properties:
+        CFBundleDisplayName: Polka
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariHandler
+    entitlements:
+      path: Safari/Safari.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
   PolkaTests:
     type: bundle.unit-test
     platform: macOS
-    sources: [Tests, App/Core, App/Services/Library.swift, App/Services/AI.swift, App/Services/Assistant.swift, App/Services/CommandLineTool.swift, App/Services/AgentServer.swift, App/Services/Browsers.swift, App/Services/Bridge.swift, App/Services/ChromeExtension.swift]
+    sources: [Tests, App/Core, App/Services/Library.swift, App/Services/AI.swift, App/Services/Assistant.swift, App/Services/CommandLineTool.swift, App/Services/AgentServer.swift, App/Services/Browsers.swift, App/Services/Bridge.swift, App/Services/ChromeExtension.swift, App/Services/SaveButton.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.polka.tests

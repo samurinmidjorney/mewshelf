@@ -50,7 +50,7 @@ private struct FolderList: View {
                         HStack(spacing: 5) { FolderMark(folder, size: 14); Text(folder.name).lineLimit(1); Icon("x", size: 11).foregroundStyle(Color.ink2) }
                             .font(.small).padding(.leading, 7).padding(.trailing, 5).frame(height: 24).background(Color.selected, in: .rect(cornerRadius: Radius.chip))
                     }
-                    .buttonStyle(.plain).help("Убрать из папки: \(library.path(folder.id))").accessibilityLabel("Убрать из папки: \(library.path(folder.id))")
+                    .buttonStyle(.plain).tip(tr("Убрать из папки: \(library.path(folder.id))")).accessibilityLabel("Убрать из папки: \(library.path(folder.id))")
                 }
             }
         }
@@ -70,7 +70,7 @@ private struct HighlightList: View {
             HStack(alignment: .top, spacing: Space.s) {
                 RoundedRectangle(cornerRadius: 1.5).fill(Color.folder(.yellow)).frame(width: 3)
                 Button { open(item) } label: { Text(item.text).lineLimit(8).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
-                    .buttonStyle(.plain).help("Открыть сайт на этом месте")
+                    .buttonStyle(.plain).tip(tr("Открыть сайт на этом месте"))
                 IconButton("x", tr("Удалить выделение"), size: 20) { library.removeHighlight(item.id, from: bookmark.id) }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -135,7 +135,7 @@ struct BookmarkDetails: View {
                     Button { library.open([bookmark]) } label: {
                         HStack(spacing: 3) { Text(bookmark.host).lineLimit(1); Icon("arrow-up-right", size: 13) }.foregroundStyle(Color.ink2)
                     }
-                    .buttonStyle(.plain).help(bookmark.url)
+                    .buttonStyle(.plain).tip(bookmark.url)
                     if let error = bookmark.linkError { Text("Ссылка не работает: \(trStored(error).lowercased())").font(.small).foregroundStyle(Color.ink2) }
                     else if let error = bookmark.captureError { Text("Снимок не обновился: \(trStored(error))").font(.small).foregroundStyle(Color.ink2) }
                 }
@@ -149,7 +149,7 @@ struct BookmarkDetails: View {
                 HStack(spacing: 6) {
                     let isRead = bookmark.readAt != nil
                     Button { library.setRead(!isRead, [bookmark.id]) } label: { HStack(spacing: Space.xs) { Icon(isRead ? "circle-check" : "circle-dashed", size: 15); Text(isRead ? "Прочитано" : "Не прочитано") } }
-                        .buttonStyle(.pill).help(isRead ? "Отметить непрочитанной" : "Отметить прочитанной")
+                        .buttonStyle(.pill).tip(isRead ? tr("Отметить непрочитанной") : tr("Отметить прочитанной"))
                     Menu { RemindChoices(ids: [bookmark.id], state: state, library: library, reminders: reminders) } label: {
                         HStack(spacing: Space.xs) { Icon("bell", size: 15); Text(bookmark.remindAt.map { $0.formatted(.dateTime.day().month(.abbreviated).hour().minute()) } ?? tr("Напомнить")).lineLimit(1) }
                             .font(.strong).padding(.horizontal, Space.m).frame(height: 30).background(Color.selected, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
@@ -244,7 +244,7 @@ struct TagEditor: View {
                                 .font(.small).padding(.leading, Space.s).padding(.trailing, 5).frame(height: 24)
                                 .background(Color.selected, in: .rect(cornerRadius: Radius.chip))
                         }
-                        .buttonStyle(.plain).help("Убрать тег").accessibilityLabel("Убрать тег \(tag)")
+                        .buttonStyle(.plain).tip(tr("Убрать тег")).accessibilityLabel("Убрать тег \(tag)")
                     }
                 }
             }

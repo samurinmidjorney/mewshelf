@@ -104,8 +104,8 @@ struct ChatPane: View {
             TextField("Спроси что угодно о своих закладках", text: $text, axis: .vertical).textFieldStyle(.plain).lineLimit(1...6).focused($focused)
                 .onSubmit(send).padding(.vertical, 6)
             if assistant.isWorking { IconButton("player-stop", tr("Остановить"), size: 28) { if let question = assistant.stop(), text.isEmpty { text = question } } } else {
-                Button(action: send) { Icon("arrow-up", size: 16).foregroundStyle(Color.onInk).frame(width: 28, height: 28).background(Color.ink, in: .rect(cornerRadius: Radius.control)) }
-                    .buttonStyle(.plain).opacity(isBlank ? 0.3 : 1).disabled(isBlank).help("Спросить").accessibilityLabel("Спросить")
+                Button(action: send) { Icon("arrow-up", size: 16).foregroundStyle(isBlank ? Color.ink2 : .onInk).frame(width: 28, height: 28).background(isBlank ? Color.selected : .ink, in: .rect(cornerRadius: Radius.control)) }
+                    .buttonStyle(SteadyButtonStyle()).disabled(isBlank).tip(tr("Спросить")).accessibilityLabel("Спросить")
             }
         }
         .padding(.leading, Space.m).padding(6)
@@ -169,7 +169,7 @@ private struct SourceRow: View {
             .padding(.horizontal, Space.s).frame(height: 50)
             .background(hovering ? Color.hover : .clear, in: .rect(cornerRadius: Radius.control + 2)).contentShape(.rect)
         }
-        .buttonStyle(.plain).onHover { hovering = $0 }.help("Открыть сайт")
+        .buttonStyle(.plain).onHover { hovering = $0 }.tip(tr("Открыть сайт"))
         .contextMenu { Button("Показать в списке") { state.reveal(bookmark.id, in: .all); state.showsDetails = true } }
     }
 }

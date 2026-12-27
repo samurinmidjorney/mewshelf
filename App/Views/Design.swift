@@ -91,7 +91,7 @@ struct FolderDots: View {
         let marks = bookmark.folderIDs.compactMap(library.folder).compactMap { f in library.color(of: f).map { (folder: f, color: $0) } }.prefix(4)
         if !marks.isEmpty {
             HStack(spacing: 3) {
-                ForEach(marks, id: \.folder.id) { mark in Circle().fill(Color.folder(mark.color)).frame(width: 8, height: 8).help(library.path(mark.folder.id)) }
+                ForEach(marks, id: \.folder.id) { mark in Circle().fill(Color.folder(mark.color)).frame(width: 8, height: 8).tip(library.path(mark.folder.id)) }
             }
         }
     }
@@ -115,8 +115,13 @@ struct IconButton: View {
                 .background(on ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.control))
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain).onHover { hovering = $0 }.help(label).accessibilityLabel(label)
+        .buttonStyle(.plain).onHover { hovering = $0 }.tip(label).accessibilityLabel(label)
     }
+}
+
+/// Обычный стиль бледнеет, когда кнопка выключена, и значок сливается с подложкой. Здесь цвета выбирает сама кнопка.
+struct SteadyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.75 : 1) }
 }
 
 struct PillButtonStyle: ButtonStyle {

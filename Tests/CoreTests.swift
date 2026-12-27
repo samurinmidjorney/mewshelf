@@ -79,13 +79,31 @@ struct CoreTests {
         #expect(checked.map(\.merge) == [["javascript"]])
     }
 
+    /// Страница taste-skill: модель приписывала ей посторонние теги и не называла главного.
+    @Test func namesPurposeOfPage() {
+        let b = Bookmark(url: "https://github.com/a/taste-skill", title: "Agent skills that give coding agents taste")
+        let text = "Taste Skill helps your coding agent design and build websites, portfolios and dashboards."
+        func tags(_ topics: [AIFormat.Topic], _ existing: Set<String>, text: String = text) -> [String] {
+            AIFormat.suggestion(from: .init(topics: topics), for: b, text: text, folderIDs: [], folderNames: [], existingTags: existing).tags
+        }
+        let mine: Set = ["3d", "ai", "assets", "coding", "editor", "pipeline", "ui"]
+        #expect(tags([.init("web design"), .init("coding agent", "editor"), .init("ui design", "editor")], mine) == ["coding", "ui", "web design"])
+        // Связь по смыслу принимаем, если слово есть на странице.
+        #expect(tags([.init("landing pages", "design")], ["design"]) == ["design", "landing pages"])
+        #expect(tags([.init("landing pages", "cooking")], ["cooking"]) == ["landing pages"])
+        // Русский тег на английской странице по словам не проверить.
+        #expect(tags([.init("лендинги", "дизайн")], ["дизайн"]) == ["дизайн", "лендинги"])
+        // Тег внутри другого слова не считается: «ai» есть в «portrait», но это не он.
+        #expect(tags([.init("portrait photos", "ai")], ["ai"], text: "portrait and daily train photos") == ["portrait photos"])
+    }
+
     @Test func readsModelAnswers() throws {
-        let raw = "<think>{хм}</think>```json\n{\"tags\":[\"SVG\",\"react\"],\"new_tags\":[\"иконки\",\"лишний\"],\"folder\":2,\"new_folder\":\"Нет\",\"summary\":\"Да\"}\n```"
+        let raw = "<think>{хм}</think>```json\n{\"about\":\"Icons for React\",\"topics\":[{\"name\":\"svg icons\",\"same_as\":\"SVG\"},{\"name\":\"React\",\"same_as\":null},\"иконки\",{\"name\":\"лишний\"}],\"folder\":2,\"new_folder\":\"Нет\",\"summary\":\"Да\"}\n```"
         let answer = try AIFormat.decode(AIFormat.Organized.self, from: raw)
         let many = Set((0..<20).map { "t\($0)" } + ["svg", "react"])
         let free = Bookmark(url: "https://a.com/", title: "A", tags: ["react"])
         let s = AIFormat.suggestion(from: answer, for: free, folderIDs: ["f1", "f2"], folderNames: [], existingTags: many)
-        #expect(s.tags == ["svg", "иконки"] && s.folderID == "f2" && s.newFolder == nil)
+        #expect(s.tags == ["svg", "svg icons", "иконки"] && s.folderID == "f2" && s.newFolder == nil)
         var placed = free
         placed.folderIDs = ["f1"]
         let kept = AIFormat.suggestion(from: answer, for: placed, folderIDs: ["f1", "f2"], folderNames: [], existingTags: many)

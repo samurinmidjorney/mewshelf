@@ -96,6 +96,24 @@ nonisolated enum Thumbnails {
     }
 }
 
+// MARK: Буфер обмена
+
+enum Clipboard {
+    /// Буфер, адрес из которого уже сохранили: второй раз предлагать его незачем.
+    static var used: Int?
+
+    /// Адрес, который человек только что скопировал. Сначала спрашиваем macOS, похоже ли скопированное на ссылку, и только тогда читаем: чужой текст Полке не нужен.
+    static func address(in board: NSPasteboard = .general) async -> String? {
+        let count = board.changeCount
+        guard count != used, await looksLikeLink(board.name), let text = board.string(forType: .string) ?? board.string(forType: .URL) else { return nil }
+        return URLTools.onlyLinks(text)
+    }
+
+    @concurrent nonisolated private static func looksLikeLink(_ name: NSPasteboard.Name) async -> Bool {
+        (try? await NSPasteboard(name: name).detectedPatterns(for: [\.probableWebURL, \.links]))?.isEmpty == false
+    }
+}
+
 // MARK: Перетаскивание
 
 extension UTType {
@@ -107,6 +125,13 @@ nonisolated enum DragItem: Codable, Transferable {
     case folder(String)
     case tag(String)
     case link(URL)
+
+    /// Что сейчас тащат из самой Полки: список папок узнаёт это сразу и показывает линию, не дожидаясь, пока отпустят.
+    @MainActor private(set) static var lifted: DragItem?
+    @MainActor static func lift(_ item: DragItem) -> DragItem {
+        lifted = item
+        return item
+    }
 
     static var transferRepresentation: some TransferRepresentation {
         CodableRepresentation(contentType: .polkaItem)

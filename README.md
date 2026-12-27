@@ -23,13 +23,13 @@
 ## What it does
 
 **Save**
-- One click in Chrome, or paste or drop a link into the window.
+- One click in Chrome, Safari and other browsers: pick a folder or make a new one, then save. Or paste or drop a link into the window.
 - Every page gets a screenshot, its text and an offline PDF copy, so it survives when the site does not.
 - Brings in bookmarks from Chrome, Safari and X, or from any browser through a bookmark file (HTML, CSV, JSON).
 
 **Sort**
 - A model of your choice suggests tags, a short description and a folder. Nothing is applied until you agree.
-- Folders inside folders, with descriptions, colours and more than 5,000 icons. One bookmark can live in several folders.
+- Folders inside folders, with descriptions, colours and more than 5,000 icons. Drag them into any order. One bookmark can live in several folders.
 - Smart folders collect bookmarks by rules: tag, site, text, date, unread and more.
 - Similar tags can be merged in one go.
 
@@ -58,9 +58,15 @@
 
 Needs macOS 26 or later. Works on Apple silicon and Intel.
 
-### Chrome extension
+### Browser extension
 
-The extension comes with the app. In Polka open **Settings → Browser → Chrome extension**, press **Install…** and follow the three steps. Then click the cat in the toolbar to save a page.
+The extension comes with the app. Open **Settings → Browser** in Polka, then:
+
+- **Chrome, Edge, Brave, Arc, Opera, Vivaldi.** Press **Install…** and follow the three steps. The same folder works in all of them.
+- **Safari.** Press **Turn On…** and follow the steps. Polka has no paid Apple signature, so Safari asks you to allow unsigned extensions again every time it restarts.
+- **Firefox and everything else.** Press **Open…** next to **Button for any browser** and drag the button to the bookmarks bar. There is nothing to install.
+
+Click the cat in the toolbar, choose a folder and press **Save**. Select some text or right-click a link to save just that.
 
 ## Models
 
@@ -97,7 +103,8 @@ The app is written in Swift 6 and SwiftUI and has no third party packages. Comme
 | `App/Core` | Models, database, search, rules, imports |
 | `App/Services` | Library, page capture, models, browser sync, MCP server |
 | `App/Views` | Interface and the cat |
-| `ChromeExtension` | The extension, plain JavaScript |
+| `ChromeExtension` | The extension for all browsers, plain JavaScript |
+| `Safari` | A thin wrapper that lets Safari see the same extension |
 | `Tests` | Tests for everything except the views |
 
 ## Feedback

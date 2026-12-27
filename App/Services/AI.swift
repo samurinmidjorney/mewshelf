@@ -107,7 +107,8 @@ struct AIClient {
         if let body {
             request.httpMethod = "POST"
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: body)
+            // Порядок полей всегда один: модель заполняет ответ в том порядке, в каком они описаны.
+            request.httpBody = try JSONSerialization.data(withJSONObject: body, options: .sortedKeys)
         }
         var pauses: [Double] = body == nil ? [] : [5, 20]
         while true {
@@ -195,7 +196,7 @@ final class Organizer {
             allowNewTags: settings.allowNewTags, rules: String(settings.rules.trimmingCharacters(in: .whitespacesAndNewlines).prefix(1500)), count: bookmarks.count)
         let texts = bookmarks.map { library.pageText($0.id) }
         let pages = zip(bookmarks, texts).map { b, text in
-            "URL: \(b.url)\nTitle: \(b.title)\nDescription: \(b.summary)\nText: \(text.prefix(bookmarks.count == 1 ? 3000 : 2000))"
+            "URL: \(b.url)\nTitle: \(b.title)\nDescription: \(b.summary)\nText: \(text.prefix(bookmarks.count == 1 ? 4000 : 2500))"
         }
         let client = AIClient(settings: settings)
         guard bookmarks.count > 1 else {
@@ -228,7 +229,7 @@ final class Organizer {
         // Пока модель думала, закладку и папки могли изменить.
         guard let current = library.bookmark(bookmark.id) else { return }
         var suggestion = AIFormat.suggestion(
-            from: answer, for: current, folderIDs: folderIDs,
+            from: answer, for: current, text: library.pageText(current.id), folderIDs: folderIDs,
             folderNames: Set(library.folders.map { $0.name.lowercased() }), existingTags: Set(library.tagCounts.keys), allowNewTags: settings.allowNewTags)
         if library.folder(suggestion.folderID) == nil { suggestion.folderID = nil }
         library.update([current.id]) { b in

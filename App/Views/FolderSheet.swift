@@ -42,7 +42,7 @@ struct FolderSheet: View {
                     Button { picking.toggle() } label: {
                         mark(size: 18).frame(width: 30, height: 30).background(picking ? Color.selected : .hover, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                     }
-                    .buttonStyle(.plain).help("Выбрать иконку").accessibilityLabel("Выбрать иконку")
+                    .buttonStyle(.plain).tip(tr("Выбрать иконку")).accessibilityLabel("Выбрать иконку")
                     .popover(isPresented: $picking, arrowEdge: .bottom) {
                         IconPicker(selected: folder.icon, tint: tint) { folder.icon = $0; picking = false }.padding(Space.m).frame(width: 396)
                     }
@@ -144,7 +144,7 @@ struct ColorRow: View {
                 .overlay { if color == value { Circle().strokeBorder(Color.ink, lineWidth: 1.5) } }
                 .frame(width: 24, height: 24).contentShape(.rect)
         }
-        .buttonStyle(.plain).help(name).accessibilityLabel(name).accessibilityAddTraits(color == value ? .isSelected : [])
+        .buttonStyle(.plain).tip(name).accessibilityLabel(name).accessibilityAddTraits(color == value ? .isSelected : [])
     }
 }
 

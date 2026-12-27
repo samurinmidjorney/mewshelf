@@ -110,7 +110,7 @@ struct RuleMatches: View {
         Cover(bookmark: b, pixels: 200, compact: true).id(b.id)
             .overlay { if more > 0 { Color.black.opacity(0.55); Text(verbatim: "+\(more)").font(.strong).monospacedDigit().foregroundStyle(.white) } }
             .clipShape(.rect(cornerRadius: Radius.chip)).overlay { RoundedRectangle(cornerRadius: Radius.chip).strokeBorder(Color.line) }
-            .help(b.title).accessibilityLabel(b.title)
+            .tip(b.title).accessibilityLabel(b.title)
     }
 }
 

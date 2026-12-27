@@ -80,20 +80,25 @@ final class AppModel {
         bridge.on("POST /add") { [library, captures] request in
             guard request.isFromExtension else { return .forbidden }
             guard let page = try? JSONDecoder().decode(SharedPage.self, from: request.body) else { return .bad }
-            let result = library.add([page.url], title: page.title, folderID: nil, quiet: page.highlight != nil)
+            let (result, bookmark) = library.receive(page)
+            guard let b = bookmark else { return .json(["result": result]) }
             // Уже сохранённую закладку дополняем, только если прежний снимок не удался.
-            if let b = result.added.first ?? result.known.first(where: { $0.screenshot == nil || $0.captureError != nil || $0.linkError != nil }) {
+            if result == "added" || b.screenshot == nil || b.captureError != nil || b.linkError != nil {
                 captures.attach(b.id, title: page.title ?? "", text: page.text ?? "", image: page.picture)
             }
-            guard let b = result.added.first ?? result.known.first else { return .json(["result": "error"]) }
+            let id = library.isLocked(b.id) ? nil : b.id
             if let text = page.highlight {
                 if library.addHighlight(text, to: b.id) { library.show(tr("Выделение сохранено")) }
-                return .json(["result": "highlighted", "id": b.id])
+                return .json(["result": "highlighted", "id": id])
             }
-            return .json(["result": result.added.isEmpty ? "known" : "added", "id": library.isLocked(b.id) ? nil : b.id])
+            return .json(["result": result, "id": id])
+        }
+        bridge.on("POST /folders") { [library] request in
+            guard request.isFromExtension else { return .forbidden }
+            return .json(library.shelf(for: (try? JSONDecoder().decode([String: String].self, from: request.body))?["url"]))
         }
         bridge.on("POST /show") { [library, state] request in
-            guard request.isFromOwnExtension else { return .forbidden }
+            guard request.isFromExtension else { return .forbidden }
             guard let id = (try? JSONDecoder().decode([String: String].self, from: request.body))?["id"], library.bookmark(id) != nil, !library.isLocked(id) else { return .bad }
             state.reveal(id, in: .all)
             // Обычная просьба выйти вперёд не сработает: сейчас впереди Chrome. А так откроется и закрытое окно.
@@ -106,6 +111,7 @@ final class AppModel {
             guard let message = try? JSONDecoder().decode(ChromeSync.Message.self, from: request.body) else { return .bad }
             return .json(chrome.handle(message))
         }
+        bridge.on("GET /button") { _ in Bridge.Response(type: "text/html", body: Data(SaveButton.html(language: Bundle.main.preferredLocalizations.first ?? "en").utf8)) }
         bridge.on("GET /x") { [x] in x.finish($0.query) }
         bridge.on("POST /mcp") { [agents] request in
             guard request.headers["origin"] == nil, request.headers["x-polka-token"] == agents.token else { return .forbidden }
@@ -138,12 +144,14 @@ final class AppModel {
         catch { library.errorMessage = tr("Не удалось прочитать базу Tidy. \(error.localizedDescription)") }
     }
 
-    /// polka://add?url=…&title=…
+    /// polka://add?url=…&title=… открывает окно добавления. Молча не сохраняем: такую ссылку может подсунуть любой сайт.
+    /// polka://open просто открывает Полку, это делает сама система.
     func open(_ url: URL) {
         if url.isFileURL { importFile(url); return }
         guard url.scheme == "polka", url.host() == "add", let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let address = query.first(where: { $0.name == "url" })?.value else { return }
-        library.add([address], title: query.first { $0.name == "title" }?.value, folderID: nil)
+        guard URLTools.extract(address).count == 1 else { return }
+        state.sheet = .add(address, title: query.first { $0.name == "title" }?.value)
     }
 }
 
@@ -322,7 +330,7 @@ struct RootView: View {
         .sheet(item: $state.sheet) { sheet in
             Group {
                 switch sheet {
-                case .add(let text): AddSheet(text: text)
+                case .add(let text, let title): AddSheet(text: text, title: title, sent: text)
                 case .folder(let folder, let isNew): FolderSheet(folder: folder, isNew: isNew)
                 case .mergeTags: MergeSheet()
                 case .renameTag(let tag): RenameTagSheet(tag: tag)

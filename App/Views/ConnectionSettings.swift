@@ -1,3 +1,4 @@
+import SafariServices
 import SwiftUI
 
 private struct Note: View {
@@ -10,7 +11,8 @@ struct BrowserSettings: View {
     let chrome: ChromeSync
     let safari: SafariSync
     let x: XImport
-    @State private var isInstalling = false
+    private enum Place { case chrome, safari }
+    @State private var steps: Place?
     @State private var isCopied = false
 
     var body: some View {
@@ -19,27 +21,47 @@ struct BrowserSettings: View {
         @Bindable var x = x
         Form {
             SwiftUI.Section {
-                Toggle("Держать закладки одинаковыми", isOn: $chrome.isOn)
-                if chrome.isOn { LabeledContent("Состояние") { Text(chromeState) } }
                 LabeledContent {
                     Button("Установить…", action: install)
                 } label: {
-                    Text("Расширение для Chrome")
-                    if !isInstalling { Text("Сохраняет страницу одной кнопкой") }
+                    Text(verbatim: "Chrome, Edge, Brave, Arc, Opera, Vivaldi")
+                    if steps != .chrome { Text("Одна папка подходит всем этим браузерам") }
                 }
-                if isInstalling {
+                if steps == .chrome {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("1. Открой в Chrome адрес chrome://extensions и включи справа вверху режим разработчика.")
+                        Text("1. Открой в браузере адрес chrome://extensions и включи режим разработчика.")
                         Text("2. Перетащи туда папку «Polka for Chrome» из окна Finder.")
-                        Text("3. Закрепи кота на панели Chrome.")
-                        Button(isCopied ? "Скопировано" : "Скопировать адрес") {
-                            NSPasteboard.general.clearContents()
-                            isCopied = NSPasteboard.general.setString("chrome://extensions", forType: .string)
-                        }
-                        .padding(.top, 4)
+                        Text("3. Закрепи кота на панели браузера.")
+                        copyButton("chrome://extensions", tr("Скопировать адрес"))
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
+                LabeledContent {
+                    Button("Включить…", action: openSafari)
+                } label: {
+                    Text(verbatim: "Safari")
+                    if steps != .safari { Text("Расширение уже внутри Полки") }
+                }
+                if steps == .safari {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("1. В настройках Safari открой «Дополнения» и включи функции для веб-разработчиков.")
+                        Text("2. На вкладке «Разработчик» разреши неподписанные расширения.")
+                        Text("3. На вкладке «Расширения» включи Polka.")
+                        Text("Второй шаг придётся повторять после каждого перезапуска Safari: без платной подписи Apple иначе нельзя. Если это неудобно, возьми кнопку ниже.").foregroundStyle(.secondary)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+                LabeledContent {
+                    Button("Открыть…") { NSWorkspace.shared.open(SaveButton.page) }
+                } label: {
+                    Text("Кнопка для любого браузера")
+                    Text("Ничего не нужно устанавливать, подойдёт и для Firefox")
+                }
+                .contextMenu { Button("Скопировать адрес") { copy(SaveButton.page.absoluteString) } }
+            } header: { Text("Сохранять страницу одной кнопкой") }
+            SwiftUI.Section {
+                Toggle("Держать закладки одинаковыми", isOn: $chrome.isOn)
+                if chrome.isOn { LabeledContent("Состояние") { Text(chromeState) } }
             } header: { Text(verbatim: "Chrome") } footer: {
                 Note(tr("Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Полки в Chrome. Скрытые папки в Chrome не попадают."))
             }
@@ -75,8 +97,28 @@ struct BrowserSettings: View {
 
     private func install() {
         guard let source = ChromeExtension.source, (try? ChromeExtension.install(from: source, to: ChromeExtension.folder)) != nil else { chrome.library.errorMessage = tr("Не удалось подготовить папку расширения"); return }
-        isInstalling = true
+        steps = .chrome
         NSWorkspace.shared.activateFileViewerSelecting([ChromeExtension.folder])
+    }
+
+    private func openSafari() {
+        steps = .safari
+        // Пока неподписанные расширения не разрешены, Safari Полку не видит. Тогда просто открываем его.
+        SFSafariApplication.showPreferencesForExtension(withIdentifier: "local.polka.app.safari") { error in
+            guard error != nil else { return }
+            Task { @MainActor in
+                if let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") { NSWorkspace.shared.openApplication(at: safari, configuration: .init()) }
+            }
+        }
+    }
+
+    private func copy(_ text: String) {
+        NSPasteboard.general.clearContents()
+        isCopied = NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    private func copyButton(_ text: String, _ title: String) -> some View {
+        Button(isCopied ? tr("Скопировано") : title) { copy(text) }.padding(.top, 4)
     }
 
     private var chromeState: String {
@@ -139,6 +181,6 @@ struct AgentSettings: View {
                 copied = name
             }
         } label: { Text(name); Text(details) }
-        .help(text)
+        .tip(text)
     }
 }

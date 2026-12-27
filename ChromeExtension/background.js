@@ -14,82 +14,100 @@ async function post(path, body, seconds = 8) {
 
 // MARK: Сохранение страниц
 
-// Снимок и текст открытой вкладки: так сохраняются и страницы, доступные только после входа.
-async function look(tab) {
-  const [image, text] = await Promise.all([
-    chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 88 }).catch(() => undefined),
-    chrome.scripting.executeScript({
-      target: { tabId: tab.id },
-      func: () => (document.querySelector("main, article") ?? document.body)?.innerText.replace(/\s+/g, " ").slice(0, 40000),
-    }).then(([frame]) => frame?.result).catch(() => undefined),
-  ]);
-  return { image, text };
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+// Ни одна страница не должна задержать сохранение: чего не успели, без того и обойдёмся.
+const within = (ms, work) => Promise.race([work, pause(ms)]).catch(() => undefined);
+
+const inPage = (tab, func, frame = 0) => chrome.scripting
+  .executeScript({ target: { tabId: tab.id, frameIds: [frame] }, func, injectImmediately: true })
+  .then(([result]) => result?.result);
+
+// Выполняется на странице. Главный текст ставим первым: на GitHub перед описанием проекта стоят меню и список файлов.
+// Так же читает страницы и сама Полка: App/Services/PageCapture.swift
+function readPage() {
+  const clean = (e) => (e?.innerText ?? "").replace(/\s+/g, " ").trim();
+  const kinds = "article, [itemprop=articleBody], .markdown-body";
+  const all = clean(document.querySelector("main, article") ?? document.body);
+  const articles = [...document.querySelectorAll(kinds)].filter((e) => !e.parentElement?.closest(kinds));
+  const [first, second] = articles.map(clean).sort((a, b) => b.length - a.length);
+  // Несколько похожих статей подряд означают ленту: у неё главного текста нет.
+  const isFeed = !first || first.length < 300 || first.length < 2 * (second?.length ?? 0) || all.startsWith(first);
+  return (isFeed ? all : first + " " + all.replace(first, () => "")).slice(0, 40000);
 }
 
-// Чем кончилось сохранение. Слова и картинку к этому показывает окошко.
-async function save(url, title, page = {}) {
-  if (!/^https?:/.test(url ?? "")) return { state: "unsupported" };
+// Что сейчас сохраняют: по вкладкам. Карточка спрашивает об этом, когда открывается.
+const jobs = new Map();
+let latest;
+
+async function ask(tab, task = {}) {
+  // Второе нажатие на кота закрывает карточку.
+  if (await within(400, inPage(tab, () => globalThis.polkaCard?.close() ?? false))) return;
+  const isPage = !task.url;
+  // Снимок делаем до того, как карточка закроет часть страницы.
+  const image = isPage && await within(1500, chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 88 }));
+  const text = isPage && within(1500, inPage(tab, readPage));
+  const job = { url: tab.url, title: tab.title, icon: tab.favIconUrl, ...task, page: Promise.resolve(text).then((text) => ({ image: image || undefined, text: text || undefined })) };
+  const ready = new Promise((done) => { job.ready = () => done(true); });
+  jobs.set(tab.id, job);
+  latest = job;
+  const shown = await within(1500, chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["card.js"], injectImmediately: true }));
+  if (shown && await within(1200, ready)) return;
+  // На служебных страницах браузера карточку показать нельзя: открываем обычное окошко.
+  await within(400, inPage(tab, () => globalThis.polkaCard?.close()));
+  jobs.delete(tab.id);
+  await openWindow();
+}
+
+async function openWindow() {
   try {
-    const { result, id } = await post("add", { url, title, ...page });
-    return { state: { added: "saved", known: "known", highlighted: "highlighted" }[result] ?? "failed", id };
-  } catch (error) {
-    if (!(error instanceof TypeError)) return { state: "failed" };
-    // Полка закрыта. По этой ссылке Chrome предложит её открыть, и страница сохранится.
-    // Выделенный текст в ссылку не помещаем, чтобы он не остался в истории.
-    return { state: "closed", link: page.highlight ? undefined : `polka://add?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title ?? "")}` };
+    await chrome.action.setPopup({ popup: "popup.html" });
+    await chrome.action.openPopup();
+  } catch {
+    await chrome.windows.create({ type: "popup", url: "popup.html", width: 340, height: 420 });
+  } finally {
+    chrome.action.setPopup({ popup: "" });
   }
 }
 
-// Сохраняем здесь, а не в окошке: его можно закрыть сразу, и страница всё равно дойдёт.
-let job;
-
-async function saveTab() {
-  const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-  if (!tab) return { state: "failed" };
-  return { title: tab.title, icon: tab.favIconUrl, ...await save(tab.url, tab.title, await look(tab)) };
+// Сохраняем здесь, а не в карточке: вкладку можно сразу закрыть, и страница всё равно дойдёт.
+async function save(body) {
+  const { result, id } = await post("add", body, 20);
+  if (result === "error") return { error: "failed" };
+  return { result, id };
 }
+
+const answers = {
+  job: (job) => {
+    job?.ready();
+    if (!job || !/^https?:/.test(job.url ?? "")) return { isUnsupported: true };
+    const { url, title, icon, highlight } = job;
+    return { url, title, icon, highlight };
+  },
+  // Снимок отдаём карточке и больше не держим.
+  page: async (job) => { const page = await job?.page; if (job) job.page = undefined; return page; },
+  folders: (job, url) => post("folders", { url }, 4),
+  save: (job, body) => save(body),
+  show: (job, id) => post("show", { id }),
+  // Этот адрес открывает Полку, а страница остаётся на месте.
+  launch: (job, _, tab) => (tab ? chrome.tabs.update(tab.id, { url: "polka://open" }) : chrome.tabs.update({ url: "polka://open" })).then(() => true),
+  size: (job, height, tab) => tab && chrome.tabs.sendMessage(tab.id, { polkaHeight: height }, { frameId: 0 }).catch(() => {}),
+  close: (job, _, tab) => tab && chrome.tabs.sendMessage(tab.id, { polkaClose: true }, { frameId: 0 }).catch(() => {}),
+};
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message.save) {
-    const current = job ?? saveTab();
-    job = undefined;
-    current.then(reply, () => reply({ state: "failed" }));
-  } else if (message.show) {
-    post("show", { id: message.show }).then(() => reply(true), () => reply(false));
-  }
+  const answer = answers[message.ask];
+  if (!answer) return;
+  // Пока человек выбирает папку, браузер может усыпить этот скрипт, и список jobs забудется. Поэтому карточка сама говорит, что она на странице.
+  const tab = message.isCard ? sender.tab : undefined;
+  Promise.resolve().then(() => answer(tab ? jobs.get(tab.id) : latest, message.value, tab)).then(
+    (value) => reply(value ?? {}),
+    // Полка закрыта, думает слишком долго или ответила ошибкой.
+    (error) => reply({ error: error instanceof TypeError ? "closed" : error.name === "TimeoutError" ? "slow" : "failed" }),
+  );
   return true;
 });
 
-// Из меню окошко открываем сами. Старый Chrome этого не умеет, тогда отвечаем значком.
-function present(work, tab) {
-  job = work;
-  chrome.action.openPopup().catch(async () => {
-    job = undefined;
-    const { state } = await work;
-    badge(tab, state === "saved" || state === "highlighted" ? "✓" : state === "known" ? "•" : "!", t(state));
-  });
-}
-
-// Выделенный текст с переносами строк. Chrome сам отдаёт его одной строкой, поэтому сначала спрашиваем страницу.
-async function selection(info, tab) {
-  const own = await chrome.scripting.executeScript({
-    target: { tabId: tab.id, frameIds: [info.frameId ?? 0] },
-    func: () => String(getSelection()),
-  }).then(([frame]) => frame?.result).catch(() => undefined);
-  return (own?.trim() || info.selectionText || "").slice(0, 5000);
-}
-
-function badge(tab, text, title) {
-  const tabId = tab.id;
-  chrome.action.setBadgeBackgroundColor({ tabId, color: "#141414" });
-  chrome.action.setBadgeTextColor({ tabId, color: "#ffffff" });
-  chrome.action.setBadgeText({ tabId, text });
-  chrome.action.setTitle({ tabId, title });
-  setTimeout(() => {
-    chrome.action.setBadgeText({ tabId, text: "" }).catch(() => {});
-    chrome.action.setTitle({ tabId, title: t("name") }).catch(() => {});
-  }, 3000);
-}
+chrome.action.onClicked.addListener((tab) => ask(tab));
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.removeAll(() => {
@@ -98,18 +116,12 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-chrome.contextMenus.onClicked.addListener((info, tab) => {
-  present(info.menuItemId === "link" ? saveLink(info.linkUrl) : saveSelection(info, tab), tab);
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
+  if (info.menuItemId === "link") return ask(tab, { url: info.linkUrl, title: undefined, icon: undefined });
+  // Выделенный текст с переносами строк. Браузер сам отдаёт его одной строкой, поэтому сначала спрашиваем страницу.
+  const own = await within(800, inPage(tab, () => String(getSelection()), info.frameId ?? 0));
+  ask(tab, { highlight: (own?.trim() || info.selectionText || "").slice(0, 5000) });
 });
-
-async function saveLink(url) {
-  return { title: url, ...await save(url) };
-}
-
-async function saveSelection(info, tab) {
-  const [page, highlight] = await Promise.all([look(tab), selection(info, tab)]);
-  return { title: highlight, icon: tab.favIconUrl, ...await save(tab.url, tab.title, { ...page, highlight }) };
-}
 
 // MARK: Синхронизация закладок. Список уходит в Полку, только если человек включил её в настройках.
 
@@ -259,9 +271,13 @@ async function changed() {
   schedule();
 }
 
-for (const event of ["onCreated", "onRemoved", "onChanged", "onMoved"]) chrome.bookmarks[event].addListener(changed);
-chrome.bookmarks.onImportBegan.addListener(() => { importing = true; });
-chrome.bookmarks.onImportEnded.addListener(() => { importing = false; changed(); });
-chrome.alarms.onAlarm.addListener(sync);
-chrome.alarms.get("sync").then((alarm) => alarm ?? chrome.alarms.create("sync", { periodInMinutes: 1 }));
-chrome.runtime.onStartup.addListener(sync);
+// Закладки держим одинаковыми только в браузерах на основе Chrome: в Safari их нет.
+if (location.protocol === "chrome-extension:" && chrome.bookmarks) {
+  for (const event of ["onCreated", "onRemoved", "onChanged", "onMoved"]) chrome.bookmarks[event].addListener(changed);
+  chrome.bookmarks.onImportBegan.addListener(() => { importing = true; });
+  chrome.bookmarks.onImportEnded.addListener(() => { importing = false; changed(); });
+  chrome.alarms.onAlarm.addListener(sync);
+  chrome.alarms.get("sync").then((alarm) => alarm ?? chrome.alarms.create("sync", { periodInMinutes: 1 }));
+  chrome.runtime.onStartup.addListener(sync);
+  chrome.runtime.onInstalled.addListener(sync);
+}

@@ -84,8 +84,8 @@ struct ProviderTests {
     }
 
     @Test func readsBatch() throws {
-        let answer = try AIFormat.decode(AIFormat.Batch.self, from: #"{"items":[{"n":2,"tags":["swift"],"new_tags":[],"folder":1,"new_folder":null,"summary":"Текст"}]}"#)
-        #expect(answer.items[0].n == 2 && answer.items[0].organized.tags == ["swift"] && answer.items[0].organized.folder == 1)
+        let answer = try AIFormat.decode(AIFormat.Batch.self, from: #"{"items":[{"n":2,"topics":[{"name":"swift","same_as":null}],"folder":1,"new_folder":null,"summary":"Текст"}]}"#)
+        #expect(answer.items[0].n == 2 && answer.items[0].organized.topics?.first?.name == "swift" && answer.items[0].organized.folder == 1)
         let prompt = AIFormat.organizePrompt(folders: [], tags: [], examples: [], folderNames: [:], count: 7)
         #expect(prompt.contains("There are 7 bookmarks"))
         #expect(!AIFormat.organizePrompt(folders: [], tags: [], examples: [], folderNames: [:]).contains("bookmarks. Return"))

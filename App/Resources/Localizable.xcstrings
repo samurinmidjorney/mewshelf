@@ -141,30 +141,86 @@
         }
       }
     },
-    "1. Открой в Chrome адрес chrome://extensions и включи справа вверху режим разработчика.": {
+    "1. В настройках Safari открой «Дополнения» и включи функции для веб-разработчиков.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Open chrome://extensions in Chrome and turn on Developer mode in the top right corner."
+            "value": "1. In Safari settings open Advanced and turn on features for web developers."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Открой в Chrome адрес chrome://extensions и включи справа вверху режим разработчика."
+            "value": "1. В настройках Safari открой «Дополнения» и включи функции для веб-разработчиков."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. Відкрий у Chrome адресу chrome://extensions і ввімкни справа вгорі режим розробника."
+            "value": "1. У налаштуваннях Safari відкрий «Додатково» та ввімкни функції для веброзробників."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "1. 在 Chrome 中打开 chrome://extensions，并在右上角开启开发者模式。"
+            "value": "1. 在 Safari 设置中打开“高级”，启用网页开发者功能。"
+          }
+        }
+      }
+    },
+    "1. Открой в браузере адрес chrome://extensions и включи режим разработчика.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Open chrome://extensions in your browser and turn on Developer mode."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Открой в браузере адрес chrome://extensions и включи режим разработчика."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Відкрий у браузері адресу chrome://extensions і ввімкни режим розробника."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. 在浏览器中打开 chrome://extensions，并开启开发者模式。"
+          }
+        }
+      }
+    },
+    "2. На вкладке «Разработчик» разреши неподписанные расширения.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. In the Developer tab allow unsigned extensions."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. На вкладке «Разработчик» разреши неподписанные расширения."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. На вкладці «Розробник» дозволь непідписані розширення."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. 在“开发者”标签页中允许未签名的扩展。"
           }
         }
       }
@@ -197,30 +253,58 @@
         }
       }
     },
-    "3. Закрепи кота на панели Chrome.": {
+    "3. Закрепи кота на панели браузера.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Pin the cat to the Chrome toolbar."
+            "value": "3. Pin the cat to the browser toolbar."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Закрепи кота на панели Chrome."
+            "value": "3. Закрепи кота на панели браузера."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Закріпи кота на панелі Chrome."
+            "value": "3. Закріпи кота на панелі браузера."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. 将小猫固定到 Chrome 工具栏。"
+            "value": "3. 将小猫固定到浏览器工具栏。"
+          }
+        }
+      }
+    },
+    "3. На вкладке «Расширения» включи Polka.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. In the Extensions tab turn on Polka."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. На вкладке «Расширения» включи Polka."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. На вкладці «Розширення» ввімкни Polka."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. 在“扩展”标签页中启用 Polka。"
           }
         }
       }
@@ -841,6 +925,34 @@
         }
       }
     },
+    "В Полку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Polka"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Полку"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Polka"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存到 Polka"
+          }
+        }
+      }
+    },
     "В копии от %@ закладок: %lld. То, что есть сейчас, тоже сохранится отдельной копией.": {
       "localizations": {
         "en": {
@@ -1089,6 +1201,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "在“完全磁盘访问权限”列表中开启 Polka，然后回到这里"
+          }
+        }
+      }
+    },
+    "Включить…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn On…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнути…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "启用…"
           }
         }
       }
@@ -1537,6 +1677,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "所有书签都已归类"
+          }
+        }
+      }
+    },
+    "Второй шаг придётся повторять после каждого перезапуска Safari: без платной подписи Apple иначе нельзя. Если это неудобно, возьми кнопку ниже.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You will have to repeat step 2 every time Safari restarts: there is no other way without a paid Apple signature. If that is a nuisance, use the button below."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Второй шаг придётся повторять после каждого перезапуска Safari: без платной подписи Apple иначе нельзя. Если это неудобно, возьми кнопку ниже."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другий крок доведеться повторювати після кожного перезапуску Safari: без платного підпису Apple інакше не можна. Якщо це незручно, візьми кнопку нижче."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每次重新启动 Safari 后都需要重复第 2 步：没有付费的 Apple 签名就只能这样。如果觉得麻烦，请使用下面的按钮。"
           }
         }
       }
@@ -4061,6 +4229,62 @@
         }
       }
     },
+    "Кнопка Полки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polka button"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка Полки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка Polka"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Polka 按钮"
+          }
+        }
+      }
+    },
+    "Кнопка для любого браузера": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Button for any browser"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка для любого браузера"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кнопка для будь-якого браузера"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "适用于任何浏览器的按钮"
+          }
+        }
+      }
+    },
     "Когда напомнить": {
       "localizations": {
         "en": {
@@ -6105,6 +6329,34 @@
         }
       }
     },
+    "Ничего не нужно устанавливать, подойдёт и для Firefox": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to install, works in Firefox too"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не нужно устанавливать, подойдёт и для Firefox"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не треба встановлювати, підійде й для Firefox"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无需安装，Firefox 也适用"
+          }
+        }
+      }
+    },
     "Новая закладка": {
       "localizations": {
         "en": {
@@ -6577,6 +6829,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有拼写相近的标签。可以让模型查找同义标签。"
+          }
+        }
+      }
+    },
+    "Одна папка подходит всем этим браузерам": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One folder works for all of these browsers"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна папка подходит всем этим браузерам"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одна папка підходить усім цим браузерам"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同一个文件夹适用于所有这些浏览器"
           }
         }
       }
@@ -7197,6 +7477,34 @@
         }
       }
     },
+    "Открыть…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开…"
+          }
+        }
+      }
+    },
     "Отличаются только написанием": {
       "localizations": {
         "en": {
@@ -7445,6 +7753,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "清除"
+          }
+        }
+      }
+    },
+    "Панель закладок не видна? В Safari её открывает ⇧⌘B, в других браузерах чаще всего тоже.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No bookmarks bar? Press ⇧⌘B in Safari, and in most other browsers too."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Панель закладок не видна? В Safari её открывает ⇧⌘B, в других браузерах чаще всего тоже."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не видно панелі закладок? У Safari її відкриває ⇧⌘B, в інших браузерах здебільшого теж."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有看到书签栏？在 Safari 中按 ⇧⌘B 即可打开，大多数其他浏览器也是如此。"
           }
         }
       }
@@ -7921,6 +8257,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "从 Tidy 转移"
+          }
+        }
+      }
+    },
+    "Перетащи эту кнопку на панель закладок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag this button to the bookmarks bar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетащи эту кнопку на панель закладок"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перетягни цю кнопку на панель закладок"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将此按钮拖到书签栏"
           }
         }
       }
@@ -8877,6 +9241,34 @@
         }
       }
     },
+    "Потом нажимай её на любой странице. Полка откроет окно, где можно выбрать папку и сохранить.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Then click it on any page. Polka opens a window where you choose a folder and save."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потом нажимай её на любой странице. Полка откроет окно, где можно выбрать папку и сохранить."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потім натискай її на будь-якій сторінці. Polka відкриє вікно, де можна вибрати папку й зберегти."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之后在任意页面点击它，Polka 会打开一个窗口，供你选择文件夹并保存。"
+          }
+        }
+      }
+    },
     "Похожие теги можно объединить. Закладки останутся на месте, действие можно отменить.": {
       "localizations": {
         "en": {
@@ -9633,34 +10025,6 @@
         }
       }
     },
-    "Расширение для Chrome": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome extension"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Расширение для Chrome"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Розширення для Chrome"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chrome 扩展"
-          }
-        }
-      }
-    },
     "Расширение на связи": {
       "localizations": {
         "en": {
@@ -9685,6 +10049,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "扩展已连接"
+          }
+        }
+      }
+    },
+    "Расширение уже внутри Полки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The extension is already inside Polka"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Расширение уже внутри Полки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розширення вже всередині Polka"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩展已内置在 Polka 中"
           }
         }
       }
@@ -10949,34 +11341,6 @@
         }
       }
     },
-    "Сохраняет страницу одной кнопкой": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saves the page in one click"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохраняет страницу одной кнопкой"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Зберігає сторінку однією кнопкою"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一键保存页面"
-          }
-        }
-      }
-    },
     "Сохранять копию каждой страницы": {
       "localizations": {
         "en": {
@@ -11001,6 +11365,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存每个网页的副本"
+          }
+        }
+      }
+    },
+    "Сохранять страницу одной кнопкой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save a page with one click"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранять страницу одной кнопкой"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати сторінку однією кнопкою"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一键保存网页"
           }
         }
       }

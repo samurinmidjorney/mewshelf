@@ -304,4 +304,107 @@ struct FeatureTests {
         #expect(Assistant.withoutNumbers("A serif (Source 1). A guide [2, 3]. Made in (2024).") == "A serif. A guide. Made in (2024).")
         #expect(Assistant.withoutNumbers("Шрифт (Источник 1), статья (источники 2, 3)") == "Шрифт, статья")
     }
+
+    @Test func reordersFolders() throws {
+        let library = try Self.make()
+        let a = Folder(name: "A"), b = Folder(name: "B"), c = Folder(name: "C")
+        let a1 = Folder(parentID: a.id, name: "A1"), a2 = Folder(parentID: a.id, name: "A2"), a3 = Folder(parentID: a.id, name: "A3"), deep = Folder(parentID: a1.id, name: "Deep")
+        for f in [a, b, c, a1, a2, a3, deep] { library.save(f) }
+        func names() -> [String] { library.rows().map { String(repeating: "-", count: $0.depth) + $0.folder.name } }
+        #expect(names() == ["A", "-A1", "--Deep", "-A2", "-A3", "B", "C"])
+        // Внутренние папки меняются местами.
+        library.placeFolder(a3.id, into: a.id, before: a1.id)
+        #expect(names() == ["A", "-A3", "-A1", "--Deep", "-A2", "B", "C"])
+        // Папка со всем содержимым уходит на внешний уровень, в середину и в конец.
+        library.placeFolder(a1.id, into: nil, before: c.id)
+        #expect(names() == ["A", "-A3", "-A2", "B", "A1", "-Deep", "C"])
+        library.placeFolder(a.id, into: nil, before: nil)
+        #expect(names() == ["B", "A1", "-Deep", "C", "A", "-A3", "-A2"])
+        // И обратно внутрь, на первое место.
+        library.placeFolder(b.id, into: a.id, before: a3.id)
+        #expect(names() == ["A1", "-Deep", "C", "A", "-B", "-A3", "-A2"])
+        // В саму себя и вглубь себя нельзя.
+        library.placeFolder(a1.id, into: deep.id, before: nil)
+        library.placeFolder(a1.id, into: nil, before: a1.id)
+        #expect(names() == ["A1", "-Deep", "C", "A", "-B", "-A3", "-A2"])
+        // Порядок переживает перезапуск.
+        let again = try Library(store: library.store)
+        #expect(again.rows().map(\.folder.name) == ["A1", "Deep", "C", "A", "B", "A3", "A2"])
+    }
+
+    @Test func findsPlaceForDraggedFolder() throws {
+        let library = try Self.make()
+        let a = Folder(name: "A"), a1 = Folder(parentID: a.id, name: "A1"), a2 = Folder(parentID: a.id, name: "A2"), deep = Folder(parentID: a2.id, name: "Deep"), b = Folder(name: "B")
+        var smart = Folder.newSmart
+        smart.name = "Smart"
+        for f in [a, b, a1, a2, deep] { library.save(f) }
+        #expect(library.save(smart))
+        let rows = library.rows()
+        #expect(rows.map(\.folder.name) == ["A", "A1", "A2", "Deep", "B", "Smart"])
+        func place(_ i: Int, _ y: CGFloat, x: CGFloat = 100) -> FolderDrop? { FolderDrop.place(CGPoint(x: x, y: y), over: i, in: rows) }
+        #expect(place(1, 15) == .into(a1.id))
+        #expect(place(1, 3) == .line(parent: a.id, before: a1.id, depth: 1, isAbove: true))
+        #expect(place(1, 28) == .line(parent: a.id, before: a2.id, depth: 1, isAbove: false))
+        // Под раскрытой папкой линия ведёт внутрь.
+        #expect(place(0, 28) == .line(parent: a.id, before: a1.id, depth: 1, isAbove: false))
+        // Под последней вложенной уровень выбирают курсором: правее внутрь, левее наружу.
+        #expect(place(3, 28) == .line(parent: a2.id, before: nil, depth: 2, isAbove: false))
+        #expect(place(3, 28, x: 30) == .line(parent: a.id, before: nil, depth: 1, isAbove: false))
+        #expect(place(3, 28, x: 4) == .line(parent: nil, before: b.id, depth: 0, isAbove: false))
+        // В умную папку не кладём, только до или после неё.
+        #expect(place(5, 14) == .line(parent: nil, before: smart.id, depth: 0, isAbove: true))
+        #expect(place(5, 16) == .line(parent: nil, before: nil, depth: 0, isAbove: false))
+        #expect(place(9, 16) == nil)
+    }
+
+    @Test func takesOnlyCopiedAddresses() {
+        #expect(URLTools.onlyLinks("  https://github.com/a/b\n") == "https://github.com/a/b")
+        #expect(URLTools.onlyLinks("https://a.com https://b.com/x?y=1") == "https://a.com\nhttps://b.com/x?y=1")
+        #expect(URLTools.onlyLinks("www.apple.com/mac") == "www.apple.com/mac")
+        for text in ["", "привет", "смотри https://a.com", "file.txt", "https://", "javascript:alert(1)", "me@mail.com"] { #expect(URLTools.onlyLinks(text) == nil, "\(text)") }
+    }
+
+    @Test func savesFromExtensionIntoFolder() throws {
+        let library = try Self.make()
+        let design = Folder(name: "Дизайн", color: .pink), icons = Folder(parentID: design.id, name: "Значки"), secret = Folder(name: "Тайна", isHidden: true)
+        var smart = Folder.newSmart
+        smart.name = "Умная"
+        for f in [design, icons, secret, smart] { library.save(f) }
+        func page(_ url: String, folder: String? = nil, new: String? = nil, move: Bool? = nil) -> SharedPage { SharedPage(url: url, title: "T", folder: folder, newFolder: new, move: move) }
+        // Скрытых и умных папок в списке нет, цвет вложенной папки взят у внешней.
+        let shelf = library.shelf(for: "https://a.com")
+        #expect(shelf.folders.map(\.name) == ["Дизайн", "Значки"] && shelf.folders.map(\.depth) == [0, 1] && shelf.folders.map(\.color) == ["pink", "pink"] && shelf.saved == nil)
+        #expect(library.receive(page("https://a.com", folder: icons.id)).result == "added")
+        let id = library.existing("https://a.com")!.id
+        #expect(library.shelf(for: "https://a.com/").saved?.folder == icons.id && library.bookmark(id)?.folderIDs == [icons.id])
+        // Второй раз без выбора ничего не переносим.
+        #expect(library.receive(page("https://a.com")).result == "known" && library.bookmark(id)?.folderIDs == [icons.id])
+        #expect(library.receive(page("https://a.com", folder: design.id, move: true)).result == "moved" && library.bookmark(id)?.folderIDs == [design.id])
+        #expect(library.receive(page("https://a.com", move: true)).result == "moved" && library.bookmark(id)?.folderIDs == [])
+        // Новая папка создаётся один раз, а такая же по имени находится.
+        #expect(library.receive(page("https://b.com", new: " Лендинги ")).result == "added")
+        #expect(library.receive(page("https://c.com", new: "лендинги")).result == "added")
+        let made = library.folders.filter { $0.name == "Лендинги" }
+        #expect(made.count == 1 && library.count(in: made[0]) == 2)
+        // Удалённая, умная и скрытая папки не подходят: страница сохраняется без папки.
+        for (i, folder) in ["нет такой", smart.id, secret.id].enumerated() {
+            #expect(library.receive(page("https://d\(i).com", folder: folder)).bookmark?.folderIDs == [])
+        }
+        // Закладку из скрытой папки расширение не видит и не переносит.
+        library.update(library.add(["https://s.com"], folderID: nil).added.map(\.id)) { $0.folderIDs = [secret.id] }
+        #expect(library.shelf(for: "https://s.com").saved == nil)
+        #expect(library.receive(page("https://s.com", folder: design.id, move: true)).result == "known")
+        #expect(library.receive(page("не адрес")).result == "error")
+    }
+
+    @Test func trustsOnlyOwnExtension() {
+        func from(_ origin: String?, _ header: String? = "1") -> Bool {
+            var headers = ["x-polka": header, "origin": origin].compactMapValues { $0 }
+            headers["host"] = "127.0.0.1"
+            return Bridge.Request(method: "POST", path: "/folders", query: [:], headers: headers, body: Data()).isFromExtension
+        }
+        #expect(from(Bridge.extensionOrigin) && from("safari-web-extension://1A2B"))
+        #expect(!from("chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") && !from("https://evil.com") && !from(nil) && !from(Bridge.extensionOrigin, nil))
+        #expect(!from("https://evil.com/safari-web-extension://"))
+    }
 }

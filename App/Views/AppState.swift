@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum ActiveSheet: Identifiable {
-    case add(String)
+    case add(String, title: String? = nil)
     case folder(Folder, isNew: Bool)
     case mergeTags
     case renameTag(String)

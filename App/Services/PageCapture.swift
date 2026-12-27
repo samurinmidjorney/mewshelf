@@ -237,11 +237,20 @@ final class PageCapture: NSObject, WKNavigationDelegate {
 
     private static let metadata = """
     const meta = n => document.querySelector(`meta[name="${n}"], meta[property="${n}"]`)?.content?.trim() || '';
-    const main = document.querySelector('main, article') || document.body;
+    // На GitHub перед описанием проекта стоят меню, файлы и сообщения о правках. Главный текст ставим первым: по началу модель и судит о странице.
+    const clean = e => (e?.innerText || '').replace(/\\s+/g, ' ').trim();
+    const pageText = () => {
+      const all = clean(document.querySelector('main, article') || document.body);
+      const articles = [...document.querySelectorAll('article, [itemprop=articleBody], .markdown-body')].filter(e => !e.parentElement.closest('article, [itemprop=articleBody], .markdown-body'));
+      const [first, second] = articles.map(clean).sort((a, b) => b.length - a.length);
+      // Несколько похожих статей подряд означают ленту: у неё главного текста нет.
+      if (!first || first.length < 300 || first.length < 2 * (second?.length ?? 0) || all.startsWith(first)) return all;
+      return first + ' ' + all.replace(first, () => '');
+    };
     return {
       title: (document.title || meta('og:title')).trim().slice(0, 250),
       summary: (meta('description') || meta('og:description')).slice(0, 500),
-      text: (main?.innerText || '').replace(/\\s+/g, ' ').slice(0, 40000),
+      text: pageText().slice(0, 40000),
     };
     """
 }

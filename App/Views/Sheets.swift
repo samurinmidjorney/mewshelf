@@ -28,7 +28,13 @@ struct CancelButton: View {
 
 struct AddSheet: View {
     @State var text: String
+    /// Название страницы, если её прислал браузер, и её адрес: к другому адресу это название не подходит.
+    var title: String?
+    var sent = ""
     @State private var folderID: String?
+    @State private var selection: TextSelection?
+    /// Из какого буфера взят адрес.
+    @State private var board: Int?
     @Environment(Library.self) private var library
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
@@ -37,23 +43,33 @@ struct AddSheet: View {
     var body: some View {
         let links = URLTools.extract(text)
         SheetFrame(title: tr("Новая закладка")) {
-            TextField("Ссылка или несколько ссылок", text: $text, axis: .vertical).lineLimit(1...8).field().focused($focused).onSubmit(save)
+            if let title, !title.isEmpty, text == sent { Text(title).foregroundStyle(Color.ink2).lineLimit(2) }
+            TextField("Ссылка или несколько ссылок", text: $text, selection: $selection, axis: .vertical).lineLimit(1...8).field().focused($focused).onSubmit(save)
             Picker("Папка", selection: $folderID) {
                 Text("Без папки").tag(String?.none)
                 ForEach(library.plainRows) { Text(library.path($0.id)).tag(Optional($0.id)) }
             }
             if links.count > 1 { Text("Найдено ссылок: \(links.count)").font(.small).foregroundStyle(Color.ink2) }
+            else if let link = links.first, library.existing(link) != nil { Text("Такая закладка уже есть").font(.small).foregroundStyle(Color.ink2) }
         } buttons: {
             CancelButton()
             Button("Сохранить", action: save).buttonStyle(.primaryPill).keyboardShortcut(.defaultAction).disabled(links.isEmpty)
         }
         .onAppear { folderID = library.folder(state.folderID).flatMap { $0.isSmart ? nil : $0.id }; focused = true }
+        .task {
+            guard text.isEmpty, let copied = await Clipboard.address(), text.isEmpty else { return }
+            (text, board) = (copied, NSPasteboard.general.changeCount)
+            // Адрес выделен: если нужен другой, его можно сразу набрать или вставить поверх.
+            try? await Task.sleep(for: .milliseconds(120))
+            if text == copied { selection = .init(range: text.startIndex..<text.endIndex) }
+        }
     }
 
     private func save() {
         let links = URLTools.extract(text)
         guard !links.isEmpty else { return }
-        library.add(links, folderID: folderID, tag: state.tag)
+        library.add(links, title: text == sent ? title : nil, folderID: folderID, tag: state.tag)
+        if let board { Clipboard.used = board }
         dismiss()
     }
 }
@@ -112,7 +128,7 @@ struct MergeSheet: View {
         } buttons: {
             Button { Task { await ask() } } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 15); Text("Найти синонимы") } }
                 .buttonStyle(.pill).disabled(working || !organizer.settings.isReady)
-                .help(organizer.settings.isReady ? "" : "Сначала выбери модель в настройках")
+                .tip(organizer.settings.isReady ? "" : tr("Сначала выбери модель в настройках"))
             CancelButton(title: tr("Закрыть"))
             Button("Объединить: \(chosen.count)") {
                 let picked = merges.filter { chosen.contains($0.id) }
@@ -420,7 +436,7 @@ private struct ModelList: View {
                             Text(model.name).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.s).frame(height: 26)
                                 .background(model.id == selected ? Color.selected : .clear, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                         }
-                        .buttonStyle(.plain).help(model.id)
+                        .buttonStyle(.plain).tip(model.id)
                     }
                     if found.isEmpty { Text("Ничего не нашлось").foregroundStyle(Color.ink2).padding(Space.s) }
                 }

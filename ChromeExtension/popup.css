@@ -1,46 +1,65 @@
-:root { color-scheme: light dark; --ink: #141414; --soft: #6e6e73; --pane: #fff; }
-@media (prefers-color-scheme: dark) { :root { --ink: #f5f5f5; --soft: #98989d; --pane: #1c1c1e; } }
+:root { color-scheme: light dark; --ink: #141414; --soft: #6b6b6f; --pane: #fff; --field: #f3f3f4; --chosen: #e8e8ea; }
+@media (prefers-color-scheme: dark) { :root { --ink: #f5f5f5; --soft: #9e9ea3; --pane: #1f1f20; --field: #2b2b2d; --chosen: #3a3a3d; } }
 
-body { width: 256px; margin: 0; padding: 20px 20px 16px; box-sizing: border-box; background: var(--pane); color: var(--ink); font: 13px/18px system-ui; text-align: center; -webkit-user-select: none; user-select: none; }
-svg { display: block; width: 156px; height: 113px; margin: 0 auto 14px; overflow: visible; fill: var(--ink); }
-h1 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; }
-p { margin: 2px 0 0; min-height: 18px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* Место под кнопку есть сразу, чтобы окошко не прыгало. */
-button:empty { visibility: hidden; }
-button { display: block; margin-top: 14px; width: 100%; height: 32px; border: 0; border-radius: 9px; background: var(--ink); color: var(--pane); font: 500 13px system-ui; }
-button:hover { opacity: 0.86; }
-button:focus-visible { outline: 2px solid var(--soft); outline-offset: 2px; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--pane); overflow: hidden; }
+body { width: 320px; margin: 0; background: var(--pane); color: var(--ink); font: 13px/18px system-ui; -webkit-user-select: none; user-select: none; cursor: default; }
+#card body, body.card { width: auto; }
+/* Внутренний радиус 10 и отступ 14 дают карточке радиус 24. */
+main { padding: 14px; }
 
-#tail { fill: none; stroke: var(--ink); stroke-width: 2.8; stroke-linecap: round; transform-origin: 26px 22.6px; }
-#eyes { fill: var(--pane); transition: transform 0.18s ease-out; }
-#smile { fill: none; stroke: var(--pane); stroke-width: 1.7; stroke-linecap: round; visibility: hidden; }
-#cat { transform-origin: 17px 26px; }
-#page { visibility: hidden; }
+header { display: flex; align-items: center; gap: 12px; }
+#about { flex: 1; min-width: 0; }
+h1 { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+p { margin: 1px 0 0; color: var(--soft); font-size: 12px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+p.long { white-space: normal; }
+p:empty { display: none; }
 
-/* Кот выныривает из-за полки, как в приложении. */
-#shelf { transform-origin: 12.5px 28.5px; animation: grow 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
-#cat { animation: rise 0.42s 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
-@keyframes grow { from { transform: scaleX(0); } }
-@keyframes rise { from { transform: translateY(26px); } }
+button, input { font: inherit; color: inherit; border: 0; outline: 0; }
+button { height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 500; background: var(--field); white-space: nowrap; }
+button:hover { background: var(--chosen); }
+button:focus-visible { box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--soft); }
+#main { background: var(--ink); color: var(--pane); }
+#main:hover { opacity: 0.86; }
+#main:disabled { background: var(--field); color: var(--soft); opacity: 1; }
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+footer button:only-of-type, footer button[hidden] + button { grid-column: 1 / -1; }
 
-/* Пока страница не дошла, кот ждёт её слева. */
-body[data-state="saving"] #eyes, body[data-state="saved"] #eyes, body[data-state="highlighted"] #eyes { transform: translate(-2px, -1.4px); }
+label { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 14px; padding: 0 10px; border-radius: 10px; background: var(--field); }
+label svg, li svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+input { flex: 1; min-width: 0; padding: 0; background: none; -webkit-user-select: text; user-select: text; }
+input::placeholder { color: var(--soft); opacity: 1; }
+ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 176px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--chosen) transparent; }
+li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 8px; }
+li:hover { background: var(--field); }
+li[aria-selected="true"] { background: var(--chosen); }
+li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+li small { flex: 0 1 auto; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); font-size: 12px; }
+li svg.check { stroke: var(--ink); visibility: hidden; }
+li[aria-selected="true"] svg.check { visibility: visible; }
 
-/* Страница встаёт на полку рядом с котом, и он доволен. */
-.landed #page { visibility: visible; animation: fall 0.34s cubic-bezier(0.5, 0, 0.9, 0.6) both, settle 0.3s 0.34s ease-out; transform-origin: -8px 26.4px; }
-.landed #cat { animation: hop 0.5s 0.36s ease-out; }
-.landed #shelf { animation: dip 0.36s 0.34s ease-out; }
+/* Цвета папок те же, что в приложении: App/Views/Design.swift */
+[data-color] { stroke: var(--c) !important; }
+[data-color="red"] { --c: light-dark(#dc3b3b, #ff6f6f); } [data-color="orange"] { --c: light-dark(#db6e0b, #ffa04d); } [data-color="yellow"] { --c: light-dark(#bf8c00, #f3cb52); }
+[data-color="lime"] { --c: light-dark(#6a960d, #acd951); } [data-color="green"] { --c: light-dark(#2a964a, #62d183); } [data-color="teal"] { --c: light-dark(#0b8f84, #43d0c2); }
+[data-color="sky"] { --c: light-dark(#178bbf, #63c7f3); } [data-color="blue"] { --c: light-dark(#2d6be0, #74a5ff); } [data-color="indigo"] { --c: light-dark(#5a55d8, #9a97fa); }
+[data-color="purple"] { --c: light-dark(#9444d4, #c58bfd); } [data-color="pink"] { --c: light-dark(#d63a99, #ff80c8); } [data-color="brown"] { --c: light-dark(#8a664a, #c9a888); }
+[data-color="gray"] { --c: light-dark(#7a7a7a, #9a9a9a); }
+
+/* Плитка слева: значок сайта, а после сохранения из-за её края выглядывает кот. */
+#tile { flex: none; position: relative; width: 44px; height: 44px; border-radius: 12px; overflow: hidden; background: var(--field); display: grid; place-items: center; transition: background 0.16s; }
+#tile > * { grid-area: 1 / 1; }
+#icon { width: 22px; height: 22px; border-radius: 4px; object-fit: contain; }
+#letter { font-size: 17px; font-weight: 600; color: var(--soft); text-transform: uppercase; }
+#icon, #letter { transition: opacity 0.12s, transform 0.16s; }
+#cat { width: 44px; height: 44px; fill: var(--pane); transform: translateY(32px); }
+#eyes, #smile { fill: var(--ink); }
+#smile { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; visibility: hidden; }
+.cat #tile { background: var(--ink); }
+.cat #icon, .cat #letter { opacity: 0; transform: scale(0.8); }
+.cat #cat { transform: none; transition: transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .happy #eyes { visibility: hidden; }
 .happy #smile { visibility: visible; }
-.happy #tail { animation: wag 0.5s 3 ease-in-out; }
-@keyframes fall { from { transform: translateY(-46px) rotate(24deg); } }
-@keyframes settle { 0% { transform: scale(1.14, 0.8); } 55% { transform: scale(0.95, 1.07); } }
-@keyframes hop { 0% { transform: scale(1.06, 0.9); } 45% { transform: translateY(-3px) scale(0.97, 1.05); } }
-@keyframes dip { 30% { transform: translateY(1px); } }
-@keyframes wag { 50% { transform: rotate(9deg); } }
-
-/* Не вышло: уши грустно не повесишь, поэтому кот качает головой. */
-body[data-state="failed"] #cat, body[data-state="unsupported"] #cat { animation: shake 0.5s ease-out; }
-@keyframes shake { 20%, 60% { transform: translateX(-1.4px); } 40%, 80% { transform: translateX(1.4px); } }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

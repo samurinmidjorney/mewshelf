@@ -30,7 +30,7 @@ struct SelectButton<Mark: View>: View {
 
     var body: some View {
         Button { picking.toggle() } label: { SelectLabel(title: title, isEmpty: isEmpty) { mark }.background(fill, in: .rect(cornerRadius: Radius.control)) }
-            .buttonStyle(.plain).accessibilityLabel(label).accessibilityValue(title).help(title)
+            .buttonStyle(.plain).accessibilityLabel(label).accessibilityValue(title).tip(title)
             .popover(isPresented: $picking, arrowEdge: .bottom) { PickList(items: items(), selected: selected) { picking = false; choose($0) } }
     }
 }

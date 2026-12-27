@@ -5,40 +5,76 @@
   "description": {
     "message": "Saves the open page or a link to the Polka app on this Mac."
   },
-  "saved": {
-    "message": "Saved to Polka"
-  },
-  "known": {
-    "message": "Already in Polka"
-  },
-  "failed": {
-    "message": "Could not save"
-  },
-  "unsupported": {
-    "message": "This page cannot be saved"
-  },
   "saveLink": {
     "message": "Save link to Polka"
   },
   "saveHighlight": {
     "message": "Save selection to Polka"
   },
+  "saved": {
+    "message": "Saved"
+  },
+  "moved": {
+    "message": "Moved"
+  },
+  "known": {
+    "message": "Already in Polka"
+  },
   "highlighted": {
-    "message": "Selection saved to Polka"
+    "message": "Selection saved"
+  },
+  "failed": {
+    "message": "Could not save"
+  },
+  "failedHint": {
+    "message": "Polka answered with an error. Try again."
+  },
+  "slow": {
+    "message": "Polka did not answer in time. Try again."
+  },
+  "unsupported": {
+    "message": "This page cannot be saved"
+  },
+  "unsupportedHint": {
+    "message": "It belongs to the browser itself. Open a website and try there."
   },
   "closed": {
     "message": "Polka is not open"
   },
+  "closedHint": {
+    "message": "Open it and you can go on right here."
+  },
+  "open": {
+    "message": "Open Polka"
+  },
   "saving": {
     "message": "Saving…"
   },
-  "show": {
-    "message": "Show in Polka"
+  "save": {
+    "message": "Save"
   },
-  "open": {
-    "message": "Open Polka and save"
+  "move": {
+    "message": "Move"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "close": {
+    "message": "Close"
   },
   "again": {
-    "message": "Open Polka and try again"
+    "message": "Try again"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "find": {
+    "message": "Find or create a folder"
+  },
+  "noFolder": {
+    "message": "No folder"
+  },
+  "create": {
+    "message": "Create “%”"
   }
 }

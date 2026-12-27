@@ -3,11 +3,25 @@ import Foundation
 /// Запросы к модели и разбор её ответов. Без сети, поэтому легко проверить тестами.
 enum AIFormat {
     struct Organized: Decodable {
-        var tags: [String]?
-        var new_tags: [String]?
+        /// О чём страница. Модель пишет это первым, чтобы теги шли от смысла, а не от случайных слов.
+        var about: String?
+        var topics: [Topic]?
         var folder: Int?
         var new_folder: String?
         var summary: String?
+    }
+
+    /// Тема страницы и уже существующий тег, который значит то же самое.
+    struct Topic: Decodable {
+        var name: String, same_as: String?
+        private enum Keys: CodingKey { case name, same_as }
+        init(_ name: String, _ same: String? = nil) { (self.name, same_as) = (name, same) }
+        init(from decoder: any Decoder) throws {
+            // Без строгой схемы модель иногда присылает просто слова.
+            if let word = try? decoder.singleValueContainer().decode(String.self) { self.init(word); return }
+            let c = try decoder.container(keyedBy: Keys.self)
+            self.init(try c.decode(String.self, forKey: .name), try? c.decodeIfPresent(String.self, forKey: .same_as))
+        }
     }
 
     /// Ответ сразу по нескольким закладкам: n — номер закладки в запросе.
@@ -86,8 +100,8 @@ enum AIFormat {
     static let batchSchema: [String: Any] = object(["items": ["type": "array", "items": object(fields.merging(["n": ["type": "integer"]]) { $1 })]])
 
     private static let fields: [String: Any] = [
-        "tags": ["type": "array", "items": ["type": "string"]],
-        "new_tags": ["type": "array", "items": ["type": "string"]],
+        "about": ["type": "string"],
+        "topics": ["type": "array", "items": object(["name": ["type": "string"], "same_as": ["type": ["string", "null"]]])],
         "folder": ["type": ["integer", "null"]],
         "new_folder": ["type": ["string", "null"]],
         "summary": ["type": "string"],
@@ -107,14 +121,13 @@ enum AIFormat {
 
     static func organizePrompt(folders: [(path: String, details: String)], tags: [(String, Int)], examples: [Bookmark],
                                folderNames: [String: String], language: String = "Russian", allowNewTags: Bool = true, rules: String = "", count: Int = 1) -> String {
-        let fresh = allowNewTags
-            ? "\(tags.count < 12 ? "up to 3" : "at most 1") short lowercase tags, only when no existing tag covers an important topic. Use the language of the existing tags; if there are none, use \(language), but keep product and technology names in English."
-            : "always an empty list. The person does not want new tags."
         let shape = count == 1 ? "" : "\nThere are \(count) bookmarks. Return \"items\" with exactly one object for each of them, \"n\" is the number of the bookmark. Judge every bookmark on its own."
         var text = """
         You sort bookmarks for one person. Reply with JSON only.\(shape)
-        - "tags": 1 to 4 tags from the list "Existing tags" that clearly fit. Copy them exactly.
-        - "new_tags": \(fresh)
+        - "about": first say in one short English sentence what the page is about and what result it helps a person get. Judge by its main purpose, not by the site it is on, the technology inside it or how it is installed.
+        - "topics": 2 to 4 topics for that subject and that result, the most important first.
+          - "name": a short lowercase tag, one or two words, that the person would search for later. Never general words such as "tool", "website", "open source" or the name of the page itself. Use the language of the existing tags; if there are none, use \(language), but keep product and technology names in English. For example, a code repository with a theme for restaurant menus gets "menu design" and "restaurants", not "coding".
+          - "same_as": look through the list "Existing tags" and copy the tag that means the same as this topic or names the wider area it belongs to, as "cooking" does for "sourdough". Write null when the list has no such tag. A tag that merely could be used on the same page is wrong.\(allowNewTags ? "" : " The person does not want new tags, so prefer topics that have one.")
         - "folder": the number of the one folder whose name or description fits, or null. A folder description is a rule written by the person; follow it.
         - "new_folder": a short \(language) folder name only when no folder fits, otherwise null.
         - "summary": one plain \(language) sentence, up to 140 characters: what this page is and what it is useful for.
@@ -181,12 +194,35 @@ enum AIFormat {
         catch { throw AIError(tr("Модель ответила не в том формате"), skips: true) }
     }
 
-    static func suggestion(from answer: Organized, for bookmark: Bookmark, folderIDs: [String],
+    /// Есть ли это слово на странице. Тег на другом языке так не проверить, ему верим на слово.
+    private static func mentions(_ tag: String, in page: String) -> Bool {
+        guard tag.allSatisfy(\.isASCII) == (page.prefix(3000).count { $0.isLetter && $0.isASCII } * 2 > page.prefix(3000).count(where: \.isLetter)) else { return true }
+        return tag.split(separator: " ").allSatisfy { word in
+            let stem = NSRegularExpression.escapedPattern(for: word.count > 5 ? String(word.dropLast(2)) : String(word)), end = word.count > 5 ? "" : "(?![\\p{L}\\p{N}])"
+            return page.range(of: "(?<![\\p{L}\\p{N}])" + stem + end, options: .regularExpression) != nil
+        }
+    }
+
+    static func suggestion(from answer: Organized, for bookmark: Bookmark, text: String = "", folderIDs: [String],
                            folderNames: Set<String>, existingTags: Set<String>, allowNewTags: Bool = true) -> Suggestion {
-        let all = TagTools.clean((answer.tags ?? []) + (answer.new_tags ?? []))
-        let known = all.filter(existingTags.contains)
-        let fresh = all.filter { !existingTags.contains($0) }.prefix(!allowNewTags ? 0 : existingTags.count < 12 ? 3 : 1)
-        var result = Suggestion(tags: Array((known + fresh).filter { !bookmark.tags.contains($0) }.prefix(5)))
+        let page = [answer.about, answer.summary, bookmark.title, bookmark.url, text].compactMap { $0 }.joined(separator: " ").lowercased()
+        var known: [String] = [], fresh: [String] = []
+        for (i, topic) in (answer.topics ?? []).enumerated() {
+            guard let name = TagTools.clean(topic.name) else { continue }
+            if existingTags.contains(name) { known.append(name); continue }
+            let words = name.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+            // «3d» внутри «3d animation»: модель могла и не заметить, что такой тег уже есть.
+            let inside = existingTags.filter { words.contains($0) }.sorted()
+            var same = topic.same_as.flatMap(TagTools.clean).flatMap { existingTags.contains($0) ? $0 : nil }
+            // Небольшие модели приписывают странице и посторонние теги. Верим, если тег хоть как-то с ней связан.
+            if let tag = same, !words.contains(where: { TagTools.name(tag).contains($0) }), !mentions(TagTools.name(tag), in: page) { same = nil }
+            known += (same.map { [$0] } ?? []) + inside
+            // Главную тему называем точно, даже если широкий тег для неё уже есть.
+            let isCovered = !inside.isEmpty || same.map { tag in words.contains { TagTools.name(tag).contains($0) } } == true
+            if i == 0 || !isCovered { fresh.append(name) }
+        }
+        let new = allowNewTags ? Array(TagTools.unique(fresh).prefix(existingTags.count < 12 ? 3 : 2)) : []
+        var result = Suggestion(tags: Array((TagTools.unique(known).prefix(5 - new.count) + new).filter { !bookmark.tags.contains($0) }))
         // Если человек уже выбрал папку, её не трогаем.
         guard bookmark.folderIDs.isEmpty else { return result }
         if let n = answer.folder, folderIDs.indices.contains(n - 1) {

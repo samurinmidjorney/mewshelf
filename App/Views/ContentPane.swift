@@ -41,7 +41,7 @@ struct ContentPane: View {
                     IconButton("list", tr("Список"), on: state.isList) { state.isList = true }
                     IconButton("layout-sidebar-right", state.showsDetails ? tr("Скрыть подробности") : tr("Подробности"), on: state.showsDetails) { state.showsDetails.toggle() }
                 }
-                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 15); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).help("Добавить закладку").accessibilityLabel("Добавить")
+                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 15); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).tip(tr("Добавить закладку")).accessibilityLabel("Добавить")
             }
             .padding(.horizontal, Space.xl).padding(.top, Space.l).padding(.bottom, Space.m)
 
@@ -124,7 +124,7 @@ struct ContentPane: View {
                     IconButton("pencil", tr("Изменить папку"), size: 26) { state.sheet = .folder(folder, isNew: false) }
                 }
                 if state.filter != .all {
-                    Button { state.filter = .all } label: { HStack(spacing: Space.xs) { Text(state.filter.name); Icon("x", size: 13) } }.buttonStyle(.pill).help("Показать все закладки")
+                    Button { state.filter = .all } label: { HStack(spacing: Space.xs) { Text(state.filter.name); Icon("x", size: 13) } }.buttonStyle(.pill).tip(tr("Показать все закладки"))
                 }
                 Spacer(minLength: Space.m)
                 if !isNarrow { actions(items) }
@@ -151,10 +151,10 @@ struct ContentPane: View {
         } else if state.scope == .broken, !items.isEmpty {
             Button("Проверить снова") { links.check(items.map(\.id)) }.buttonStyle(.pill).disabled(links.remaining > 0)
         } else if state.scope == .forgotten, !items.isEmpty {
-            Button("Оставить все") { library.keep(items.map(\.id)) }.buttonStyle(.pill).help("Следующие полгода Полка о них не напомнит")
+            Button("Оставить все") { library.keep(items.map(\.id)) }.buttonStyle(.pill).tip(tr("Следующие полгода Полка о них не напомнит"))
         } else if !items.isEmpty, ![.review, .reminders].contains(state.scope) {
             Button { organizer.add(items.filter { $0.suggestion == nil }.map(\.id)) } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 15); Text("Разобрать") } }
-                .buttonStyle(.pill).help("Модель предложит теги и папки для закладок в этом списке")
+                .buttonStyle(.pill).tip(tr("Модель предложит теги и папки для закладок в этом списке"))
         }
     }
 
@@ -244,7 +244,7 @@ struct ItemActions: ViewModifier {
         content.contentShape(.rect)
             .onTapGesture { focus(); state.click(bookmark.id, in: items) }
             .simultaneousGesture(TapGesture(count: 2).onEnded { library.open([bookmark]) })
-            .draggable(DragItem.bookmarks(ids, url: URL(string: bookmark.url)))
+            .draggable(DragItem.lift(.bookmarks(ids, url: URL(string: bookmark.url))))
             .contextMenu {
                 Button("Открыть сайт") { library.open(items.filter { ids.contains($0.id) }) }
                 Button("Подробности") { if !state.selection.contains(bookmark.id) { state.selection = [bookmark.id]; state.anchor = bookmark.id }; state.showsDetails = true }
@@ -287,7 +287,7 @@ struct SortMenu: View {
                 .accessibilityElement(children: .ignore).accessibilityLabel("Порядок")
         }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
-        .onHover { hovering = $0 }.help("Порядок: \(state.sort.name.lowercased())").accessibilityLabel("Порядок")
+        .onHover { hovering = $0 }.tip(tr("Порядок: \(state.sort.name.lowercased())")).accessibilityLabel("Порядок")
     }
 }
 
@@ -321,9 +321,9 @@ struct Marks: View {
     let bookmark: Bookmark
     var body: some View {
         HStack(spacing: 5) {
-            if !bookmark.note.isEmpty || !bookmark.highlights.isEmpty { Icon(bookmark.note.isEmpty ? "highlight" : "note", size: 14).help(bookmark.note.nonEmpty ?? bookmark.highlights.map(\.text).joined(separator: "\n\n")) }
-            if let date = bookmark.remindAt { Icon("bell", size: 14).help(date.formatted(date: .abbreviated, time: .shortened)) }
-            if bookmark.readAt != nil { Icon("check", size: 14).help("Прочитано") }
+            if !bookmark.note.isEmpty || !bookmark.highlights.isEmpty { Icon(bookmark.note.isEmpty ? "highlight" : "note", size: 14).tip(bookmark.note.nonEmpty ?? bookmark.highlights.map(\.text).joined(separator: "\n\n")) }
+            if let date = bookmark.remindAt { Icon("bell", size: 14).tip(date.formatted(date: .abbreviated, time: .shortened)) }
+            if bookmark.readAt != nil { Icon("check", size: 14).tip(tr("Прочитано")) }
         }
         .foregroundStyle(Color.ink2)
     }
@@ -346,7 +346,7 @@ struct BookmarkCard: View {
 
     private func coverButton(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Icon(icon, size: 16).frame(width: 28, height: 28).background(Color.pane, in: .rect(cornerRadius: Radius.chip)) }
-            .buttonStyle(.plain).help(label).accessibilityLabel(label)
+            .buttonStyle(.plain).tip(label).accessibilityLabel(label)
     }
 
     var body: some View {
@@ -366,12 +366,12 @@ struct BookmarkCard: View {
                     }
                 }
             VStack(alignment: .leading, spacing: 2) {
-                Text(bookmark.title).font(.strong).lineLimit(1).help(bookmark.title)
+                Text(bookmark.title).font(.strong).lineLimit(1).tip(bookmark.title)
                 HStack(spacing: Space.xs) {
                     FolderDots(bookmark: bookmark)
-                    if let text = library.foundText(bookmark.id, query: state.query) { Text(text).lineLimit(1).help(text) } else if state.scope == .reminders, let date = bookmark.remindAt { DueDate(date: date) } else {
+                    if let text = library.foundText(bookmark.id, query: state.query) { Text(text).lineLimit(1).tip(text) } else if state.scope == .reminders, let date = bookmark.remindAt { DueDate(date: date) } else {
                         Text(bookmark.host).lineLimit(1)
-                        if let error = bookmark.linkError ?? (bookmark.screenshot == nil ? bookmark.captureError : nil) { Text(verbatim: "· " + trStored(error)).lineLimit(1).help(trStored(error)) }
+                        if let error = bookmark.linkError ?? (bookmark.screenshot == nil ? bookmark.captureError : nil) { Text(verbatim: "· " + trStored(error)).lineLimit(1).tip(trStored(error)) }
                     }
                     if organizer.isWorking(bookmark.id) { ProgressView().controlSize(.mini).scaleEffect(0.8) }
                     Spacer(minLength: 0)
@@ -425,7 +425,7 @@ struct BookmarkRow: View {
                         HStack(spacing: Space.xs) { ForEach(bookmark.tags.prefix(count), id: \.self) { Chip(text: $0).fixedSize() } }
                     }
                 }
-                if bookmark.suggestion != nil { Icon("sparkles", size: 14).foregroundStyle(Color.ink2).help("Есть предложение модели") }
+                if bookmark.suggestion != nil { Icon("sparkles", size: 14).foregroundStyle(Color.ink2).tip(tr("Есть предложение модели")) }
             }
             Marks(bookmark: bookmark)
             let folders = bookmark.folderIDs.compactMap(library.folder)
@@ -435,7 +435,7 @@ struct BookmarkRow: View {
                     Text(folder.name).lineLimit(1)
                     if folders.count > 1 { Text(verbatim: "+\(folders.count - 1)").monospacedDigit() }
                 }
-                .font(.small).foregroundStyle(Color.ink2).help(folders.map { library.path($0.id) }.joined(separator: "\n"))
+                .font(.small).foregroundStyle(Color.ink2).tip(folders.map { library.path($0.id) }.joined(separator: "\n"))
             }
             if state.scope == .reminders, let date = bookmark.remindAt { DueDate(date: date).font(.small).monospacedDigit() } else { Text(bookmark.createdAt, format: .dateTime.day().month(.abbreviated).year()).font(.small).monospacedDigit().foregroundStyle(Color.ink2) }
         }

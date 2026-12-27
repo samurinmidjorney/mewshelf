@@ -5,40 +5,76 @@
   "description": {
     "message": "Зберігає відкриту сторінку або посилання в застосунок Polka на цьому Mac."
   },
-  "saved": {
-    "message": "Збережено в Polka"
-  },
-  "known": {
-    "message": "Уже є в Polka"
-  },
-  "failed": {
-    "message": "Не вдалося зберегти"
-  },
-  "unsupported": {
-    "message": "Цю сторінку не можна зберегти"
-  },
   "saveLink": {
     "message": "Зберегти посилання в Polka"
   },
   "saveHighlight": {
     "message": "Зберегти виділене в Polka"
   },
+  "saved": {
+    "message": "Збережено"
+  },
+  "moved": {
+    "message": "Перенесено"
+  },
+  "known": {
+    "message": "Уже є в Polka"
+  },
   "highlighted": {
-    "message": "Виділення збережено в Polka"
+    "message": "Виділення збережено"
+  },
+  "failed": {
+    "message": "Не вдалося зберегти"
+  },
+  "failedHint": {
+    "message": "Polka відповіла помилкою. Спробуй ще раз."
+  },
+  "slow": {
+    "message": "Polka не відповіла вчасно. Спробуй ще раз."
+  },
+  "unsupported": {
+    "message": "Цю сторінку не можна зберегти"
+  },
+  "unsupportedHint": {
+    "message": "Це сторінка самого браузера. Відкрий сайт і спробуй там."
   },
   "closed": {
     "message": "Polka закрита"
   },
+  "closedHint": {
+    "message": "Відкрий її, і можна буде продовжити просто тут."
+  },
+  "open": {
+    "message": "Відкрити Polka"
+  },
   "saving": {
     "message": "Зберігаю…"
   },
-  "show": {
-    "message": "Показати в Polka"
+  "save": {
+    "message": "Зберегти"
   },
-  "open": {
-    "message": "Відкрити Polka і зберегти"
+  "move": {
+    "message": "Перенести"
+  },
+  "cancel": {
+    "message": "Скасувати"
+  },
+  "close": {
+    "message": "Закрити"
   },
   "again": {
-    "message": "Відкрий Polka і спробуй ще раз"
+    "message": "Ще раз"
+  },
+  "show": {
+    "message": "Показати"
+  },
+  "find": {
+    "message": "Знайти або створити папку"
+  },
+  "noFolder": {
+    "message": "Без папки"
+  },
+  "create": {
+    "message": "Створити «%»"
   }
 }
