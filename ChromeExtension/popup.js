@@ -10,6 +10,15 @@ const send = (ask, value) => chrome.runtime.sendMessage({ ask, value, isCard }).
 const close = () => (isCard ? send("close") : window.close());
 // Карточка на странице сама не знает высоты содержимого: сообщаем её после каждой перемены.
 const fit = async () => { if (isCard) await send("size", Math.ceil(document.querySelector("main").getBoundingClientRect().height)); };
+// Пока страница не разместила карточку, браузер считает её ширину равной 300, как у пустой рамки. Заголовок тогда переносится зря, и снизу остаётся лишнее место.
+let width = innerWidth;
+if (isCard && width === 300) document.body.style.width = "320px";
+addEventListener("resize", () => {
+  if (!isCard || innerWidth === width) return;
+  width = innerWidth;
+  document.body.style.width = "";
+  if (document.body.dataset.state) fit();
+});
 
 const shapes = {
   folder: "M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2",
