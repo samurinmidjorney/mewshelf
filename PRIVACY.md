@@ -1,41 +1,27 @@
-# Privacy
+# Mewshelf Chrome Extension Privacy Policy
 
-*28 December 2026. This page covers the browser extension “Save to Mewshelf” and the Mewshelf app for Mac.*
+This policy covers the Mewshelf Chrome extension and its communication with Mewshelf for Mac.
 
-There is no account, no analytics, no advertising and no server of ours. We never receive your data, so we cannot read, sell or share it.
+## Information the extension handles
 
-## The browser extension
+When you activate the extension on a tab, it can read the tab's URL, title and page text and capture an image of the visible tab. When you use the right-click menu, it also handles the link or selected text you choose. This content can include personal information. The extension receives folder information from Mewshelf so you can choose where to save.
 
-The extension talks to one place: the Mewshelf app on the same Mac, at the address `127.0.0.1`. What you save never goes over the internet. The card also shows the small icon of the site you are on, which the browser loads from that site as usual.
+If you enable "Keep bookmarks in sync" in Mewshelf, the extension reads Chrome bookmarks, including their titles, URLs and folder structure, and may add, move, rename or remove bookmarks to keep the two libraries in sync. It periodically checks the app for changes. When synchronization is off, it does not read the bookmark tree for synchronization.
 
-| What | When it is read | Where it goes |
-|---|---|---|
-| Address, title, icon address, text and a screenshot of the open page | Only when you click the cat, use its shortcut or choose Mewshelf in the right-click menu | To the Mewshelf app when you press **Save**. If you close the card, the page is forgotten |
-| Text you selected, or the address of a link | Only when you choose to save it | To the Mewshelf app |
-| The list of your browser bookmarks: names, addresses, folders and dates | Only if you turn on **Keep bookmarks in sync** in the settings of Mewshelf. It is off by default | To the Mewshelf app |
+The extension stores a randomly generated identifier for the browser profile and small pieces of connection and version state in Chrome's local extension storage.
 
-To offer you folders and to tell whether a page is already saved, the extension asks the app for the names of your folders and sends it the address of the page the card is open on.
+## How information is used and shared
 
-The extension remembers three small things in the browser: a random number that tells one browser profile from another, whether it has met the Mewshelf app, and its last version. Once a minute it asks the app whether syncing is on. It does not follow which pages you visit. It loads no code from the internet.
+The extension uses this information to save the items you choose and, if enabled, synchronize bookmarks. It sends relevant data to Mewshelf on the same Mac over a local loopback connection (127.0.0.1). Mewshelf has no account, analytics or developer-operated server. The extension does not sell user data or use it for advertising.
 
-**Download** in the card opens the page of Mewshelf on GitHub. GitHub has its own [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+The save card may load a site's icon from that site, which can receive the ordinary network request from your browser. If you choose to download Mewshelf, the extension can open the GitHub release page; GitHub's privacy practices apply there.
 
-## The Mewshelf app
+## Storage and deletion
 
-- Bookmarks, screenshots, texts and copies are kept on your Mac, in `~/Library/Application Support/Mewshelf`.
-- The app goes online to open the pages you save and to check that links still work. Those sites see an ordinary visit.
-- The app works without any AI model. If you choose one that runs online, the pages it works on are sent to that provider under its own terms. With a model on your Mac they stay on your Mac. Locked folders are never sent.
-- If you connect X or let an AI agent read your bookmarks, the app talks to them only while that is turned on.
-- API keys are kept in the macOS Keychain.
+Mewshelf stores bookmarks, screenshots and copies of saved pages on your Mac in its application support folder. You can delete saved items in Mewshelf and turn off bookmark synchronization in Settings. Removing the extension removes its browser-local extension state, but does not remove the Mewshelf library. Copies in backups may remain until deleted separately. Chrome manages its own bookmarks and browser data.
 
-## Limited use
+The Mac app may access the web to open saved pages and check links. If you choose an online model in Mewshelf, content used by model features may be sent to the provider you select, whose privacy policy applies. See the [Mewshelf README](https://github.com/samurinmidjorney/mewshelf#privacy) for more about the Mac app.
 
-The use of information received from Google APIs will adhere to the [Chrome Web Store User Data Policy](https://developer.chrome.com/docs/webstore/program-policies/), including the Limited Use requirements. What the extension reads is used for one thing: to save pages and bookmarks to the Mewshelf app on your Mac. It is not sold, not transferred to anyone, not used for advertising or to judge creditworthiness, and nobody reads it.
+## Contact
 
-## Deleting your data
-
-Delete a bookmark in Mewshelf, or delete the folder `~/Library/Application Support/Mewshelf` to remove everything. Removing the extension removes what it remembered in the browser.
-
-## Questions
-
-Write to [polka@samurin.anonaddy.me](mailto:polka@samurin.anonaddy.me) or open an issue. If this page changes, the date at the top changes with it, and [the history of the file](https://github.com/samurinmidjorney/mewshelf/commits/main/PRIVACY.md) shows what is different.
+Questions about this policy can be raised through [Mewshelf's GitHub issues](https://github.com/samurinmidjorney/mewshelf/issues).
