@@ -86,6 +86,7 @@ extension Library {
         let items = sealed.compactMap { row in (try? Seal.open(row.data, key, row.id)).flatMap { try? JSONDecoder().decode(LockedItem.self, from: $0) } }
         openFolders[id] = OpenFolder(key: key, items: Self.sorted(items))
         if items.count < sealed.count { errorMessage = tr("Часть закладок в этой папке не прочиталась: \(sealed.count - items.count). Они остались в базе как были.") }
+        conceal(items)
         onLocked(Self.unseen(items), id)
         return .opened
     }
@@ -141,6 +142,15 @@ extension Library {
             if await !store.scrub(), !quietly { errorMessage = tr("Папка в порядке, но вычистить её закладки из старых копий не получилось. Mewshelf попробует снова при следующем запуске. Копии лежат в папке Backups.") }
         }
     }
+
+    /// Обмен с браузерами мог запомнить эти адреса, когда они лежали снаружи. Если такая закладка снаружи есть и сейчас, это память о ней.
+    private func conceal(_ items: [LockedItem]) {
+        var found = false
+        if write({ found = try store.conceal(items.map(\.bookmark.url).filter { existing($0) == nil }) }), found { scrub() }
+    }
+
+    /// Ключи адресов из открытых сейчас папок. По ним обмен с браузерами видит, что такая закладка не новая.
+    var openKeys: Set<String> { Set(openFolders.values.flatMap(\.items).map { URLTools.key($0.bookmark.url) }) }
 
     // MARK: Закладки внутри
 
@@ -294,6 +304,7 @@ extension Library {
         if !added.isEmpty {
             guard write({ try store.saveLocked(added.map { try Self.seal($0, open.key) }, in: folder) }) else { return ([], known) }
             openFolders[folder]!.items.insert(contentsOf: added, at: 0)
+            conceal(added)
             onLocked(added.map(\.id), folder)
         }
         switch (added.count, known.count) {

@@ -300,6 +300,218 @@ struct SyncTests {
         #expect(chrome.items.count == 1 && library.existing("https://a.com").map(library.isSecret) == false)
     }
 
+    // MARK: Папки с паролем
+
+    private static let password = "tulip river 42"
+
+    /// Папка с закладками, которые уже общие с Chrome, и две обычные рядом.
+    private func shared(_ count: Int) throws -> (library: Library, sync: ChromeSync, folder: Folder, chrome: FakeChrome) {
+        FolderLock.rounds = 50
+        let (library, sync) = try setUp(), folder = Folder(name: "Личное")
+        library.save(folder)
+        library.add((0..<count).map { "https://zebra.com/\($0)" }, folderID: folder.id)
+        library.add(["https://a.com", "https://b.com"], folderID: nil)
+        var chrome = FakeChrome()
+        exchange(&chrome, sync)
+        #expect(chrome.items.count == count + 2)
+        return (library, sync, folder, chrome)
+    }
+
+    /// Обмен, в котором человек на любой вопрос отвечает «Вернуть».
+    private func exchangeReturning(_ chrome: inout FakeChrome, _ sync: ChromeSync, _ client: String = "a") {
+        for _ in 0..<3 { exchange(&chrome, sync, client); if sync.question != nil { sync.resolve(delete: false) } }
+    }
+
+    private func hasTraces(_ library: Library) -> Bool {
+        let files = FileManager.default.enumerator(at: library.store.directory, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
+        return files.contains { ((try? Data(contentsOf: $0)) ?? Data()).range(of: Data("zebra".utf8)) != nil }
+    }
+
+    private static let open = ["https://a.com/", "https://b.com/"]
+
+    @Test(arguments: [3, 30]) func neverReturnsLockedFromChrome(count: Int) async throws {
+        var (library, sync, folder, chrome) = try shared(count)
+        #expect(await library.lock(folder.id, password: Self.password))
+        library.closeFolders()
+        // Закрытое не пропало, спрашивать не о чем: из Chrome оно уходит, а в Mewshelf открытым не возвращается.
+        _ = sync.handle(.init(client: "a", items: chrome.items, can: ["rename"]))
+        #expect(sync.question == nil)
+        exchangeReturning(&chrome, sync)
+        #expect(library.bookmarks.map(\.url).sorted() == Self.open && chrome.items.map(\.url).sorted() == Self.open)
+        _ = await library.store.scrub()
+        #expect(!hasTraces(library))
+        #expect(await library.open(folder.id, password: Self.password) == .opened)
+        #expect(library.openFolders[folder.id]?.items.count == count)
+        exchange(&chrome, sync)
+        #expect(library.bookmarks.count == 2 && chrome.items.count == 2)
+    }
+
+    /// Chrome был закрыт, Mewshelf перезапустили, а в Chrome тем временем закладку переименовали и сохранили страницу ещё раз.
+    @Test func neverReturnsLockedAfterRestart() async throws {
+        var (library, sync, folder, chrome) = try shared(12)
+        #expect(await library.lock(folder.id, password: Self.password))
+        _ = await library.store.scrub()
+        library = try Library(store: Store(directory: library.store.directory))
+        sync = ChromeSync(library: library)
+        sync.isOn = true
+        let changed = try #require(chrome.items.firstIndex { $0.url == "https://zebra.com/1" })
+        chrome.items[changed].title = "Новое имя"
+        chrome.items[changed].path = ["Другая"]
+        chrome.add("https://zebra.com/2/", "Повтор", ["Ещё"])
+        // Просьба удалить потерялась: в следующий раз Mewshelf просит то же самое.
+        let lost = sync.handle(.init(client: "a", items: chrome.items, can: ["rename"])).commands
+        #expect(lost.count == 13 && lost.allSatisfy { $0.op == "remove" })
+        exchangeReturning(&chrome, sync)
+        #expect(library.bookmarks.map(\.url).sorted() == Self.open && chrome.items.map(\.url).sorted() == Self.open)
+        #expect(!hasTraces(library))
+    }
+
+    /// Папку закрыла прежняя версия, а Chrome с тех пор не открывали. Удалена закладка или закрыта, уже не узнать: к себе не возвращаем, в Chrome не трогаем.
+    @Test func neverReturnsLockedByOlderVersion() async throws {
+        var (library, sync, folder, chrome) = try shared(15)
+        let links = try library.store.links("chrome-a", as: BrowserMerge.State.self)
+        #expect(await library.lock(folder.id, password: Self.password))
+        _ = await library.store.scrub()
+        try library.store.setLinks(links, for: "chrome-a")
+        try SQLite(path: library.store.directory.appending(path: "library.sqlite").path(percentEncoded: false)).exec("DROP TABLE browser_marks; PRAGMA user_version = 5;")
+        library = try Library(store: Store(directory: library.store.directory))
+        sync = ChromeSync(library: library)
+        sync.isOn = true
+        _ = sync.handle(.init(client: "a", items: chrome.items, can: ["rename"]))
+        #expect(sync.question == nil)
+        exchangeReturning(&chrome, sync)
+        #expect(library.bookmarks.map(\.url).sorted() == Self.open && chrome.items.count == 17)
+        _ = await library.store.scrub()
+        #expect(!hasTraces(library))
+        // Дальше всё как обычно: удалённое в Mewshelf уходит из Chrome.
+        library.delete([try #require(library.existing("https://a.com")).id])
+        exchange(&chrome, sync)
+        #expect(chrome.items.count == 16)
+    }
+
+    /// Два профиля Chrome, и в одном номера закладок ещё не записаны. Метки живут, только пока закладка есть в браузере, и адресов в них нет.
+    @Test func forgetsMarksWhenChromeIsClean() async throws {
+        var (library, sync, folder, chrome) = try shared(3)
+        var second = chrome
+        exchange(&second, sync, "b")
+        let bare = try library.store.links("chrome-b", as: BrowserMerge.State.self).mapValues { var s = $0; s.ids = nil; return s }
+        try library.store.setLinks(bare, for: "chrome-b")
+        #expect(await library.lock(folder.id, password: Self.password))
+        library.closeFolders()
+        let numbers = Set(chrome.items.filter { $0.url.contains("zebra") }.map(\.id))
+        #expect(try Set(library.store.marks("chrome-a").keys) == numbers)
+        let imprints = try library.store.marks("chrome-b")
+        #expect(imprints.count == 3 && !imprints.keys.contains { $0.contains("zebra") || numbers.contains($0) })
+        #expect(sync.handle(.init(client: "b", items: second.items, can: ["rename"])).commands.count == 3)
+        #expect(try Set(library.store.marks("chrome-b").keys) == numbers, "после первой встречи отпечаток сменился номером")
+        exchange(&chrome, sync)
+        exchange(&second, sync, "b")
+        #expect(chrome.items.count == 2 && second.items.count == 2 && library.bookmarks.count == 2)
+        #expect(try library.store.marks("chrome-a").isEmpty && library.store.marks("chrome-b").isEmpty)
+    }
+
+    /// Большая библиотека: и отпечатки, и номера сравниваются без заметной задержки.
+    @Test func setsAsideQuickly() {
+        let items = (0..<5000).map { BrowserMerge.Remote(id: "\($0)", url: "https://zebra.com/\($0)", title: "\($0)", path: [], root: "bar") }
+        let marks = Dictionary(uniqueKeysWithValues: (0..<1000).map { (BrowserMerge.marks($0 % 2 == 0 ? ["\($0)"] : [], for: "//zebra.com/\($0)", salt: "s")[0], true) })
+        var result = (rest: items, marks: marks, commands: [BrowserMerge.Command]())
+        let time = ContinuousClock().measure { result = BrowserMerge.setAside(items, marks: marks, locked: []) { _ in false } }
+        #expect(result.rest.count == 4000 && result.commands.count == 1000 && result.marks.count == 1000 && result.marks.keys.allSatisfy { Int($0) != nil })
+        #expect(time < .seconds(2), "\(time)")
+    }
+
+    /// Обычное удаление при закрытой папке работает как раньше: вопрос есть, и вернуть удалённое можно.
+    @Test func stillAsksAboutOrdinaryBookmarks() async throws {
+        var (library, sync, folder, chrome) = try shared(12)
+        library.add((0..<20).map { "https://c.com/\($0)" }, folderID: nil)
+        exchange(&chrome, sync)
+        #expect(await library.lock(folder.id, password: Self.password))
+        library.closeFolders()
+        library.delete(Set(library.bookmarks.filter { $0.host == "c.com" }.map(\.id)))
+        exchange(&chrome, sync)
+        #expect(sync.question?.isInChrome == false && sync.question?.keys.count == 20)
+        sync.resolve(delete: false)
+        exchange(&chrome, sync)
+        #expect(library.bookmarks.count == 22 && chrome.items.count == 22 && !library.bookmarks.contains { $0.host == "zebra.com" })
+    }
+
+    /// Закладку достали из папки с паролем, пока Chrome был закрыт: она снова общая, а не лишняя.
+    @Test func sharesAgainWhatWasTakenOut() async throws {
+        var (library, sync, folder, chrome) = try shared(3)
+        #expect(await library.lock(folder.id, password: Self.password))
+        #expect(await library.removeLock(folder.id))
+        #expect(sync.handle(.init(client: "a", items: chrome.items, can: ["rename"])).commands.isEmpty)
+        #expect(library.bookmarks.count == 5 && chrome.items.count == 5 && sync.question == nil)
+        library.delete([try #require(library.existing("https://zebra.com/0")).id])
+        exchange(&chrome, sync)
+        #expect(library.bookmarks.count == 4 && chrome.items.count == 4)
+    }
+
+    /// Страницу из папки с паролем сохранили в самом Chrome. Там её не трогаем, а к себе открытой не берём, даже когда папка закроется.
+    @Test func leavesAloneWhatWasSavedInChrome() async throws {
+        var (library, sync, folder, chrome) = try shared(1)
+        #expect(await library.lock(folder.id, password: Self.password))
+        exchange(&chrome, sync)
+        library.add(["https://zebra.com/own"], folderID: folder.id)
+        chrome.add("https://zebra.com/own", "Своё")
+        exchange(&chrome, sync)
+        #expect(chrome.items.count == 3 && library.bookmarks.count == 2)
+        library.closeFolders()
+        library.add(["https://c.com"], folderID: nil)
+        exchange(&chrome, sync)
+        #expect(chrome.items.contains { $0.url == "https://zebra.com/own" } && library.bookmarks.count == 3)
+        _ = await library.store.scrub()
+        #expect(!hasTraces(library))
+    }
+
+    /// Папка закрыта сейчас, потому что вернулась такой из копии. Её страницы в Chrome остаются, но в Mewshelf открытыми не приходят.
+    @Test func keepsLockedAfterRestoringBackup() async throws {
+        var (library, sync, folder, chrome) = try shared(3)
+        #expect(await library.lock(folder.id, password: Self.password))
+        _ = await library.store.scrub()
+        let sealed = library.store.backups.appending(path: "library-sealed.sqlite")
+        try Store.vacuum(from: library.store.directory.appending(path: "library.sqlite").path(percentEncoded: false), to: sealed)
+        #expect(await library.removeLock(folder.id))
+        exchange(&chrome, sync)
+        library.restore(try #require(library.store.listBackups().first { $0.url.lastPathComponent == "library-sealed.sqlite" }))
+        #expect(library.folder(folder.id)?.isLocked == true)
+        exchangeReturning(&chrome, sync)
+        #expect(library.bookmarks.map(\.url).sorted() == Self.open && chrome.items.count == 5)
+    }
+
+    /// Safari менять нельзя, поэтому закладка там остаётся. Mewshelf не берёт её снова и помнит о ней без адреса.
+    @Test func neverReturnsLockedFromSafari() async throws {
+        FolderLock.rounds = 50
+        let library = try FeatureTests.make(), folder = Folder(name: "Личное"), file = FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/Safari.plist")
+        func write(_ urls: [String: String]) throws {
+            let pages = urls.map { ["WebBookmarkType": "WebBookmarkTypeLeaf", "URLString": $1, "WebBookmarkUUID": $0.isEmpty ? nil : $0, "URIDictionary": ["title": "Страница"]].compactMapValues { $0 } as [String: Any] }
+            try PropertyListSerialization.data(fromPropertyList: ["WebBookmarkType": "WebBookmarkTypeList", "Children": pages] as [String: Any], format: .binary, options: 0).write(to: file)
+        }
+        // Вместо настоящих закладок Safari.
+        setenv("MEWSHELF_SAFARI_FILE", file.path(percentEncoded: false), 1)
+        /// Как при новом запуске: Safari читается заново.
+        func check() { let safari = SafariSync(library: library); safari.isOn = true; #expect(safari.access == .open); safari.isOn = false }
+        library.save(folder)
+        // Одна закладка была и там, и там, другая пришла из Safari, у третьей в Safari нет номера.
+        library.add(["https://zebra.com/both", "https://zebra.com/bare"], folderID: folder.id)
+        try write(["A-1": "https://zebra.com/both", "A-2": "https://zebra.com/came", "": "https://zebra.com/bare", "A-3": "https://a.com/"])
+        check()
+        library.move([try #require(library.existing("https://zebra.com/came")).id], to: folder.id)
+        #expect(await library.lock(folder.id, password: Self.password))
+        library.closeFolders()
+        _ = await library.store.scrub()
+        #expect(!hasTraces(library))
+        try write(["A-1": "https://zebra.com/both", "A-2": "https://zebra.com/came", "": "https://zebra.com/bare", "A-3": "https://a.com/", "A-4": "https://b.com/"])
+        check(); check()
+        #expect(library.bookmarks.map(\.url).sorted() == Self.open)
+        #expect(try library.store.marks("safari").count == 3)
+        _ = await library.store.scrub()
+        #expect(!hasTraces(library))
+        try write(["A-3": "https://a.com/"])
+        check()
+        #expect(try library.store.marks("safari").isEmpty)
+    }
+
     @Test func knowsTheSamePost() throws {
         for url in ["https://twitter.com/bob/status/5", "https://x.com/i/status/5", "https://www.x.com/bob/status/5?s=46", "https://mobile.twitter.com/bob/statuses/5", "https://x.com/bob/status/5/photo/1"] {
             #expect(URLTools.key(url) == URLTools.key("https://x.com/bob/status/5"), "\(url)")

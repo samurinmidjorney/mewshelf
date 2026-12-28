@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 
 /// Сравнивает закладки браузера и Mewshelf с тем, что было после прошлой синхронизации, и решает, что куда перенести.
@@ -100,7 +101,11 @@ enum BrowserMerge {
             // За одной закладкой Mewshelf могут стоять несколько в браузере, с разными названиями. Смотрим на ту же, что и в прошлый раз.
             switch (there.first { $0.title == state?.remote } ?? there.first, locals[key]) {
             case (let first?, let here?):
-                guard mirrors else { plan.states[key] = state ?? State(paths: here.paths, local: here.title, remote: first.title); continue }
+                guard mirrors else {
+                    plan.states[key] = state ?? State(paths: here.paths, local: here.title, remote: first.title)
+                    plan.states[key]!.ids = there.map(\.id)
+                    continue
+                }
                 let before = plan.commands.count
                 let paths = merge(here.paths, there.map(\.path).filter { !$0.isEmpty }, state?.paths ?? [])
                 place(there, at: paths, url: here.url, title: here.title, &plan)
@@ -121,7 +126,7 @@ enum BrowserMerge {
                 // Пока браузер не подтвердил изменения, помним прежнее состояние: оборванная синхронизация просто повторится.
                 plan.states[key] = plan.commands.count == before ? unconfirmed[key] ?? State(paths: paths, local: title, remote: theirs, ids: there.map(\.id)) : unconfirmed[key] ?? state
             case (let first?, nil):
-                if let state, !mirrors { plan.states[key] = state; continue }
+                if var state, !mirrors { state.ids = there.map(\.id); plan.states[key] = state; continue }
                 let hidden = isHidden(first.url)
                 // Удалили в Mewshelf, но в браузере с тех пор поменяли: изменённое важнее удалённого.
                 if let state, hidden || first.title == oneLine(state.remote) && same(there.map(\.path).filter { !$0.isEmpty }, state.paths) {
@@ -152,6 +157,39 @@ enum BrowserMerge {
             }
         }
         return plan
+    }
+
+    // MARK: Закрытое паролем
+
+    /// Метки, по которым закладку узнают без адреса: её номера в браузере, вне его они ничего не значат.
+    /// Если номера неизвестны, до следующего обмена помним отпечаток адреса. Адрес из него не прочитать, но догадку проверить можно, поэтому при первой встрече его сменит номер.
+    /// salt одна на все отпечатки, сделанные за раз: тогда каждый адрес из браузера достаточно посчитать однажды.
+    static func marks(_ ids: [String], for key: String, salt: String) -> [String] {
+        // У закладки Safari без номера на его месте стоит сам адрес.
+        let ids = ids.filter { !$0.contains("/") }
+        return ids.isEmpty ? [imprint(key, salt)] : ids
+    }
+
+    private static func imprint(_ key: String, _ salt: String) -> String { "\(salt)#" + Data(SHA256.hash(data: Data((salt + key).utf8))).base64EncodedString() }
+
+    /// Откладывает закладки браузера, которые в Mewshelf лежат под паролем. Обычному сравнению их не показываем: оно приняло бы их за новые или за пропавшие и вернуло бы открытыми.
+    /// marks: метки и нужно ли убрать закладку из браузера. locked: ключи адресов из папок, открытых прямо сейчас. isKnown: есть ли адрес среди обычных закладок, тогда он общий, как все.
+    static func setAside(_ remote: [Remote], marks old: [String: Bool], locked: Set<String>, isKnown: (String) -> Bool) -> (rest: [Remote], marks: [String: Bool], commands: [Command]) {
+        guard !old.isEmpty || !locked.isEmpty else { return (remote, [:], []) }
+        let keys = remote.map { URLTools.normalize($0.url).map(URLTools.key) }, salt = UUID().uuidString
+        let salts = Set(old.keys.filter { $0.contains("#") }.map { String($0.prefix { $0 != "#" }) })
+        var closed = Set<String>(), marks: [String: Bool] = [:], commands: [Command] = []
+        for (key, places) in Dictionary(grouping: remote.indices, by: { keys[$0] }) {
+            guard let key, !isKnown(key) else { continue }
+            let ids = places.map { remote[$0].id }
+            let found = ids.compactMap { old[$0] } + salts.compactMap { old[imprint(key, $0)] }
+            guard !found.isEmpty || locked.contains(key) else { continue }
+            closed.insert(key)
+            // Страницу могли сохранить в браузере ещё раз. Метки того, чего в браузере больше нет, забываем.
+            for mark in Self.marks(ids, for: key, salt: salt) { marks[mark] = found.contains(true) }
+            if found.contains(true) { commands += ids.map { Command(op: "remove", id: $0) } }
+        }
+        return (zip(remote, keys).filter { !closed.contains($1 ?? "") }.map(\.0), marks, commands)
     }
 
     /// Переносы строк в названии браузер заменяет пробелами.

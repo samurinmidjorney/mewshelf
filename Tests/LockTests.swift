@@ -263,6 +263,108 @@ import Testing
         #expect(library.lockedItem(rich, in: folder.id)?.bookmark.tags == ["zebratag"])
     }
 
+    // MARK: Память об обмене с браузерами
+
+    private static let secretKey = "//secret-zebra.example/page"
+
+    /// Записывает память об обмене так, как она лежала бы после обмена с Chrome и Safari: адрес, названия и папки.
+    private func share(_ library: Library, ids: [String]? = ["17"]) throws {
+        let secret = BrowserMerge.State(paths: [["Личное"], ["Другая"]], local: "Тайный zebraword", remote: "Тайный zebraword", ids: ids)
+        let open = BrowserMerge.State(paths: [], local: "Обычная", remote: "Обычная", ids: ["18"])
+        for source in ["chrome-a", "chrome-b", "safari"] { try library.store.setLinks([Self.secretKey: secret, "//open.example/x": open], for: source) }
+    }
+
+    private func remembered(_ library: Library) throws -> [[String]] {
+        try ["chrome-a", "chrome-b", "safari"].map { try library.store.links($0, as: BrowserMerge.State.self).keys.sorted() }
+    }
+    private static let onlyOpen = Array(repeating: ["//open.example/x"], count: 3)
+
+    /// База прежней версии: папку уже закрыли, а память об обмене осталась и в базе, и в копиях.
+    private func makeOld(_ ids: [String]? = ["17"]) async throws -> (directory: URL, folder: Folder) {
+        let (library, folder, _, _) = try make()
+        #expect(await library.lock(folder.id, password: Self.password))
+        await settle(library)
+        try share(library, ids: ids)
+        let directory = library.store.directory, file = directory.appending(path: "library.sqlite").path(percentEncoded: false)
+        try SQLite(path: file).exec("DROP TABLE IF EXISTS browser_marks; DELETE FROM scrubs; PRAGMA user_version = 5;")
+        try Store.vacuum(from: file, to: library.store.backups.appending(path: "library-old.sqlite"))
+        return (directory, folder)
+    }
+
+    @Test(arguments: [["17"], nil] as [[String]?]) func forgetsWhatBrowsersRemember(ids: [String]?) async throws {
+        let (library, folder, _, _) = try make()
+        try share(library, ids: ids)
+        try await library.store.backUpToday()
+        #expect(await library.lock(folder.id, password: Self.password))
+        await settle(library)
+        #expect(traces(library) == [])
+        // Про обычные закладки обмен помнит по-прежнему.
+        #expect(try remembered(library) == Self.onlyOpen)
+    }
+
+    @Test func forgetsWhatWasPutAwayLater() async throws {
+        let (library, folder, rich, _) = try make()
+        library.move([rich], to: nil)
+        #expect(await library.lock(folder.id, password: Self.password))
+        await settle(library)
+        try share(library)
+        try await library.store.backUpToday()
+        library.move([rich], to: folder.id)
+        while library.bookmark(rich) != nil { try await Task.sleep(for: .milliseconds(5)) }
+        await settle(library)
+        #expect(traces(library) == [])
+        #expect(try remembered(library) == Self.onlyOpen)
+
+        // Закладку удалили, а потом тот же адрес сохранили сразу в папку с паролем.
+        library.deleteLocked(rich, in: folder.id)
+        try share(library)
+        #expect(library.add(["https://secret-zebra.example/page"], folderID: folder.id).added.count == 1)
+        await settle(library)
+        #expect(traces(library) == [])
+        #expect(try remembered(library) == Self.onlyOpen)
+    }
+
+    /// Папку закрыла прежняя версия. Следы уходят сразу после обновления, хотя адресов Mewshelf ещё не знает.
+    @Test(arguments: [["17"], nil] as [[String]?]) func cleansOlderLibrary(ids: [String]?) async throws {
+        let (directory, folder) = try await makeOld(ids)
+        let library = try Library(store: Store(directory: directory))
+        #expect(!library.isOpen(folder.id))
+        await settle(library)
+        #expect(traces(library) == [])
+        #expect(try remembered(library) == Self.onlyOpen)
+        #expect(await library.open(folder.id, password: Self.password) == .opened)
+        #expect(library.openFolders[folder.id]?.items.count == 1)
+    }
+
+    /// Адрес из закрытой папки сохранили ещё и снаружи, а потом удалили: память о нём уходит, когда папку открывают.
+    @Test func forgetsTheTwinWhenOpened() async throws {
+        let (library, folder, _, _) = try make()
+        #expect(await library.lock(folder.id, password: Self.password))
+        library.closeFolders()
+        let twin = library.add(["https://secret-zebra.example/page"], folderID: nil).added[0].id
+        try share(library)
+        #expect(await library.open(folder.id, password: Self.password) == .opened)
+        #expect(try remembered(library).allSatisfy { $0.count == 2 }, "пока такая закладка есть снаружи, это память о ней")
+        library.closeFolders()
+        library.delete([twin])
+        #expect(await library.open(folder.id, password: Self.password) == .opened)
+        library.dismissToast()
+        await settle(library)
+        #expect(try remembered(library) == Self.onlyOpen)
+        #expect(traces(library) == [])
+    }
+
+    /// Пять ошибок в папке, которую закрыла прежняя версия: её адресов новая не узнает уже никогда.
+    @Test func forgetsAfterFiveMistakes() async throws {
+        let (directory, folder) = try await makeOld()
+        let library = try Library(store: Store(directory: directory))
+        for n in 1...4 { #expect(await library.open(folder.id, password: "wrong \(n)") == .wrong(left: 5 - n)) }
+        #expect(await library.open(folder.id, password: "wrong 5") == .deleted)
+        await settle(library)
+        #expect(traces(library) == [])
+        #expect(try remembered(library) == Self.onlyOpen)
+    }
+
     /// Папка, закрытая прежней версией, где каких-то полей ещё не было, открывается без потерь.
     @Test func readsOlderItems() throws {
         let item = try JSONDecoder().decode(LockedItem.self, from: Data(#"{"id":"1","url":"https://a.com/","title":"A","future":5}"#.utf8))

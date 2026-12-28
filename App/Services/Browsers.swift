@@ -47,10 +47,12 @@ final class ChromeSync {
             return Answer(want: message.dirty == true || seen[message.client] != library.revision)
         }
         let source = "chrome-\(message.client)"
-        guard var states = try? library.store.links(source, as: BrowserMerge.State.self) else { return Answer() }
+        guard var states = try? library.store.links(source, as: BrowserMerge.State.self), let marks = try? library.store.marks(source) else { return Answer() }
         // Человек решил вернуть пропавшее: забываем, что эти закладки уже были общими, и они появятся снова.
         for key in returned[message.client] ?? [] { states[key] = nil }
-        let plan = BrowserMerge.plan(remote: items, local: Self.local(library), states: states, mirrors: true, renamesFolders: message.can?.contains("rename") == true) { [library] in library.existing($0) != nil }
+        // Закрытое паролем не пропало: о нём не спрашиваем, из Chrome убираем, а к себе открытым не берём.
+        let closed = BrowserMerge.setAside(items, marks: marks, locked: library.openKeys) { [library] in library.existing($0) != nil }
+        let plan = BrowserMerge.plan(remote: closed.rest, local: Self.local(library), states: states, mirrors: true, renamesFolders: message.can?.contains("rename") == true) { [library] in library.existing($0) != nil }
         for (keys, isInChrome) in [(plan.goneRemotely, true), (plan.goneLocally, false)] {
             // Пропало всё до последней: тоже спрашиваем, даже если закладок было мало.
             let count = isInChrome ? keys.count : max(keys.count, plan.commands.count { $0.op == "remove" })
@@ -59,7 +61,7 @@ final class ChromeSync {
             return Answer()
         }
         // Если Mewshelf не смог сохранить своё, не запоминаем обмен: иначе несохранённое выглядело бы удалённым.
-        guard library.apply(plan), (try? library.store.setLinks(plan.states, for: source)) != nil else { return Answer() }
+        guard library.apply(plan), (try? library.store.setLinks(plan.states, marks: closed.marks, for: source)) != nil else { return Answer() }
         (agreed[message.client], returned[message.client]) = (nil, nil)
         lastSync = .now
         let commands = plan.commands.filter { command in
@@ -67,7 +69,7 @@ final class ChromeSync {
             let name = "\(message.client) \(URLTools.key(url)) \(command.path ?? [])"
             attempts[name, default: 0] += 1
             return attempts[name]! <= 3
-        }
+        } + closed.commands
         if commands.isEmpty, plan.commands.isEmpty { attempts = [:] }
         // Если есть что поменять в Chrome, ждём от него свежий список и проверяем, что всё получилось.
         seen[message.client] = commands.isEmpty ? library.revision : nil
@@ -126,9 +128,10 @@ final class SafariSync {
             access = .open
             changed = date
             let states = try library.store.links("safari", as: BrowserMerge.State.self)
-            let plan = BrowserMerge.plan(remote: items, local: ChromeSync.local(library), states: states, mirrors: false) { [library] in library.existing($0) != nil }
+            let closed = BrowserMerge.setAside(items, marks: try library.store.marks("safari"), locked: library.openKeys) { [library] in library.existing($0) != nil }
+            let plan = BrowserMerge.plan(remote: closed.rest, local: ChromeSync.local(library), states: states, mirrors: false) { [library] in library.existing($0) != nil }
             guard library.apply(plan) else { changed = nil; return }
-            try library.store.setLinks(plan.states, for: "safari")
+            try library.store.setLinks(plan.states, marks: closed.marks, for: "safari")
             lastSync = .now
             if !plan.added.isEmpty { library.show(tr("Из Safari добавлено: \(Set(plan.added.map(\.url)).count)")) }
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile { access = .missing }

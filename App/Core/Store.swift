@@ -24,7 +24,7 @@ final class Store {
         try Self.migrate(db)
     }
 
-    private static let latest = 5
+    private static let latest = 6
 
     private static func version(_ db: SQLite) throws -> Int { try db.query("PRAGMA user_version") { $0.int(0) }.first ?? 0 }
 
@@ -34,6 +34,21 @@ final class Store {
         if try version(db) < 3 { try addNotes(db) }
         if try version(db) < 4 { try addLocks(db) }
         if try version(db) < 5 { try addChats(db) }
+        if try version(db) < 6 { try addMarks(db) }
+    }
+
+    /// Метки закладок браузера, которые в Mewshelf закрыты паролем. Адресов здесь нет. removes: закладку нужно убрать и из браузера.
+    private static func addMarks(_ db: SQLite) throws {
+        try db.transaction {
+            try db.exec("CREATE TABLE browser_marks (source TEXT NOT NULL, mark TEXT NOT NULL, removes INTEGER NOT NULL, PRIMARY KEY (source, mark));")
+            // Прежние версии оставляли адреса закрытых закладок в памяти об обмене. Какие из них закрыты, а какие просто удалены, без пароля не узнать,
+            // поэтому прячем все, которых среди обычных нет, а из браузера по такой догадке ничего не удаляем.
+            let known = Set(try db.query("SELECT url FROM bookmarks") { URLTools.key($0.string(0)!) }), hasLocks = try !db.query("SELECT 1 FROM locks LIMIT 1") { $0.int(0) }.isEmpty
+            try conceal(db, removes: false) { source, key in !known.contains(key) && (hasLocks || source == "safari") }
+            // Копии чистим в любом случае: в них могло остаться то, чего в самой базе уже нет.
+            try db.run("INSERT INTO scrubs(kind,id) VALUES('links',?)", UUID().uuidString)
+            try db.exec("PRAGMA user_version = 6;")
+        }
     }
 
     /// Разговоры с закладками и материалы страниц. chat_pages помнит, на каких закладках держится ответ: если их закроют паролем, он исчезнет.
@@ -269,11 +284,44 @@ final class Store {
             .compactMap { key, state in (try? JSONDecoder().decode(type, from: Data(state.utf8))).map { (key, $0) } })
     }
 
-    func setLinks(_ links: [String: some Encodable], for source: String) throws {
+    /// Без marks метки остаются прежними.
+    func setLinks(_ links: [String: some Encodable], marks: [String: Bool]? = nil, for source: String) throws {
         try db.transaction {
             try db.run("DELETE FROM browser_links WHERE source=?", source)
             for (key, state) in links { try db.run("INSERT INTO browser_links(source,key,state) VALUES(?,?,?)", source, key, try Self.json(state)) }
+            guard let marks else { return }
+            try db.run("DELETE FROM browser_marks WHERE source=?", source)
+            for (mark, removes) in marks { try db.run("INSERT INTO browser_marks(source,mark,removes) VALUES(?,?,?)", source, mark, removes) }
         }
+    }
+
+    /// Метки закладок, которые в Mewshelf закрыты паролем, и нужно ли убрать их из браузера.
+    func marks(_ source: String) throws -> [String: Bool] {
+        Dictionary(uniqueKeysWithValues: try db.query("SELECT mark,removes FROM browser_marks WHERE source=?", source) { ($0.string(0)!, $0.int(1) == 1) })
+    }
+
+    /// Стирает из памяти об обмене адреса, которые лежат в папке с паролем. Возвращает true, если было что стирать: тогда нужно вычистить и копии.
+    func conceal(_ urls: [String]) throws -> Bool {
+        let closed = Set(urls.map(URLTools.key))
+        var found = false
+        try db.transaction { found = try Self.conceal(db, removes: true) { closed.contains($1) } }
+        return found
+    }
+
+    /// Вместо адреса, названия и папок остаётся метка: по ней закладку в браузере видно, а прочитать по ней нечего.
+    @discardableResult
+    private static func conceal(_ db: SQLite, removes: Bool, _ isClosed: (_ source: String, _ key: String) -> Bool) throws -> Bool {
+        // Ключи могли быть записаны прежней версией Mewshelf, по другим правилам.
+        let rows = try db.query("SELECT source,key,state FROM browser_links", map: { ($0.string(0)!, $0.string(1)!, $0.string(2)!) }).filter { isClosed($0.0, URLTools.key($0.1)) }
+        guard !rows.isEmpty else { return false }
+        let salt = UUID().uuidString
+        for (source, key, state) in rows {
+            let ids = (try? JSONDecoder().decode(BrowserMerge.State.self, from: Data(state.utf8)))?.ids ?? []
+            for mark in BrowserMerge.marks(ids, for: URLTools.key(key), salt: salt) { try db.run("INSERT OR REPLACE INTO browser_marks(source,mark,removes) VALUES(?,?,?)", source, mark, removes) }
+            try db.run("DELETE FROM browser_links WHERE source=? AND key=?", source, key)
+        }
+        try db.run("INSERT INTO scrubs(kind,id) VALUES('links',?)", UUID().uuidString)
+        return true
     }
 
     // MARK: Папки с паролем
@@ -303,6 +351,8 @@ final class Store {
         try db.transaction {
             if let lock { try db.run("INSERT INTO locks(folder_id,salt,rounds,key) VALUES(?,?,?,?)", folder, lock.salt, lock.rounds, lock.key) }
             try put(items, in: folder)
+            let closed = Set(try items.flatMap { try db.query("SELECT url FROM bookmarks WHERE id=?", $0.id) { URLTools.key($0.string(0)!) } })
+            try Self.conceal(db, removes: true) { closed.contains($1) }
             for item in items {
                 try db.run("DELETE FROM bookmarks WHERE id=?", item.id)
                 try db.run("INSERT OR IGNORE INTO scrubs(kind,id) VALUES('bookmark',?)", item.id)
@@ -400,10 +450,13 @@ final class Store {
                 // В копиях прежних версий чатов ещё нет.
                 let isQuoted = "id IN \(list(messages)) OR id IN (SELECT message_id FROM chat_pages WHERE bookmark_id IN \(list(bookmarks)))"
                 let quoted = count(db, "SELECT count(*) FROM chat_messages WHERE \(isQuoted)") ?? 0
-                return marked + closed + quoted == 0 || run(db, """
+                // Память об обмене из копии никогда не возвращается, а адреса в ней есть, поэтому стираем её всю.
+                let shared = ["browser_links", "browser_marks"].filter { (count(db, "SELECT count(*) FROM \($0)") ?? 0) > 0 }
+                return marked + closed + quoted + shared.count == 0 || run(db, """
                 PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;
                 \(quoted > 0 ? "DELETE FROM chat_messages WHERE \(isQuoted); DELETE FROM chats WHERE id NOT IN (SELECT chat_id FROM chat_messages);" : "")
                 DELETE FROM bookmarks WHERE id IN \(list(bookmarks)); DELETE FROM folders WHERE id IN \(list(folders));
+                \(shared.map { "DELETE FROM \($0);" }.joined())
                 """) && rebuild(db)
             } && isClean
             // По дате файла Mewshelf показывает, от какого дня копия.
@@ -575,6 +628,9 @@ final class Store {
         try db.transaction {
             // Папка с паролем не должна исчезнуть вместе с внешней.
             for (id, _) in kept { try db.run("UPDATE folders SET parent_id=NULL WHERE id=?", id) }
+            // Обычные закладки, которые в копии закрыты паролем, обмен потом не должен вернуть открытыми.
+            let closing = Set(try db.query("SELECT url FROM main.bookmarks WHERE id IN (SELECT id FROM old.locked_items)") { URLTools.key($0.string(0)!) })
+            try Self.conceal(db, removes: false) { closing.contains($1) }
             // Память о браузерах сбрасываем: иначе то, чего нет в копии, выглядело бы удалённым и исчезло бы и из Chrome.
             try db.exec("PRAGMA defer_foreign_keys=ON; DELETE FROM main.bookmarks; DELETE FROM main.folders WHERE id NOT IN (SELECT folder_id FROM main.locks); DELETE FROM main.browser_links;")
             for (table, columns, condition) in tables { try db.exec("INSERT INTO main.\(table)(\(columns)) SELECT \(columns) FROM old.\(table) WHERE \(condition);") }
