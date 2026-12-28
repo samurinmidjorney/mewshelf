@@ -25,8 +25,9 @@ struct BrowserSettings: View {
                     Button("Установить…", action: install)
                 } label: {
                     Text(verbatim: "Chrome, Edge, Brave, Arc, Opera, Vivaldi")
-                    if steps != .chrome { Text("Одна папка подходит всем этим браузерам") }
+                    if ChromeExtension.storePage != nil { Text("Из магазина Chrome, одной кнопкой") } else if steps != .chrome { Text("Одна папка подходит всем этим браузерам") }
                 }
+                .contextMenu { if ChromeExtension.storePage != nil { Button("Установить из папки…", action: installFolder) } }
                 if steps == .chrome {
                     VStack(alignment: .leading, spacing: Space.s) {
                         Text("1. Открой в браузере адрес chrome://extensions и включи режим разработчика.")
@@ -96,6 +97,18 @@ struct BrowserSettings: View {
     }
 
     private func install() {
+        guard let page = ChromeExtension.storePage else { return installFolder() }
+        // Safari и Firefox расширения оттуда не ставят. Поэтому открываем магазин в браузере, который это умеет.
+        let known = ["com.google.Chrome", "com.microsoft.edgemac", "com.brave.Browser", "company.thebrowser.Browser", "company.thebrowser.dia", "com.operasoftware.Opera", "com.vivaldi.Vivaldi", "ru.yandex.desktop.yandex-browser"]
+        // У браузеров на основе Chromium в описании программы есть SCMRevision, у Safari и Firefox её нет.
+        let usual = NSWorkspace.shared.urlForApplication(toOpen: page).flatMap { app in
+            Bundle(url: app).map { $0.object(forInfoDictionaryKey: "SCMRevision") != nil || known.contains($0.bundleIdentifier ?? "") } == true ? app : nil
+        }
+        guard let browser = usual ?? known.lazy.compactMap(NSWorkspace.shared.urlForApplication(withBundleIdentifier:)).first else { NSWorkspace.shared.open(page); return }
+        NSWorkspace.shared.open([page], withApplicationAt: browser, configuration: NSWorkspace.OpenConfiguration())
+    }
+
+    private func installFolder() {
         guard let source = ChromeExtension.source, (try? ChromeExtension.install(from: source, to: ChromeExtension.folder)) != nil else { chrome.library.errorMessage = tr("Не удалось подготовить папку расширения"); return }
         steps = .chrome
         NSWorkspace.shared.activateFileViewerSelecting([ChromeExtension.folder])

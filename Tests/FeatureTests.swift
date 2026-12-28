@@ -401,4 +401,19 @@ struct FeatureTests {
         let old = Bridge.Request(method: "POST", path: "/folders", query: [:], headers: ["x-polka": "1", "origin": Bridge.extensionOrigin], body: Data())
         #expect(old.isFromExtension)
     }
+
+    @Test func storeExtensionIsReady() throws {
+        let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        // Расширение из магазина ищет прежнее по номеру, который знает и программа.
+        let script = try String(contentsOf: root.appending(path: "ChromeExtension/background.js"), encoding: .utf8)
+        #expect(script.contains("const FOLDER = \"\(Bridge.extensionOrigin.dropFirst("chrome-extension://".count))\""))
+        // Номер из магазина легко вставить с ошибкой: в нём ровно 32 буквы от a до p.
+        if let store = ChromeExtension.store { #expect(store.wholeMatch(of: /[a-p]{32}/) != nil) }
+        #expect((ChromeExtension.storePage != nil) == (ChromeExtension.isInStore && ChromeExtension.store != nil))
+        // Магазин не примет описание длиннее 132 знаков и название длиннее 75.
+        for language in ["en", "ru", "uk", "zh_CN"] {
+            let texts = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: root.appending(path: "ChromeExtension/_locales/\(language)/messages.json")))
+            #expect((1...132).contains(texts["description"]?["message"]?.count ?? 0) && (1...75).contains(texts["name"]?["message"]?.count ?? 0))
+        }
+    }
 }

@@ -24,7 +24,8 @@ button:focus-visible { box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--soft);
 #main { background: var(--ink); color: var(--pane); }
 #main:hover { opacity: 0.86; }
 #main:disabled { background: var(--field); color: var(--soft); opacity: 1; }
-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+footer button { padding: 0 8px; }
 footer:has([hidden]) button { grid-column: 1 / -1; }
 
 label { display: flex; align-items: center; gap: 8px; height: 32px; margin-top: 16px; padding: 0 8px; border-radius: 8px; background: var(--field); }

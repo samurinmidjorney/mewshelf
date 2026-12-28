@@ -5,13 +5,17 @@ import Network
 final class Bridge {
     /// Другой порт нужен, только чтобы запустить рядом второй Mewshelf для проверки.
     static let port = UInt16(ProcessInfo.processInfo.environment["MEWSHELF_PORT"] ?? "") ?? 47615
-    /// Номер расширения Mewshelf. Он задан ключом в manifest.json, поэтому чужое расширение им притвориться не может.
+    /// Номер расширения из папки Mewshelf. Он задан ключом в manifest.json, поэтому чужое расширение им притвориться не может.
     static let extensionOrigin = "chrome-extension://lhmfpcpdpcelpfljfjoaadfkpoiplbdp"
+    /// У того же расширения из магазина номер свой: его выдаёт магазин.
+    private static let ownOrigins = [extensionOrigin] + (ChromeExtension.store.map { ["chrome-extension://\($0)"] } ?? [])
 
     /// Во всех браузерах на основе Chrome номер один и тот же. Safari даёт расширению случайный адрес при установке.
     static func trusted(_ origin: String?) -> String? {
-        origin.flatMap { origin in origin == extensionOrigin || ["safari-web-extension://", "webkit-extension://"].contains(where: origin.hasPrefix) ? origin : nil }
+        origin.flatMap { origin in isOwn(origin) || ["safari-web-extension://", "webkit-extension://"].contains(where: origin.hasPrefix) ? origin : nil }
     }
+
+    private static func isOwn(_ origin: String?) -> Bool { origin.map(ownOrigins.contains) ?? false }
 
     struct Request {
         var method: String
@@ -21,7 +25,7 @@ final class Bridge {
         var body: Data
         /// Обычный сайт не может ни подставить такой Origin, ни отправить свой заголовок без разрешения. x-polka шлёт расширение до 0.9.1.
         var isFromExtension: Bool { (headers["x-mewshelf"] ?? headers["x-polka"]) == "1" && Bridge.trusted(headers["origin"]) != nil }
-        var isFromOwnExtension: Bool { isFromExtension && headers["origin"] == Bridge.extensionOrigin }
+        var isFromOwnExtension: Bool { isFromExtension && Bridge.isOwn(headers["origin"]) }
     }
 
     struct Response {

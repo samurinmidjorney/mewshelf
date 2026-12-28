@@ -3,7 +3,7 @@
     "message": "保存到 Mewshelf"
   },
   "description": {
-    "message": "将当前网页或链接保存到这台 Mac 上的 Mewshelf 应用。"
+    "message": "将网页、链接和摘录保存到 Mewshelf，一款免费的 Mac 书签管理器。"
   },
   "saveLink": {
     "message": "将链接保存到 Mewshelf"
@@ -88,5 +88,20 @@
   },
   "quote": {
     "message": "“%”"
+  },
+  "needed": {
+    "message": "需要先安装 Mewshelf"
+  },
+  "neededHint": {
+    "message": "这是一款免费的 Mac 应用，网页保存在你自己的电脑上。"
+  },
+  "download": {
+    "message": "下载"
+  },
+  "outdated": {
+    "message": "请更新 Mewshelf"
+  },
+  "outdatedHint": {
+    "message": "你的版本还不认识这个扩展。下载新版本即可，书签会保留。"
   }
 }

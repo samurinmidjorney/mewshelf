@@ -3,7 +3,7 @@
     "message": "Сохранить в Mewshelf"
   },
   "description": {
-    "message": "Сохраняет открытую страницу или ссылку в приложение «Mewshelf» на этом Mac."
+    "message": "Сохраняет страницы, ссылки и цитаты в Mewshelf, бесплатный менеджер закладок для Mac."
   },
   "saveLink": {
     "message": "Сохранить ссылку в Mewshelf"
@@ -88,5 +88,20 @@
   },
   "quote": {
     "message": "«%»"
+  },
+  "needed": {
+    "message": "Сначала нужен Mewshelf"
+  },
+  "neededHint": {
+    "message": "Это бесплатная программа для Mac. Страницы хранятся в ней, на твоём компьютере."
+  },
+  "download": {
+    "message": "Скачать"
+  },
+  "outdated": {
+    "message": "Пора обновить Mewshelf"
+  },
+  "outdatedHint": {
+    "message": "Твоя версия ещё не знает это расширение. Скачай новую, закладки останутся."
   }
 }

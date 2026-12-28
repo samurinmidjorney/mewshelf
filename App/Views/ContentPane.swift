@@ -8,6 +8,7 @@ struct ContentPane: View {
     @Environment(LinkChecker.self) private var links
     @Environment(AppState.self) private var state
     @Environment(\.openSettings) private var openSettings
+    @Environment(ChromeSync.self) private var chrome
     @FocusState private var focus: Field?
     @State private var width: CGFloat = 800
     /// Из чата пришли по ⌘F: курсор сразу в поиске.
@@ -168,7 +169,7 @@ struct ContentPane: View {
                 Icon("alert-circle", size: 16)
                 Text(error).lineLimit(2)
                 Spacer()
-                Button("Настройки") { openSettings() }.buttonStyle(.pill)
+                Button("Настройки") { state.settingsTab = .model; openSettings() }.buttonStyle(.pill)
                 IconButton("x", tr("Скрыть"), size: 24) { organizer.clearError() }
             }
             .padding(.leading, Space.s).padding(Space.s).background(Color.card, in: .rect(cornerRadius: Radius.card))
@@ -206,7 +207,11 @@ struct ContentPane: View {
                 Text("Здесь пока пусто").font(.system(size: 15, weight: .medium))
                 Text("Нажми «Добавить», вставь ссылку через ⌘V или перетащи её из браузера").foregroundStyle(Color.ink2)
                 if library.bookmarks.isEmpty {
-                    Button("Импортировать закладки…") { state.importing = true }.buttonStyle(.pill).padding(.top, Space.s)
+                    HStack(spacing: Space.s) {
+                        Button("Импортировать закладки…") { state.importing = true }
+                        if chrome.lastContact == nil { Button("Сохранять из браузера…") { state.settingsTab = .browsers; openSettings() } }
+                    }
+                    .buttonStyle(.pill).padding(.top, Space.s)
                 }
             }
         }

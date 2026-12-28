@@ -19,8 +19,12 @@ enum ActiveSheet: Identifiable {
     }
 }
 
+enum SettingsTab { case general, model, browsers, agents, data }
+
 @Observable
 final class AppState {
+    /// На какой вкладке открыть настройки.
+    var settingsTab = SettingsTab.general
     var scope: Scope = .all {
         didSet {
             guard scope != oldValue else { return }

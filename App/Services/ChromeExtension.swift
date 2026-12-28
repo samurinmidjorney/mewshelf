@@ -6,6 +6,11 @@ enum ChromeExtension {
     static let folder = Home.folder.appending(path: "Mewshelf for Chrome")
     /// Папка, из которой Chrome мог взять расширение, когда программа называлась Polka.
     private static let oldFolder = Home.oldFolder.appending(path: Home.oldExtension)
+    /// Номер, который расширению дал магазин Chrome. Пока его там нет, номер пустой, и расширение ставится из папки.
+    static let store = (ProcessInfo.processInfo.environment["MEWSHELF_STORE_ID"] ?? "").nonEmpty
+    /// Страница в магазине открыта для всех. Пока расширение на проверке, программа уже узнаёт его по номеру, но ставить предлагает из папки.
+    static let isInStore = ProcessInfo.processInfo.environment["MEWSHELF_IN_STORE"] == "1"
+    static var storePage: URL? { isInStore ? store.flatMap { URL(string: "https://chromewebstore.google.com/detail/\($0)") } : nil }
     /// Какое расширение сейчас у человека.
     static var installed: String? { version(at: folder) ?? version(at: oldFolder) }
 

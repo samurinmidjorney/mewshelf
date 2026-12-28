@@ -3,7 +3,7 @@
     "message": "Save to Mewshelf"
   },
   "description": {
-    "message": "Saves the open page or a link to the Mewshelf app on this Mac."
+    "message": "Save pages, links and quotes to Mewshelf, a free bookmark manager for your Mac."
   },
   "saveLink": {
     "message": "Save link to Mewshelf"
@@ -88,5 +88,20 @@
   },
   "quote": {
     "message": "“%”"
+  },
+  "needed": {
+    "message": "First you need Mewshelf"
+  },
+  "neededHint": {
+    "message": "It is a free app for Mac. Your pages are kept there, on your computer."
+  },
+  "download": {
+    "message": "Download"
+  },
+  "outdated": {
+    "message": "Mewshelf needs an update"
+  },
+  "outdatedHint": {
+    "message": "Your version does not know this extension yet. Download the new one, your bookmarks will stay."
   }
 }

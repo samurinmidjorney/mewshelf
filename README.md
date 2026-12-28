@@ -86,7 +86,7 @@ Mewshelf works without any model. If you want tags, descriptions and answers, pi
 
 ## Privacy
 
-- No account, no analytics, no server of ours.
+- No account, no analytics, no server of ours. What the browser extension reads and when is in [PRIVACY.md](PRIVACY.md).
 - Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Mewshelf`, in a plain SQLite database and ordinary files.
 - API keys are kept in the macOS Keychain.
 - Mewshelf goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
@@ -102,6 +102,7 @@ You need Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen) and [Rust](
 brew install xcodegen
 sh Tools/build.sh     # builds the app and runs the tests
 sh Tools/release.sh   # makes the disk image in build/
+sh Tools/store.sh     # packs the extension for the Chrome Web Store
 ```
 
 The app is written in Swift 6 and SwiftUI. The only third party code is [TinyASR](https://github.com/dkaraush/tinyasr), the speech library in `Vendor`. Comments in the code are in Russian.

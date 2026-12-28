@@ -4901,6 +4901,34 @@
         }
       }
     },
+    "Из магазина Chrome, одной кнопкой": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From the Chrome Web Store, in one click"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из магазина Chrome, одной кнопкой"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З магазину Chrome, однією кнопкою"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "来自 Chrome 应用商店，一键安装"
+          }
+        }
+      }
+    },
     "Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Mewshelf в Chrome. Скрытые папки в Chrome не попадают.": {
       "localizations": {
         "en": {
@@ -15429,6 +15457,34 @@
         }
       }
     },
+    "Сохранять из браузера…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save from Browser…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранять из браузера…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зберігати з браузера…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从浏览器保存…"
+          }
+        }
+      }
+    },
     "Сохранять копию каждой страницы": {
       "localizations": {
         "en": {
@@ -17385,6 +17441,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "条件"
+          }
+        }
+      }
+    },
+    "Установить из папки…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Install from Folder…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Установить из папки…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Встановити з папки…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从文件夹安装…"
           }
         }
       }

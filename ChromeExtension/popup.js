@@ -141,6 +141,7 @@ function choose() {
 async function load() {
   const answer = await send("folders", job.url);
   if (answer.error === "closed") return closed();
+  if (answer.error === "outdated") return outdated();
   // Старый Mewshelf ещё не умеет отдавать папки: сохранить страницу всё равно можно.
   folders = answer.folders ?? [];
   saved = answer.saved;
@@ -158,6 +159,7 @@ async function save() {
   const moves = saved && (place.name || (place.id ?? null) !== (saved.folder ?? null)) ? true : undefined;
   const { result, id, error } = await send("save", { url, title, highlight, image, text, folder: place.id, newFolder: place.name, move: moves });
   if (error === "closed") return closed();
+  if (error === "outdated") return outdated();
   if (error) return failed(error);
   // Mewshelf ответил «known», если страницу успели сохранить раньше.
   say("saved", t({ highlighted: "highlighted", moved: "moved", known: "known" }[result] ?? "saved"), place.name ?? folders.find((folder) => folder.id === place.id)?.name ?? t("noFolder"));
@@ -174,10 +176,20 @@ function failed(error) {
   fit();
 }
 
+const download = async () => { await send("download"); close(); };
+
+// Расширение из магазина новее самого Mewshelf, и он его ещё не знает.
+function outdated() {
+  say("outdated", t("outdated"), t("outdatedHint"), true);
+  buttons(t("download"), download);
+  fit();
+}
+
 async function closed() {
-  say("closed", t("closed"), t("closedHint"), true);
+  const { isNew } = await send("isNew");
+  say("closed", t(isNew ? "needed" : "closed"), t(isNew ? "neededHint" : "closedHint"), true);
   let isWaiting = false;
-  buttons(t("open"), async () => {
+  const open = async () => {
     send("launch");
     if (isWaiting) return;
     isWaiting = true;
@@ -188,7 +200,8 @@ async function closed() {
       if (!error) return load();
     }
     isWaiting = false;
-  });
+  };
+  if (isNew) buttons(t("download"), download, t("open"), open); else buttons(t("open"), open);
   fit();
 }
 

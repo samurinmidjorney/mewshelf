@@ -57,7 +57,7 @@ struct ChatPane: View {
                 }
                 ChatQuestion(title: tr("С чего начнём?"), choices: examples.map { q in ChatChoice(title: q) { assistant.ask(q) } } + [other])
             } else {
-                ChatQuestion(title: tr("Сначала выбери модель"), choices: [ChatChoice(title: tr("Выбрать модель…")) { openSettings() }])
+                ChatQuestion(title: tr("Сначала выбери модель"), choices: [ChatChoice(title: tr("Выбрать модель…")) { state.settingsTab = .model; openSettings() }])
             }
         }
     }
@@ -100,7 +100,7 @@ struct ChatPane: View {
                 HStack(spacing: Space.s) {
                     Icon("alert-circle", size: 16)
                     Text(error).fixedSize(horizontal: false, vertical: true)
-                    if !organizer.settings.isReady { Button("Настройки") { openSettings() }.buttonStyle(.pill) }
+                    if !organizer.settings.isReady { Button("Настройки") { state.settingsTab = .model; openSettings() }.buttonStyle(.pill) }
                     if message.id == assistant.messages.last?.id, organizer.settings.isReady { Button("Повторить") { assistant.retry() }.buttonStyle(.pill) }
                 }
                 .foregroundStyle(Color.ink2).padding(.leading, Space.l).padding(.trailing, Space.s).padding(.vertical, Space.s).chatCard().chatSide()

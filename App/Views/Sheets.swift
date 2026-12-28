@@ -191,7 +191,7 @@ struct MergeSheet: View {
 
     @ViewBuilder private var find: some View {
         if organizer.settings.isReady { Button { Task { await ask() } } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 16); Text("Найти синонимы") } }.buttonStyle(.pill) }
-        else { Button("Выбрать модель…") { openSettings() }.buttonStyle(.pill) }
+        else { Button("Выбрать модель…") { state.settingsTab = .model; openSettings() }.buttonStyle(.pill) }
     }
 
     private func row(_ merge: TagMerge) -> some View {
@@ -244,12 +244,13 @@ struct SettingsView: View {
     @State private var language = AppLanguage.chosen
 
     var body: some View {
-        TabView {
-            Tab("Общие", systemImage: "gearshape") { general }
-            Tab("Модель", systemImage: "sparkles") { ai }
-            Tab("Браузеры", systemImage: "globe") { BrowserSettings(chrome: model.chrome, safari: model.safari, x: model.x) }
-            Tab("Агенты", systemImage: "point.3.connected.trianglepath.dotted") { AgentSettings(agents: model.agents) }
-            Tab("Данные", systemImage: "internaldrive") { data }
+        @Bindable var state = model.state
+        TabView(selection: $state.settingsTab) {
+            Tab("Общие", systemImage: "gearshape", value: .general) { general }
+            Tab("Модель", systemImage: "sparkles", value: .model) { ai }
+            Tab("Браузеры", systemImage: "globe", value: .browsers) { BrowserSettings(chrome: model.chrome, safari: model.safari, x: model.x) }
+            Tab("Агенты", systemImage: "point.3.connected.trianglepath.dotted", value: .agents) { AgentSettings(agents: model.agents) }
+            Tab("Данные", systemImage: "internaldrive", value: .data) { data }
         }
         .frame(width: 560)
         .confirmationDialog("Вернуть закладки к этой копии?", isPresented: Binding { chosen != nil } set: { if !$0 { chosen = nil } }, presenting: chosen) { backup in

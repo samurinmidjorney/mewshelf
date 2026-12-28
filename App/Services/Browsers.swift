@@ -18,6 +18,8 @@ final class ChromeSync {
         var commands: [BrowserMerge.Command] = []
         /// Какое расширение лежит в папке Mewshelf. Прежнее по этому номеру узнаёт, что его обновили.
         var version = ChromeExtension.installed
+        /// Номер расширения из магазина. Расширение из папки уступает место только ему.
+        var store = ChromeExtension.store
     }
     /// С одной из сторон пропало сразу много закладок. Молча повторять это на другой стороне опасно.
     struct Question { let client: String; let keys: Set<String>; let isInChrome: Bool }

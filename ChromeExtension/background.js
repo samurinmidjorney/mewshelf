@@ -1,4 +1,5 @@
 const SERVER = "http://127.0.0.1:47615";
+const DOWNLOAD = "https://github.com/samurinmidjorney/mewshelf/releases/latest";
 const t = (key) => chrome.i18n.getMessage(key);
 
 async function post(path, body, seconds = 8) {
@@ -9,8 +10,11 @@ async function post(path, body, seconds = 8) {
     signal: AbortSignal.timeout(seconds * 1000),
   });
   if (!response.ok) throw new Error(response.status);
+  // Кто уже встречался с Mewshelf, тому не предлагаем его скачать.
+  if (!hasMet) chrome.storage.local.set({ hasMet: hasMet = true });
   return response.json();
 }
+let hasMet = false;
 
 // MARK: Сохранение страниц
 
@@ -89,6 +93,9 @@ const answers = {
   save: (job, body) => save(body),
   show: (job, id) => post("show", { id }),
   // Этот адрес открывает Mewshelf, а страница остаётся на месте.
+  // Из магазина расширение ставят и те, у кого Mewshelf ещё нет. В Safari оно приходит вместе с ним.
+  isNew: async () => ({ isNew: location.protocol === "chrome-extension:" && !(await chrome.storage.local.get("hasMet")).hasMet }),
+  download: () => chrome.tabs.create({ url: DOWNLOAD }).then(() => true),
   launch: (job, _, tab) => (tab ? chrome.tabs.update(tab.id, { url: "mewshelf://open" }) : chrome.tabs.update({ url: "mewshelf://open" })).then(() => true),
   size: (job, height, tab) => tab && chrome.tabs.sendMessage(tab.id, { mewshelfHeight: height }, { frameId: 0 }).catch(() => {}),
   close: (job, _, tab) => tab && chrome.tabs.sendMessage(tab.id, { mewshelfClose: true }, { frameId: 0 }).catch(() => {}),
@@ -101,8 +108,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const tab = message.isCard ? sender.tab : undefined;
   Promise.resolve().then(() => answer(tab ? jobs.get(tab.id) : latest, message.value, tab)).then(
     (value) => reply(value ?? {}),
-    // Mewshelf закрыт, думает слишком долго или ответил ошибкой.
-    (error) => reply({ error: error instanceof TypeError ? "closed" : error.name === "TimeoutError" ? "slow" : "failed" }),
+    // Mewshelf закрыт, думает слишком долго, не знает расширения из магазина или ответил ошибкой.
+    (error) => reply({ error: error instanceof TypeError ? "closed" : error.name === "TimeoutError" ? "slow" : error.message === "403" ? "outdated" : "failed" }),
   );
   return true;
 });
@@ -134,6 +141,30 @@ async function renew() {
   chrome.runtime.reload();
 }
 
+// Расширение из папки Mewshelf. Если рядом поставили такое же из магазина, второй кот не нужен, а два обмена закладками мешают друг другу.
+const FOLDER = "lhmfpcpdpcelpfljfjoaadfkpoiplbdp";
+
+// Расширение из магазина просит уступить место и продолжает обмен с того, на чём остановилось прежнее.
+async function replace() {
+  if (chrome.runtime.id === FOLDER) return;
+  const answer = await within(3000, chrome.runtime.sendMessage(FOLDER, { mewshelf: "replace" }));
+  const { client } = await chrome.storage.local.get("client");
+  if (answer?.client && !client) await chrome.storage.local.set({ client: answer.client });
+}
+
+// Уступаем только тому расширению, которое назвал сам Mewshelf.
+async function leave(id) {
+  const { client = "" } = await chrome.storage.local.get("client");
+  const { store } = await post("sync", { client, dirty: false });
+  if (id !== store) return;
+  // Начатый обмен доводим до конца, а новый уже не начинаем.
+  for (let i = 0; running && i < 10; i++) await pause(200);
+  running = true;
+  // Сначала ответ, потом удаление.
+  setTimeout(() => chrome.management.uninstallSelf(), 300);
+  return { client };
+}
+
 let running = false;
 let again = false;
 
@@ -141,6 +172,7 @@ async function sync() {
   if (running) { again = true; return; }
   running = true;
   try {
+    await replace();
     let { client } = await chrome.storage.local.get("client");
     if (!client) {
       client = crypto.randomUUID();
@@ -279,6 +311,13 @@ if (location.protocol === "chrome-extension:" && chrome.bookmarks) {
   chrome.bookmarks.onImportEnded.addListener(() => { importing = false; changed(); });
   chrome.alarms.onAlarm.addListener(() => { renew().catch(() => {}); sync(); });
   chrome.alarms.get("sync").then((alarm) => alarm ?? chrome.alarms.create("sync", { periodInMinutes: 1 }));
+  if (chrome.runtime.id === FOLDER) {
+    chrome.runtime.onMessageExternal.addListener((message, sender, reply) => {
+      if (message?.mewshelf !== "replace") return;
+      leave(sender.id).then(reply, () => reply());
+      return true;
+    });
+  }
   chrome.runtime.onStartup.addListener(sync);
   chrome.runtime.onInstalled.addListener(sync);
 }
