@@ -170,6 +170,12 @@ enum BrowserMerge {
         return ids.isEmpty ? [imprint(key, salt)] : ids
     }
 
+    /// Какие из этих адресов уже отмечены, и какой меткой.
+    static func found(_ keys: Set<String>, in marks: some Sequence<String>) -> [String: String] {
+        let marks = Set(marks), salts = Set(marks.filter { $0.contains("#") }.map { String($0.prefix { $0 != "#" }) })
+        return keys.reduce(into: [:]) { found, key in if let mark = salts.lazy.map({ imprint(key, $0) }).first(where: marks.contains) { found[key] = mark } }
+    }
+
     private static func imprint(_ key: String, _ salt: String) -> String { "\(salt)#" + Data(SHA256.hash(data: Data((salt + key).utf8))).base64EncodedString() }
 
     /// Откладывает закладки браузера, которые в Mewshelf лежат под паролем. Обычному сравнению их не показываем: оно приняло бы их за новые или за пропавшие и вернуло бы открытыми.

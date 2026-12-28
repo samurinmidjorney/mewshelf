@@ -69,6 +69,9 @@ enum AppLanguage {
         }
     }
 
+    /// Язык, с которым Mewshelf запустился. Читаем при запуске, пока его не успели поменять.
+    static let launched = chosen
+
     /// Пустая строка означает язык системы. Новый язык включается после перезапуска.
     static var chosen: String {
         get { (UserDefaults.standard.persistentDomain(forName: Bundle.main.bundleIdentifier ?? "")?["AppleLanguages"] as? [String])?.first ?? "" }

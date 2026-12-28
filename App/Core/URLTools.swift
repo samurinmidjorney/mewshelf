@@ -73,6 +73,9 @@ enum URLTools {
         return parts.string ?? url
     }
 
+    /// Пост в X, если смотреть на ключ.
+    static func isPost(_ key: String) -> Bool { key.hasPrefix("//x.com/status/") }
+
     static func host(_ url: String) -> String {
         let host = URLComponents(string: url)?.host ?? url
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host

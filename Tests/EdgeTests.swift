@@ -102,6 +102,45 @@ struct EdgeTests {
         #expect(back.first { $0.url == "https://c.com/" }?.path == ["Закладки"])
     }
 
+    /// Описание принадлежит ссылке, после которой стоит, даже если саму ссылку мы пропускаем.
+    @Test func keepsDescriptionsApart() {
+        let html = """
+        <DL><p><DT><A HREF="https://a.com/">A</A><DD>Про A
+        <DT><A HREF="javascript:void(0)">Кнопка</A><DD>Про кнопку
+        <DT><H3>Папка</H3><DD>Про папку
+        <DL><p><DT><A HREF="https://b.com/">B</A></DL><p><DD>Ничьё
+        </DL><p>
+        """
+        #expect(BookmarkFile.parse(html).map(\.summary) == ["Про A", ""])
+    }
+
+    @Test func notesSurviveTheFile() throws {
+        let library = try library(["https://a.com", "https://b.com", "https://c.com"]), ids = library.bookmarks.map(\.id)
+        let note = "Строка с \"кавычками\" & <знаками>\n\nи вторая > первой"
+        library.update([ids[0]]) { ($0.summary, $0.note) = ("Описание", note) }
+        library.update([ids[1]]) { $0.note = note }
+        library.update([ids[2]]) { $0.summary = "Только описание" }
+        let html = BookmarkFile.export(folders: [], bookmarks: library.bookmarks), back = BookmarkFile.parse(html)
+        for b in library.bookmarks {
+            let item = back.first { $0.url == b.url }
+            #expect(item?.summary == b.summary && item?.note == b.note, "\(b.url)")
+        }
+        // Другая программа видит заметку в описании, а чужому полю NOTE мы не верим.
+        let foreign = BookmarkFile.parse(html.replacingOccurrences(of: "<!-- Mewshelf -->", with: ""))
+        #expect(foreign.first { $0.url == library.bookmarks[0].url }?.summary.contains("и вторая") == true && foreign.allSatisfy(\.note.isEmpty))
+    }
+
+    /// Удалённую закладку вернули: текст страницы ищется снова, и материалы на месте.
+    @Test func undoBringsEverythingBack() throws {
+        let library = try library(["https://a.com"]), id = library.bookmarks[0].id
+        library.setPageText("редкое слово капибара", for: id)
+        try library.store.setMaterials([Material(kind: .link, title: "Статья", url: "https://a.com/1")], for: id)
+        library.delete([id])
+        #expect(library.visible(.all, query: "капибара", sort: .new).isEmpty)
+        library.toast?.undo?()
+        #expect(library.visible(.all, query: "капибара", sort: .new).map(\.id) == [id] && library.materials(id)?.map(\.title) == ["Статья"])
+    }
+
     @Test func findsCapitalYo() throws {
         let library = try library(["https://a.com"])
         library.setPageText("Ёлка и ёжик", for: library.bookmarks[0].id)

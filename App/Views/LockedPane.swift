@@ -137,7 +137,11 @@ private struct LockedList: View {
     @Environment(AppState.self) private var state
     @FocusState private var focus: Field?
     @State private var width: CGFloat = 800
-    @State private var selected: String?
+    /// Выбранное общее на всё окно: его видят и команды меню «Закладка».
+    private var selected: String? {
+        get { state.selection.first { library.lockedItem($0, in: folder.id) != nil } }
+        nonmutating set { state.selection = newValue.map { [$0] } ?? [] }
+    }
     private enum Field { case search, items }
     private var isNarrow: Bool { width < 480 }
     private var columns: Int { max(1, Int((width - Space.xl * 2 + Space.l) / (260 + Space.l))) }

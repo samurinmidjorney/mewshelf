@@ -326,12 +326,14 @@ extension Assistant {
     /// Делает то, на что человек согласился. Пока он думал, закладки и папки могли измениться: чего уже нет, пропускаем.
     @discardableResult
     func apply(_ id: UUID) -> Bool {
+        let earlier = library.toast?.id
         guard let p = message(id)?.proposal, p.state == .waiting, carryOut(p) else { return false }
         // Новые закладки из этого сообщения тоже могут потом уйти в папку с паролем.
         var added: [String] = []
         if case .save(let links) = p.action { added = links.compactMap { library.existing($0)?.id } }
         edit(id) { $0.proposal?.state = .done; $0.pages += added }
-        library.afterUndo { [weak self] in self?.edit(id) { $0.proposal?.state = .undone } }
+        // У сообщения, которое висело раньше, своя кнопка «Отменить»: к этой просьбе она не относится.
+        if library.toast?.id != earlier { library.afterUndo { [weak self] in self?.edit(id) { $0.proposal?.state = .undone } } }
         return true
     }
 

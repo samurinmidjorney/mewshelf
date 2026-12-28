@@ -189,6 +189,19 @@ extension ClientTests {
         #expect(library.folders.isEmpty && assistant.messages.last?.proposal?.state == .undone)
     }
 
+    /// Открыть сайт отменить нельзя, поэтому чужая кнопка «Отменить» к такой просьбе не относится.
+    @Test func openingDoesNotTakeOverAnotherUndo() async throws {
+        let (library, assistant, _) = try chat(["https://a.com", "https://b.com", "https://c.com"], [#"{"action":"open_sites"}"#, #"{"chosen":"all"}"#])
+        var opened: [String] = []
+        assistant.open = { opened += $0.map(\.url) }
+        let message = try await ask(assistant, "Открой все сайты")
+        #expect(message.proposal?.action == .open && opened.isEmpty)
+        library.delete([try #require(library.existing("https://b.com")).id])
+        #expect(assistant.apply(message.id) && assistant.message(message.id)?.proposal?.state == .done)
+        library.toast?.undo?()
+        #expect(library.bookmarks.count == 3 && opened.count == 2 && assistant.message(message.id)?.proposal?.state == .done)
+    }
+
     @Test func correctionReplacesTheSuggestion() async throws {
         let (library, assistant, asked) = try chat([], [#"{"action":"create_folders"}"#, #"{"trees":[{"name":"UX","subfolders":["Кнопки"]}]}"#, #"{"action":"create_folders"}"#, #"{"trees":[{"inside":"Дизайн","name":"UX","subfolders":["Кнопки","Анимация"]}]}"#])
         library.save(Folder(name: "Дизайн"))

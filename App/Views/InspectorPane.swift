@@ -169,7 +169,7 @@ struct BookmarkDetails: View {
                     if organizer.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 32, height: 32) }
                     else { IconButton("sparkles", tr("Разобрать с ИИ")) { save(); organizer.add([bookmark.id]) } }
                     if captures.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 32, height: 32) }
-                    else { IconButton("refresh", tr("Обновить снимок и копию")) { captures.add([bookmark.id]) } }
+                    else { IconButton("refresh", tr("Обновить снимок и копию")) { captures.refresh([bookmark.id]) } }
                     if bookmark.copy != nil { IconButton("file-text", tr("Открыть сохранённую копию")) { openWindow(id: "copy", value: bookmark.id) } }
                     IconButton("copy", tr("Скопировать ссылку")) {
                         NSPasteboard.general.clearContents()
@@ -280,7 +280,7 @@ struct SelectionDetails: View {
                 let isRead = ids.allSatisfy { library.bookmark($0)?.readAt != nil }
                 action("check", isRead ? tr("Отметить непрочитанными") : tr("Отметить прочитанными")) { library.setRead(!isRead, ids) }
                 action("sparkles", tr("Разобрать с ИИ")) { organizer.add(ids) }
-                action("refresh", tr("Обновить снимки и копии")) { captures.add(ids) }
+                action("refresh", tr("Обновить снимки и копии")) { captures.refresh(ids) }
                 action("trash", tr("Удалить")) { state.selection = []; library.delete(Set(ids)) }
             }
             Spacer()

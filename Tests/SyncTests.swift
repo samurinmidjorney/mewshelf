@@ -538,6 +538,30 @@ struct AgentTests {
         return ((result["content"] as? [[String: Any]])?.first?["text"] as? String ?? "", result["isError"] as? Bool ?? false)
     }
 
+    /// Правку агента видно, и её можно отменить. Написанное человеком после неё остаётся.
+    @Test func changesOfAgentsCanBeUndone() throws {
+        let library = try FeatureTests.make(), server = AgentServer(library: library), old = Folder(name: "Старая")
+        server.access = .write
+        library.save(old)
+        let id = library.add(["https://a.com"], title: "Моё", folderID: old.id).added[0].id
+        library.update([id]) { ($0.note, $0.tags) = ("Важная заметка", ["мой"]) }
+        library.dismissToast()
+        let before = try #require(library.bookmark(id))
+        let all: [String: Any] = ["id": id, "note": "Стёрто", "title": "Чужое", "folder": "Новая", "add_tags": ["чужой"], "remove_tags": ["мой"], "read": true]
+        #expect(try !call(server, "update_bookmark", all).failed)
+        #expect(library.bookmark(id)?.note == "Стёрто" && library.toast?.undo != nil)
+        library.toast?.undo?()
+        #expect(library.bookmark(id) == before)
+        library.dismissToast()
+        #expect(try !call(server, "add_bookmark", ["url": "https://a.com", "note": "Снова стёрто"]).failed)
+        #expect(library.bookmark(id)?.note == "Снова стёрто")
+        library.update([id]) { $0.note = "Пишу сам" }
+        library.toast?.undo?()
+        #expect(library.bookmark(id)?.note == "Пишу сам")
+        library.dismissToast()
+        #expect(try !call(server, "update_bookmark", ["id": id]).failed && library.toast == nil, "ничего не изменилось, значит и говорить не о чем")
+    }
+
     @Test func talksToAgents() throws {
         let library = try FeatureTests.make(), server = AgentServer(library: library)
         server.access = .off

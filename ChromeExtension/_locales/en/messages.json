@@ -85,5 +85,8 @@
   },
   "newFolder": {
     "message": "New folder"
+  },
+  "quote": {
+    "message": "“%”"
   }
 }

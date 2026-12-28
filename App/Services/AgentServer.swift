@@ -152,6 +152,7 @@ final class AgentServer {
                                                 "remind_at": Self.text("ISO 8601 date and time, or an empty string to remove the reminder")]) { $1 }, required: ["id"], writes: true) { [self] in
                 let b = try find($0)
                 try change(b, $0, tags: $0.strings("add_tags"))
+                library.show(tr("\(client) меняет закладку"), undoing: b)
                 return brief(library.bookmark(b.id) ?? b)
             },
             Tool(name: "save_smart_folder", title: "Save smart folder",
@@ -284,7 +285,7 @@ final class AgentServer {
         guard let b = result.added.first ?? result.known.first else { throw AIError("Could not save the bookmark") }
         guard !library.isSecret(b) else { return ["result": "already saved"] }
         try change(b, arguments, tags: arguments.strings("tags"))
-        if !result.added.isEmpty { library.show(tr("\(client) добавляет закладку")) }
+        if result.added.isEmpty { library.show(tr("\(client) меняет закладку"), undoing: b) } else { library.show(tr("\(client) добавляет закладку")) }
         return brief(library.bookmark(b.id) ?? b).merging(["result": result.added.isEmpty ? "already saved, updated" : "saved"]) { $1 }
     }
 

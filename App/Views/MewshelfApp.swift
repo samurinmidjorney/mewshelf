@@ -207,6 +207,7 @@ struct MewshelfApp: App {
     private let model: Result<AppModel, any Error>
 
     init() {
+        _ = AppLanguage.launched
         // macOS утолщает светлый текст на тёмном фоне. Отключаем это только для Mewshelf:
         // San Francisco становится тоньше и чётче.
         UserDefaults.standard.set(0, forKey: "AppleFontSmoothing")
@@ -252,6 +253,10 @@ struct MainCommands: Commands {
     let model: AppModel
     private var state: AppState { model.state }
     private var selected: [Bookmark] { state.selection.compactMap(model.library.bookmark) }
+    /// Открытая папка с паролем и выбранное в ней. Обычным командам её закладки не видны, а открыть, обновить и удалить их можно.
+    private var locked: String? { state.folderID.flatMap { model.library.isOpen($0) ? $0 : nil } }
+    private var inside: [String] { locked.map { folder in state.selection.filter { model.library.lockedItem($0, in: folder) != nil } } ?? [] }
+    private var isIdle: Bool { selected.isEmpty && inside.isEmpty }
 
     /// В тексте ⌘⌫ стирает строку, а не выбранную закладку. Из других окон закладки тоже не удаляем.
     private func delete() {
@@ -260,6 +265,7 @@ struct MainCommands: Commands {
             return
         }
         guard state.window?.isKeyWindow == true, state.sheet == nil else { return }
+        if let locked { inside.forEach { model.library.deleteLocked($0, in: locked) }; return }
         state.deleteSelection(in: state.showsDetails ? selected : model.library.visible(state.scope, query: state.query, sort: state.sort, filter: state.filter), model.library)
     }
 
@@ -293,6 +299,7 @@ struct MainCommands: Commands {
             Picker("Порядок", selection: Binding { state.sort } set: { state.sort = $0 }) { ForEach(SortOrder.allCases) { Text($0.name).tag($0) } }
             Picker("Показывать", selection: Binding { state.filter } set: { state.filter = $0 }) { ForEach(ReadFilter.allCases) { Text($0.name).tag($0) } }
             Button(state.showsDetails ? "Скрыть подробности" : "Показать подробности") { state.showsDetails.toggle() }.keyboardShortcut("i", modifiers: [.command, .option])
+                .disabled(!state.hasDetails(model.library))
             Button("Спросить закладки") { state.scope = .chat }.keyboardShortcut("k")
             if model.library.hasHidden {
                 Button(model.library.isUnlocked ? "Спрятать скрытые папки" : "Открыть скрытые папки…") { if model.library.isUnlocked { model.vault.lock() } else { Task { await model.vault.unlock() } } }
@@ -302,14 +309,14 @@ struct MainCommands: Commands {
             Divider()
         }
         CommandMenu("Закладка") {
-            Button("Открыть сайт") { model.library.open(selected) }.keyboardShortcut("o").disabled(selected.isEmpty)
+            Button("Открыть сайт") { if let locked { inside.forEach { model.library.openLocked($0, in: locked) } } else { model.library.open(selected) } }.keyboardShortcut("o").disabled(isIdle)
             let isRead = !selected.isEmpty && selected.allSatisfy { $0.readAt != nil }
             Button(isRead ? "Отметить непрочитанной" : "Отметить прочитанной") { model.library.setRead(!isRead, selected.map(\.id)) }.keyboardShortcut("u").disabled(selected.isEmpty)
             Menu("Напомнить") { RemindChoices(ids: selected.map(\.id), state: state, library: model.library, reminders: model.reminders) }.disabled(selected.isEmpty)
             Button("Разобрать с ИИ") { model.organizer.add(state.selection) }.keyboardShortcut("i").disabled(selected.isEmpty)
-            Button("Обновить снимок и копию") { model.captures.add(state.selection) }.keyboardShortcut("r").disabled(selected.isEmpty)
+            Button("Обновить снимок и копию") { if let locked { model.captures.add(inside, lockedIn: locked) } else { model.captures.refresh(state.selection) } }.keyboardShortcut("r").disabled(isIdle)
             Divider()
-            Button("Удалить", action: delete).keyboardShortcut(.delete).disabled(selected.isEmpty)
+            Button("Удалить", action: delete).keyboardShortcut(.delete).disabled(isIdle)
             Divider()
             Button("Проверить все ссылки") { model.links.check(model.library.bookmarks.map(\.id)) }.disabled(model.library.bookmarks.isEmpty || model.links.remaining > 0)
             Button("Разбор тегов…") { state.sheet = .mergeTags }.disabled(model.library.tagCounts.isEmpty)
@@ -327,8 +334,8 @@ struct RootView: View {
         @Bindable var state = state
         @Bindable var library = library
         GeometryReader { window in
-            // Подробностей в чате нет: ответу нужнее место. Зато там есть история.
-            let inChat = state.scope == .chat, panels: [Panel] = [.sidebar] + (inChat ? state.showsHistory ? [.history] : [] : state.showsDetails ? [.details] : [])
+            // Подробностей в чате нет: ответу нужнее место. Зато там есть история. В папке с паролем их тоже нет.
+            let inChat = state.scope == .chat, panels: [Panel] = [.sidebar] + (inChat ? state.showsHistory ? [.history] : [] : state.showsDetails && state.hasDetails(library) ? [.details] : [])
             let total = window.size.width, centre: CGFloat = inChat ? 480 : 360, widths = Panel.fit(panels, state.widths, total: total, centre: centre)
             HStack(spacing: 0) {
                 SidebarView().frame(width: widths[.sidebar]).environment(\.sidebarWidth, widths[.sidebar] ?? Panel.normal)
@@ -407,7 +414,7 @@ struct RootView: View {
         case .remind(let ids): if !ids.contains(where: { library.bookmark($0) != nil }) { state.sheet = nil }
         default: break
         }
-        let left = state.selection.filter { library.bookmark($0) != nil }
+        let left = state.selection.filter { id in library.bookmark(id) != nil || state.folderID.flatMap { library.lockedItem(id, in: $0) } != nil }
         if left != state.selection { state.selection = left }
     }
 }

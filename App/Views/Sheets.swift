@@ -242,7 +242,6 @@ struct SettingsView: View {
     @State private var size = ""
     @Environment(Dictation.self) private var dictation
     @State private var language = AppLanguage.chosen
-    @State private var languageChanged = false
 
     var body: some View {
         TabView {
@@ -264,8 +263,8 @@ struct SettingsView: View {
                 Text("Как в системе").tag("")
                 ForEach(AppLanguage.all, id: \.0) { Text(verbatim: $0.1).tag($0.0) }
             }
-            .onChange(of: language) { AppLanguage.chosen = language; languageChanged = true }
-            if languageChanged { LabeledContent("Язык сменится после перезапуска") { Button("Перезапустить") { model.relaunch() } } }
+            .onChange(of: language) { AppLanguage.chosen = language }
+            if language != AppLanguage.launched { LabeledContent("Язык сменится после перезапуска") { Button("Перезапустить") { model.relaunch() } } }
             Picker("Тема", selection: $theme) { Text("Как в системе").tag("system"); Text("Светлая").tag("light"); Text("Тёмная").tag("dark") }
             SwiftUI.Section {
                 Toggle("Сохранять копию каждой страницы", isOn: $copies)

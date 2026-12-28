@@ -28,7 +28,7 @@
 - Brings in bookmarks from Chrome, Safari and X, or from any browser through a bookmark file (HTML, CSV, JSON).
 
 **Sort**
-- A model of your choice suggests tags, a short description and a folder. Nothing is applied until you agree.
+- A model of your choice writes a short description and suggests tags and a folder. Tags and folders are added only when you agree.
 - Folders inside folders, with descriptions, colours and more than 5,000 icons. Drag them into any order. One bookmark can live in several folders.
 - Smart folders collect bookmarks by rules: tag, site, text, date, unread and more.
 - Similar tags can be merged in one go.
@@ -66,7 +66,7 @@ Needs macOS 26 or later. Works on Apple silicon and Intel.
 
 ### Browser extension
 
-The extension comes with the app. Open **Settings → Browser** in Mewshelf, then:
+The extension comes with the app. Open **Settings → Browsers** in Mewshelf, then:
 
 - **Chrome, Edge, Brave, Arc, Opera, Vivaldi.** Press **Install…** and follow the three steps. The same folder works in all of them.
 - **Safari.** Press **Turn On…** and follow the steps. Mewshelf has no paid Apple signature, so Safari asks you to allow unsigned extensions again every time it restarts.
@@ -91,7 +91,7 @@ Mewshelf works without any model. If you want tags, descriptions and answers, pi
 - API keys are kept in the macOS Keychain.
 - Mewshelf goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
 - Dictation works on your Mac. The recording lives in memory until you finish speaking and is never saved or sent. The speech model, about 39 MB, is downloaded from GitHub the first time you use it.
-- Locked folders are never shown to models, agents or Chrome.
+- Locked folders are never shown to models, agents or browsers. Bookmarks you lock also leave Chrome if the two are kept in sync.
 - Locked folders use AES-256-GCM with a key derived from your password (PBKDF2-SHA512, one million rounds). The folder's name stays readable, and Mewshelf removes what it locked from its own older backups. Copies made outside Mewshelf, such as Time Machine, still hold what was there before you locked the folder.
 
 ## Build it yourself

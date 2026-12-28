@@ -81,6 +81,8 @@ final class AppState {
 
     var folderID: String? { if case .folder(let id) = scope { id } else { nil } }
     var tag: String? { if case .tag(let tag) = scope { tag } else { nil } }
+    /// Есть ли здесь панель подробностей: в чате и в папке с паролем её нет.
+    func hasDetails(_ library: Library) -> Bool { scope != .chat && library.folder(folderID)?.isLocked != true }
 
     func click(_ id: String, in visible: [Bookmark]) {
         let flags = NSEvent.modifierFlags

@@ -122,7 +122,7 @@ function host(url) {
 }
 
 function choose() {
-  const text = job.highlight ? `«${job.highlight.replace(/\s+/g, " ")}»` : job.title || job.url;
+  const text = job.highlight ? t("quote").replace("%", () => job.highlight.replace(/\s+/g, " ")) : job.title || job.url;
   say("choose", text, saved && !job.highlight ? t("known") : job.title || job.highlight ? host(job.url) : "");
   buttons(saved && !job.highlight ? t("move") : t("save"), save);
   if (saved && !job.highlight) { $("show").hidden = false; }

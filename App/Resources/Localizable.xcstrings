@@ -29,6 +29,34 @@
         }
       }
     },
+    "%@ меняет закладку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is changing a bookmark"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ меняет закладку"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ змінює закладку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 正在修改书签"
+          }
+        }
+      }
+    },
     "%@ не запущена": {
       "localizations": {
         "en": {

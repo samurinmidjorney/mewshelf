@@ -304,7 +304,10 @@ final class Store {
     func conceal(_ urls: [String]) throws -> Bool {
         let closed = Set(urls.map(URLTools.key))
         var found = false
-        try db.transaction { found = try Self.conceal(db, removes: true) { closed.contains($1) } }
+        try db.transaction {
+            try Self.markPosts(db, closed)
+            found = try Self.conceal(db, removes: true) { closed.contains($1) }
+        }
         return found
     }
 
@@ -323,6 +326,21 @@ final class Store {
         try db.run("INSERT INTO scrubs(kind,id) VALUES('links',?)", UUID().uuidString)
         return true
     }
+
+    /// Посты из X, которые закрыли паролем. X про замок не знает и отдаёт их снова, поэтому помним отпечаток каждого, как и для браузеров.
+    private static func markPosts(_ db: SQLite, _ keys: Set<String>) throws {
+        let posts = keys.filter(URLTools.isPost)
+        guard !posts.isEmpty else { return }
+        let known = BrowserMerge.found(posts, in: try postMarks(db)), salt = UUID().uuidString
+        for key in posts where known[key] == nil {
+            for mark in BrowserMerge.marks([], for: key, salt: salt) { try db.run("INSERT INTO browser_marks(source,mark,removes) VALUES('x',?,0)", mark) }
+        }
+    }
+
+    private static func postMarks(_ db: SQLite) throws -> [String] { try db.query("SELECT mark FROM browser_marks WHERE source='x'") { $0.string(0)! } }
+
+    /// Какие из этих адресов лежат под паролем. Помним их и после того, как папку удалили: открытыми они вернуться не должны.
+    func closedPosts(_ keys: Set<String>) throws -> Set<String> { Set(BrowserMerge.found(keys, in: try Self.postMarks(db)).keys) }
 
     // MARK: Папки с паролем
 
@@ -352,6 +370,7 @@ final class Store {
             if let lock { try db.run("INSERT INTO locks(folder_id,salt,rounds,key) VALUES(?,?,?,?)", folder, lock.salt, lock.rounds, lock.key) }
             try put(items, in: folder)
             let closed = Set(try items.flatMap { try db.query("SELECT url FROM bookmarks WHERE id=?", $0.id) { URLTools.key($0.string(0)!) } })
+            try Self.markPosts(db, closed)
             try Self.conceal(db, removes: true) { closed.contains($1) }
             for item in items {
                 try db.run("DELETE FROM bookmarks WHERE id=?", item.id)
@@ -377,6 +396,8 @@ final class Store {
             }
             if removesLock { try db.run("DELETE FROM locks WHERE folder_id=?", folder) }
             try put(bookmarks)
+            // Пост снова обычный: метка больше не нужна.
+            for mark in BrowserMerge.found(Set(bookmarks.map { URLTools.key($0.url) }), in: try Self.postMarks(db)).values { try db.run("DELETE FROM browser_marks WHERE source='x' AND mark=?", mark) }
             for (id, text) in texts { try setPageText(text, for: id) }
             for (id, list) in materials { try setMaterials(list, for: id) }
         }
@@ -630,6 +651,7 @@ final class Store {
             for (id, _) in kept { try db.run("UPDATE folders SET parent_id=NULL WHERE id=?", id) }
             // Обычные закладки, которые в копии закрыты паролем, обмен потом не должен вернуть открытыми.
             let closing = Set(try db.query("SELECT url FROM main.bookmarks WHERE id IN (SELECT id FROM old.locked_items)") { URLTools.key($0.string(0)!) })
+            try Self.markPosts(db, closing)
             try Self.conceal(db, removes: false) { closing.contains($1) }
             // Память о браузерах сбрасываем: иначе то, чего нет в копии, выглядело бы удалённым и исчезло бы и из Chrome.
             try db.exec("PRAGMA defer_foreign_keys=ON; DELETE FROM main.bookmarks; DELETE FROM main.folders WHERE id NOT IN (SELECT folder_id FROM main.locks); DELETE FROM main.browser_links;")

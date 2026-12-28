@@ -354,6 +354,47 @@ import Testing
         #expect(traces(library) == [])
     }
 
+    /// X отдаёт сохранённые посты снова и снова, и закрытый пост не должен вернуться открытым, как бы ни выглядел его адрес.
+    @Test func neverReturnsLockedPosts() async throws {
+        Self.quick()
+        let library = try FeatureTests.make(), folder = Folder(name: "Личное")
+        library.save(folder)
+        library.add(["https://x.com/zebra/status/51"], title: "zebrapost", folderID: folder.id)
+        func post(_ author: String, _ id: Int) -> BookmarkFile.Item { .init(url: "https://x.com/\(author)/status/\(id)", title: "Пост", path: [], tags: [], summary: "", createdAt: .now) }
+        let page = [post("i", 51), post("zebra2", 52), post("bob", 53)]
+        func fresh(_ library: Library) throws -> [String] { try XImport.fresh(page, library).map(\.url) }
+        #expect(await library.lock(folder.id, password: Self.password))
+        #expect(try fresh(library) == [page[1].url, page[2].url], "папка открыта")
+        // Пост, который сохранили сразу в закрытую папку, тоже помним.
+        library.add([page[1].url], folderID: folder.id)
+        for _ in 0..<200 where library.lockedItems(in: folder.id, query: "").count < 2 { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(library.lockedItems(in: folder.id, query: "").count == 2)
+        library.closeFolders()
+        #expect(try fresh(library) == [page[2].url], "папка закрыта")
+        await settle(library)
+        let again = try Library(store: Store(directory: library.store.directory))
+        #expect(try fresh(again) == [page[2].url], "после перезапуска")
+        #expect(traces(library) == [], "адресов в файлах нет")
+        // Сколько ни открывай папку, метка у поста одна.
+        #expect(await again.open(folder.id, password: Self.password) == .opened)
+        again.closeFolders()
+        #expect(try again.store.marks("x").count == 2)
+        for n in 1...5 { _ = await again.open(folder.id, password: "wrong \(n)") }
+        #expect(again.folder(folder.id) == nil)
+        #expect(try fresh(again) == [page[2].url], "папка удалилась после пяти ошибок")
+    }
+
+    @Test func returnsPostsThatAreOpenAgain() async throws {
+        Self.quick()
+        let library = try FeatureTests.make(), folder = Folder(name: "Личное")
+        library.save(folder)
+        library.add(["https://x.com/bob/status/61"], folderID: folder.id)
+        #expect(await library.lock(folder.id, password: Self.password))
+        #expect(try library.store.marks("x").count == 1)
+        #expect(await library.removeLock(folder.id))
+        #expect(try library.existing("https://x.com/bob/status/61") != nil && library.store.marks("x").isEmpty)
+    }
+
     /// Пять ошибок в папке, которую закрыла прежняя версия: её адресов новая не узнает уже никогда.
     @Test func forgetsAfterFiveMistakes() async throws {
         let (directory, folder) = try await makeOld()

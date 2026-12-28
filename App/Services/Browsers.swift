@@ -280,7 +280,7 @@ final class XImport {
                 var query = ["max_results": "100", "tweet.fields": "created_at,author_id", "expansions": "author_id", "user.fields": "username"]
                 query["pagination_token"] = next
                 let page = try JSONDecoder().decode(Page.self, from: await get("users/\(me)/bookmarks", query))
-                let fresh = page.items.filter { library.existing($0.url) == nil }
+                let fresh = try Self.fresh(page.items, library)
                 items += fresh
                 count += page.items.count
                 next = page.meta?.next_token
@@ -297,6 +297,12 @@ final class XImport {
             library.importItems(items)
             note = tr("Прочитано: \(count), новых: \(items.count)")
         } catch { note = error.localizedDescription }
+    }
+
+    /// Чего ещё нет в Mewshelf. Закрытое паролем тоже знакомое: открытым оно вернуться не должно.
+    static func fresh(_ items: [BookmarkFile.Item], _ library: Library) throws -> [BookmarkFile.Item] {
+        let closed = try library.store.closedPosts(Set(items.map { URLTools.key($0.url) })).union(library.openKeys)
+        return items.filter { library.existing($0.url) == nil && !closed.contains(URLTools.key($0.url)) }
     }
 
     struct Page: Decodable {

@@ -355,6 +355,12 @@ final class CaptureQueue {
         next()
     }
 
+    /// Человек сам попросил новый снимок: снимок из браузера больше не бережём.
+    func refresh(_ ids: some Sequence<String>) {
+        for id in ids where !isWorking(id) { seen[id] = nil; pending.append(id) }
+        next()
+    }
+
     func add(_ ids: some Sequence<String>, lockedIn folder: String) {
         for id in ids { lockedIn[id] = folder }
         add(ids)
@@ -401,8 +407,8 @@ final class CaptureQueue {
         defer { page.close() }
         do {
             let result = try await page.capture(url)
-            if let title = seen[id], !Self.isSamePage(title, result.title) { return }
-            seen[id] = nil
+            // Снимок из браузера бережём один раз: только от того снимка, который Mewshelf делает сама сразу после сохранения.
+            if let title = seen.removeValue(forKey: id), !Self.isSamePage(title, result.title) { return }
             let name = "\(id)-\(UUID().uuidString.prefix(8)).jpg"
             let folder = library.store.screenshots
             try await PageCapture.writeJPEG(result.image, to: folder.appending(path: name))
@@ -425,7 +431,7 @@ final class CaptureQueue {
             await saveCopy(page, id)
         } catch {
             // Прежний снимок и копия остаются на месте. Если снимок дал браузер, ошибка человеку не важна.
-            guard seen[id] == nil else { return }
+            guard seen.removeValue(forKey: id) == nil else { return }
             library.update([id]) { b in
                 b.captureError = error.localizedDescription
                 if (error as? CaptureError)?.gone == true { b.linkError = error.localizedDescription; b.checkedAt = .now }

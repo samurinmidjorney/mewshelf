@@ -28,14 +28,17 @@ enum BookmarkFile {
         let source = html as NSString
         // «Панель закладок» и другие папки самого браузера стоят только в начале пути. В файле Mewshelf их нет совсем.
         let isOwn = [ownMark, "<!-- Polka -->"].contains { html.prefix(300).contains($0) }
-        var items: [Item] = [], stack: [String?] = [], pending: String?
+        // current: закладка, к которой относится следующее описание. У пропущенной ссылки его читать некуда.
+        var items: [Item] = [], stack: [String?] = [], pending: String?, current: Int?
         func group(_ m: NSTextCheckingResult, _ i: Int) -> String? {
             m.range(at: i).location == NSNotFound ? nil : source.substring(with: m.range(at: i))
         }
         for match in regex.matches(in: html, range: NSRange(location: 0, length: source.length)) {
             if let name = group(match, 1) {
                 pending = text(name)
+                current = nil
             } else if let attributes = group(match, 2) {
+                current = nil
                 guard let href = attribute("href", in: attributes), let url = URLTools.normalize(href) else { continue }
                 let title = text(group(match, 3) ?? "")
                 let tags = attribute("tags", in: attributes)?.split(separator: ",").map(String.init) ?? []
@@ -44,14 +47,14 @@ enum BookmarkFile {
                     url: url, title: title.isEmpty ? URLTools.host(url) : title,
                     path: Array(stack.compactMap { $0 }.drop { !isOwn && wrappers.contains($0.lowercased()) }),
                     tags: TagTools.clean(tags), summary: "",
-                    createdAt: date.map { Date(timeIntervalSince1970: $0 > 1e11 ? $0 / 1000 : $0) }))
+                    createdAt: date.map { Date(timeIntervalSince1970: $0 > 1e11 ? $0 / 1000 : $0) },
+                    note: isOwn ? attribute("note", in: attributes) ?? "" : ""))
+                current = items.count - 1
             } else if let details = group(match, 4) {
-                if !items.isEmpty, pending == nil { items[items.count - 1].summary = text(details) }
-            } else if group(match, 5) == "/" {
-                _ = stack.popLast()
+                if let current { items[current].summary = summary(text(details), without: items[current].note) }
             } else {
-                stack.append(pending)
-                pending = nil
+                current = nil
+                if group(match, 5) == "/" { _ = stack.popLast() } else { stack.append(pending); pending = nil }
             }
         }
         return items
@@ -68,7 +71,9 @@ enum BookmarkFile {
             }
             for b in byFolder[parent] ?? [] {
                 let tags = b.tags.isEmpty ? "" : " TAGS=\"\(escape(b.tags.joined(separator: ",")))\""
-                out += "\(indent)    <DT><A HREF=\"\(escape(b.url))\" ADD_DATE=\"\(Int(b.createdAt.timeIntervalSince1970))\"\(tags)>\(escape(b.title))</A>\n"
+                // В описании заметку прочитает любая программа, а Mewshelf по этому полю отделит её обратно.
+                let note = b.note.isEmpty ? "" : " NOTE=\"\(escape(b.note))\""
+                out += "\(indent)    <DT><A HREF=\"\(escape(b.url))\" ADD_DATE=\"\(Int(b.createdAt.timeIntervalSince1970))\"\(tags)\(note)>\(escape(b.title))</A>\n"
                 let details = [b.summary, b.note].filter { !$0.isEmpty }.joined(separator: "\n")
                 if !details.isEmpty { out += "\(indent)    <DD>\(escape(details))\n" }
             }
@@ -76,6 +81,13 @@ enum BookmarkFile {
         }
         write(nil, "")
         return out
+    }
+
+    /// В своём файле описание и заметка записаны вместе, заметка последней.
+    private static func summary(_ details: String, without note: String) -> String {
+        let note = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !note.isEmpty, details.hasSuffix(note) else { return details }
+        return String(details.dropLast(note.count)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func attribute(_ name: String, in text: String) -> String? {

@@ -265,7 +265,7 @@ struct ItemActions: ViewModifier {
                 Menu("Напомнить") { RemindChoices(ids: ids, state: state, library: library, reminders: reminders) }
                 Divider()
                 Button("Разобрать с ИИ") { organizer.add(ids) }
-                Button("Обновить снимок и копию") { captures.add(ids) }
+                Button("Обновить снимок и копию") { captures.refresh(ids) }
                 Divider()
                 Button("Удалить", role: .destructive) { let removed = Set(ids); state.selection.subtract(removed); library.delete(removed) }
             }

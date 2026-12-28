@@ -524,7 +524,7 @@ final class Library {
     func delete(_ ids: Set<String>) {
         let removed = bookmarks.filter { ids.contains($0.id) }
         guard !removed.isEmpty else { return }
-        let texts = removed.map { ($0.id, pageText($0.id)) }
+        let kept = removed.map { ($0.id, pageText($0.id), materials($0.id)) }
         guard write({ try store.deleteBookmarks(removed.map(\.id)) }) else { return }
         allBookmarks.removeAll { ids.contains($0.id) }
         show(removed.count == 1 ? tr("Закладка удалена") : tr("Удалено закладок: \(removed.count)")) { [self] in
@@ -537,8 +537,13 @@ final class Library {
             }
             guard write({
                 try store.save(back)
-                for (id, text) in texts where back.contains(where: { $0.id == id }) { try store.setPageText(text, for: id) }
+                for (id, text, list) in kept where back.contains(where: { $0.id == id }) {
+                    try store.setPageText(text, for: id)
+                    if let list { try store.setMaterials(list, for: id) }
+                }
             }) else { return }
+            // Пока закладок не было, поиск мог запомнить, что по их тексту ничего нет.
+            (textHits, snippets) = ([:], [:])
             allBookmarks = (allBookmarks + back).sorted { $0.createdAt > $1.createdAt }
         }
     }
@@ -596,6 +601,19 @@ final class Library {
             b.suggestion = was.suggestion
             b.folderIDs = was.folderIDs.filter(known.contains)
             (b.readAt, b.remindAt, b.keptAt, b.highlights) = (was.readAt, was.remindAt, was.keptAt, was.highlights)
+        }
+    }
+
+    /// Сообщает о правке, которую сделал не человек, и даёт вернуть закладку такой, какой она была.
+    func show(_ text: String, undoing before: Bookmark) {
+        guard let now = bookmark(before.id), now != before else { return }
+        show(text) { [self] in
+            restore([before])
+            // Если человек за это время написал своё, его текст важнее.
+            update([before.id]) { b in
+                if b.note == now.note { b.note = before.note }
+                if b.title == now.title { (b.title, b.titleLocked) = (before.title, before.titleLocked) }
+            }
         }
     }
 

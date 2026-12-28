@@ -85,5 +85,8 @@
   },
   "newFolder": {
     "message": "新建文件夹"
+  },
+  "quote": {
+    "message": "“%”"
   }
 }

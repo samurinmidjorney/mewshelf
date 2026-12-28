@@ -42,7 +42,7 @@
     "message": "Mewshelf закрыт"
   },
   "closedHint": {
-    "message": "Открой её, и можно будет продолжить прямо здесь."
+    "message": "Открой его, и можно будет продолжить прямо здесь."
   },
   "open": {
     "message": "Открыть Mewshelf"
@@ -85,5 +85,8 @@
   },
   "newFolder": {
     "message": "Новая папка"
+  },
+  "quote": {
+    "message": "«%»"
   }
 }

@@ -28,7 +28,7 @@ footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16
 footer:has([hidden]) button { grid-column: 1 / -1; }
 
 label { display: flex; align-items: center; gap: 8px; height: 32px; margin-top: 16px; padding: 0 8px; border-radius: 8px; background: var(--field); }
-label svg, li svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+label svg, li svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 input { flex: 1; min-width: 0; padding: 0; background: none; -webkit-user-select: text; user-select: text; }
 input::placeholder { color: var(--soft); opacity: 1; }
 ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 176px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--chosen) transparent; }
