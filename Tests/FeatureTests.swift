@@ -408,8 +408,9 @@ struct FeatureTests {
         let script = try String(contentsOf: root.appending(path: "ChromeExtension/background.js"), encoding: .utf8)
         #expect(script.contains("const FOLDER = \"\(Bridge.extensionOrigin.dropFirst("chrome-extension://".count))\""))
         // Номер из магазина легко вставить с ошибкой: в нём ровно 32 буквы от a до p.
-        if let store = ChromeExtension.store { #expect(store.wholeMatch(of: /[a-p]{32}/) != nil) }
-        #expect((ChromeExtension.storePage != nil) == (ChromeExtension.isInStore && ChromeExtension.store != nil))
+        let store = try #require(ChromeExtension.store)
+        #expect(store.wholeMatch(of: /[a-p]{32}/) != nil && !Bridge.extensionOrigin.hasSuffix(store))
+        #expect((ChromeExtension.storePage != nil) == ChromeExtension.isInStore)
         // Магазин не примет описание длиннее 132 знаков и название длиннее 75.
         for language in ["en", "ru", "uk", "zh_CN"] {
             let texts = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: root.appending(path: "ChromeExtension/_locales/\(language)/messages.json")))
