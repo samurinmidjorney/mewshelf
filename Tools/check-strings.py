@@ -3,7 +3,7 @@
 import glob, json, re, sys
 LANGS = ["en", "ru", "uk", "zh-Hans"]
 keys = set()
-for path in glob.glob("build/Build/Intermediates.noindex/Polka.build/Debug/Polka.build/**/*.stringsdata", recursive=True):
+for path in glob.glob("build/Build/Intermediates.noindex/Mewshelf.build/Debug/Mewshelf.build/**/*.stringsdata", recursive=True):
     for table in json.load(open(path)).get("tables", {}).values():
         keys |= {item["key"] for item in table}
 # Причины ошибок хранятся в базе по-русски и переводятся при показе.

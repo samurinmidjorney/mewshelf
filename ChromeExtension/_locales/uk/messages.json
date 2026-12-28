@@ -1,15 +1,15 @@
 {
   "name": {
-    "message": "Зберегти в Polka"
+    "message": "Зберегти в Mewshelf"
   },
   "description": {
-    "message": "Зберігає відкриту сторінку або посилання в застосунок Polka на цьому Mac."
+    "message": "Зберігає відкриту сторінку або посилання в застосунок Mewshelf на цьому Mac."
   },
   "saveLink": {
-    "message": "Зберегти посилання в Polka"
+    "message": "Зберегти посилання в Mewshelf"
   },
   "saveHighlight": {
-    "message": "Зберегти виділене в Polka"
+    "message": "Зберегти виділене в Mewshelf"
   },
   "saved": {
     "message": "Збережено"
@@ -18,7 +18,7 @@
     "message": "Перенесено"
   },
   "known": {
-    "message": "Уже є в Polka"
+    "message": "Уже є в Mewshelf"
   },
   "highlighted": {
     "message": "Виділення збережено"
@@ -27,10 +27,10 @@
     "message": "Не вдалося зберегти"
   },
   "failedHint": {
-    "message": "Polka відповіла помилкою. Спробуй ще раз."
+    "message": "Mewshelf відповів помилкою. Спробуй ще раз."
   },
   "slow": {
-    "message": "Polka не відповіла вчасно. Спробуй ще раз."
+    "message": "Mewshelf не відповів вчасно. Спробуй ще раз."
   },
   "unsupported": {
     "message": "Цю сторінку не можна зберегти"
@@ -39,13 +39,13 @@
     "message": "Це сторінка самого браузера. Відкрий сайт і спробуй там."
   },
   "closed": {
-    "message": "Polka закрита"
+    "message": "Mewshelf закрито"
   },
   "closedHint": {
     "message": "Відкрий її, і можна буде продовжити просто тут."
   },
   "open": {
-    "message": "Відкрити Polka"
+    "message": "Відкрити Mewshelf"
   },
   "saving": {
     "message": "Зберігаю…"
@@ -81,7 +81,7 @@
     "message": "Розширення оновилося"
   },
   "renewedHint": {
-    "message": "Натисни на значок Polka ще раз."
+    "message": "Натисни на значок Mewshelf ще раз."
   },
   "newFolder": {
     "message": "Нова папка"

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Кот на полке: следит за курсором и показывает, чем занята Полка.
+/// Кот в боковой панели: следит за курсором и показывает, чем занята программа.
 struct Mascot: NSViewRepresentable {
     /// nil — чёрный в светлой теме и белый в тёмной.
     let color: FolderColor?
@@ -10,16 +10,13 @@ struct Mascot: NSViewRepresentable {
     /// Сколько закладок сохранено с запуска: выросло — кот поймал новую.
     let saved: Int
     let trouble: String?
-    /// Кот ушёл в чат, на полке пусто.
-    var isOut = false
-    /// Кот на сцене первого запуска, здесь пока нет даже полки.
+    /// Кот на сцене первого запуска, сюда он ещё не пришёл.
     var isAbsent = false
 
     func makeNSView(context: Context) -> MascotView { MascotView(color: color, isAbsent: isAbsent) }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: MascotView, context: Context) -> CGSize? { nsView.size }
     func updateNSView(_ view: MascotView, context: Context) {
         view.isWorking = isWorking
-        view.isOut = isOut
         view.isAbsent = isAbsent
         if view.color != color { view.color = color; view.play(.petted) }
         if pats > context.coordinator.pats { view.play(.petted) }
@@ -31,27 +28,28 @@ struct Mascot: NSViewRepresentable {
     final class Memory { var pats = 0; var saved: Int?; var trouble: String? }
 }
 
-/// Тот же кот покрупнее: ждёт ответ в чате и ловит закладку.
+/// Тот же кот поменьше: думает на месте будущего ответа, а если ждать долго, думает медленнее и оборачивается.
 struct WaitingCat: NSViewRepresentable {
     let color: FolderColor?
+    var isBored = false
     func makeNSView(context: Context) -> MascotView {
-        let view = MascotView(color: color, scale: 2, busy: .waiting)
+        let view = MascotView(color: color, radius: 12)
         view.isWorking = true
         return view
     }
     func sizeThatFits(_ proposal: ProposedViewSize, nsView: MascotView, context: Context) -> CGSize? { nsView.size }
-    func updateNSView(_ view: MascotView, context: Context) { view.color = color }
+    func updateNSView(_ view: MascotView, context: Context) { view.color = color; view.busy = isBored ? .waiting : .thinking }
 }
 
-/// Рисунок слоями, а не SwiftUI: кадр стоит доли миллисекунды.
-final class MascotLayers {
-    private let cat = CAShapeLayer(), tail = CAShapeLayer(), rest = CAShapeLayer()
+/// Рисунок слоем, а не SwiftUI: кадр стоит доли миллисекунды.
+final class MascotLayer {
+    private let cat = CAShapeLayer()
 
     init(in view: NSView) {
         view.wantsLayer = true
         view.layer?.masksToBounds = false
         cat.fillRule = .evenOdd
-        for part in [rest, tail, cat] { view.layer?.addSublayer(part) }
+        view.layer?.addSublayer(cat)
         view.setAccessibilityElement(false)
     }
 
@@ -60,10 +58,7 @@ final class MascotLayers {
         CATransaction.setDisableActions(true)
         var place = place
         cat.path = MascotShape.cat(pose).copy(using: &place)
-        let limbs = CGMutablePath()
-        for limb in [MascotShape.tail(pose), MascotShape.paw(pose)] { if let limb { limbs.addPath(limb, transform: place) } }
-        tail.path = limbs
-        rest.path = MascotShape.rest(pose).copy(using: &place)
+        cat.opacity = Float(pose.alpha)
         CATransaction.commit()
     }
 
@@ -71,27 +66,20 @@ final class MascotLayers {
         CATransaction.begin()
         if smoothly { CATransaction.setAnimationDuration(0.25) } else { CATransaction.setDisableActions(true) }
         view.effectiveAppearance.performAsCurrentDrawingAppearance {
-            let ink = NSColor(Color.ink).cgColor, fur = color.map { NSColor(Color.folder($0)).cgColor } ?? ink
-            rest.fillColor = ink
-            for part in [tail, cat] { part.fillColor = fur }
+            cat.fillColor = NSColor(color.map(Color.folder) ?? Color.ink).cgColor
         }
-        for part in [rest, tail, cat] { part.contentsScale = view.window?.backingScaleFactor ?? 2 }
-        CATransaction.commit()
-    }
-
-    func hideCat(_ hidden: Bool) {
-        CATransaction.begin()
-        CATransaction.setAnimationDuration(0.25)
-        for part in [tail, cat] { part.opacity = hidden ? 0 : 1 }
+        cat.contentsScale = view.window?.backingScaleFactor ?? 2
         CATransaction.commit()
     }
 }
 
 /// Когда кот замер или окна не видно, кадров нет совсем.
 final class MascotView: NSView {
-    private let scale: Double, busy: MascotMotion.Mood
+    private let radius: Double
+    /// Чем кот занят, пока программа работает.
+    var busy = MascotMotion.Mood.thinking { didSet { if busy != oldValue { settle() } } }
     let size: CGSize
-    private lazy var layers = MascotLayers(in: self)
+    private lazy var drawing = MascotLayer(in: self)
     private var motion: MascotMotion
     private var link: CADisplayLink?
     private var wake: Timer?, doze: Timer?
@@ -100,9 +88,8 @@ final class MascotView: NSView {
     private var now: Double { CACurrentMediaTime() - start }
 
     var isWorking = false { didSet { if isWorking != oldValue { settle() } } }
-    var isOut = false { didSet { if isOut != oldValue { layers.hideCat(isOut) } } }
-    var isAbsent: Bool { didSet { if isAbsent != oldValue { motion.isHidden = isAbsent; run() } } }
-    var color: FolderColor? { didSet { if color != oldValue { layers.paint(color, in: self, smoothly: true) } } }
+    var isAbsent: Bool { didSet { if isAbsent != oldValue { motion.hide(isAbsent, at: now); run() } } }
+    var color: FolderColor? { didSet { if color != oldValue { drawing.paint(color, in: self, smoothly: true) } } }
     private var isAway = false { didSet { if isAway != oldValue { settle() } } }
 
     override var isFlipped: Bool { true }
@@ -110,10 +97,10 @@ final class MascotView: NSView {
     /// Нажатия ловит кнопка вокруг кота.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-    init(color: FolderColor?, scale: Double = 1.4, busy: MascotMotion.Mood = .thinking, isAbsent: Bool = false) {
-        (self.color, self.scale, self.busy, self.isAbsent) = (color, scale, busy, isAbsent)
+    init(color: FolderColor?, radius: Double = 14, isAbsent: Bool = false) {
+        (self.color, self.radius, self.isAbsent) = (color, radius, isAbsent)
         motion = isAbsent ? .hidden() : MascotMotion()
-        size = CGSize(width: MascotShape.size.width * scale, height: MascotShape.size.height * scale)
+        size = MascotShape.box(radius)
         super.init(frame: .init(origin: .zero, size: size))
         draw()
     }
@@ -155,8 +142,8 @@ final class MascotView: NSView {
     private func follow() {
         guard let window, NSApp.isActive, !isStill else { return }
         let p = convert(window.convertPoint(fromScreen: NSEvent.mouseLocation), from: nil)
-        let dx = p.x - 17 * scale, dy = p.y - 16 * scale, distance = max(hypot(dx, dy), 1), force = min(1, distance / 90)
-        motion.look(x: dx / distance * force, y: dy / distance * force, at: now)
+        let dx = p.x - bounds.midX, dy = p.y - (bounds.maxY - radius - 2), distance = max(hypot(dx, dy), 1), force = min(1, distance / 90)
+        motion.look(x: dx / distance * force, y: dy / distance * force, isOver: bounds.contains(p), at: now)
         run()
     }
 
@@ -182,17 +169,17 @@ final class MascotView: NSView {
         draw()
         guard !moving else { return }
         link.isPaused = true
-        // Замер. Проснётся, чтобы моргнуть или повести хвостом, но только пока Полка открыта перед человеком.
-        guard motion.mood == .calm, NSApp.isActive, !isStill else { return }
+        // Замер. Проснётся, чтобы моргнуть или перевести взгляд, но только пока программа открыта перед человеком. Спящий дёргает ухом раз в полминуты.
+        guard motion.nextHabit < .infinity, motion.mood == .asleep || NSApp.isActive, !isStill else { return }
         wake = .scheduledTimer(withTimeInterval: max(0.1, motion.nextHabit - now), repeats: false) { [weak self] _ in MainActor.assumeIsolated { self?.run() } }
     }
 
     // MARK: Рисунок
 
-    private func draw() { layers.draw(motion.pose, .init(scaleX: scale, y: scale)) }
+    private func draw() { drawing.draw(motion.pose, MascotShape.place(radius)) }
 
     override var wantsUpdateLayer: Bool { true }
     /// Вызывается и при смене темы.
-    override func updateLayer() { layers.paint(color, in: self, smoothly: false) }
+    override func updateLayer() { drawing.paint(color, in: self, smoothly: false) }
     override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
 }

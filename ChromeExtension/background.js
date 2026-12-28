@@ -4,7 +4,7 @@ const t = (key) => chrome.i18n.getMessage(key);
 async function post(path, body, seconds = 8) {
   const response = await fetch(`${SERVER}/${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json", "X-Polka": "1" },
+    headers: { "Content-Type": "application/json", "X-Mewshelf": "1" },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(seconds * 1000),
   });
@@ -23,7 +23,7 @@ const inPage = (tab, func, frame = 0) => chrome.scripting
   .then(([result]) => result?.result);
 
 // Выполняется на странице. Главный текст ставим первым: на GitHub перед описанием проекта стоят меню и список файлов.
-// Так же читает страницы и сама Полка: App/Services/PageCapture.swift
+// Так же читает страницы и сам Mewshelf: App/Services/PageCapture.swift
 function readPage() {
   const clean = (e) => (e?.innerText ?? "").replace(/\s+/g, " ").trim();
   const kinds = "article, [itemprop=articleBody], .markdown-body";
@@ -41,7 +41,7 @@ let latest;
 
 async function ask(tab, task = {}) {
   // Второе нажатие на кота закрывает карточку.
-  if (await within(400, inPage(tab, () => globalThis.polkaCard?.close() ?? false))) return;
+  if (await within(400, inPage(tab, () => globalThis.mewshelfCard?.close() ?? false))) return;
   const isPage = !task.url;
   // Снимок делаем до того, как карточка закроет часть страницы.
   const image = isPage && await within(1500, chrome.tabs.captureVisibleTab(tab.windowId, { format: "jpeg", quality: 88 }));
@@ -53,7 +53,7 @@ async function ask(tab, task = {}) {
   const shown = await within(1500, chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["card.js"], injectImmediately: true }));
   if (shown && await within(1200, ready)) return;
   // На служебных страницах браузера карточку показать нельзя: открываем обычное окошко.
-  await within(400, inPage(tab, () => globalThis.polkaCard?.close()));
+  await within(400, inPage(tab, () => globalThis.mewshelfCard?.close()));
   jobs.delete(tab.id);
   await openWindow();
 }
@@ -88,10 +88,10 @@ const answers = {
   folders: (job, url) => post("folders", { url }, 4),
   save: (job, body) => save(body),
   show: (job, id) => post("show", { id }),
-  // Этот адрес открывает Полку, а страница остаётся на месте.
-  launch: (job, _, tab) => (tab ? chrome.tabs.update(tab.id, { url: "polka://open" }) : chrome.tabs.update({ url: "polka://open" })).then(() => true),
-  size: (job, height, tab) => tab && chrome.tabs.sendMessage(tab.id, { polkaHeight: height }, { frameId: 0 }).catch(() => {}),
-  close: (job, _, tab) => tab && chrome.tabs.sendMessage(tab.id, { polkaClose: true }, { frameId: 0 }).catch(() => {}),
+  // Этот адрес открывает Mewshelf, а страница остаётся на месте.
+  launch: (job, _, tab) => (tab ? chrome.tabs.update(tab.id, { url: "mewshelf://open" }) : chrome.tabs.update({ url: "mewshelf://open" })).then(() => true),
+  size: (job, height, tab) => tab && chrome.tabs.sendMessage(tab.id, { mewshelfHeight: height }, { frameId: 0 }).catch(() => {}),
+  close: (job, _, tab) => tab && chrome.tabs.sendMessage(tab.id, { mewshelfClose: true }, { frameId: 0 }).catch(() => {}),
 };
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
@@ -101,7 +101,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
   const tab = message.isCard ? sender.tab : undefined;
   Promise.resolve().then(() => answer(tab ? jobs.get(tab.id) : latest, message.value, tab)).then(
     (value) => reply(value ?? {}),
-    // Полка закрыта, думает слишком долго или ответила ошибкой.
+    // Mewshelf закрыт, думает слишком долго или ответил ошибкой.
     (error) => reply({ error: error instanceof TypeError ? "closed" : error.name === "TimeoutError" ? "slow" : "failed" }),
   );
   return true;
@@ -123,7 +123,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   ask(tab, { highlight: (own?.trim() || info.selectionText || "").slice(0, 5000) });
 });
 
-// MARK: Синхронизация закладок. Список уходит в Полку, только если человек включил её в настройках.
+// MARK: Синхронизация закладок. Список уходит в Mewshelf, только если человек включил её в настройках.
 
 // Файлы расширения на диске обновились: перечитываем их, но ради каждой версии только раз.
 async function renew() {
@@ -150,7 +150,7 @@ async function sync() {
     const { want } = await post("sync", { client, dirty });
     if (!want) return;
     await chrome.storage.session.set({ dirty: false });
-    // Второй и третий раз нужны, чтобы Полка увидела, что её просьбы выполнены.
+    // Второй и третий раз нужны, чтобы Mewshelf увидел, что его просьбы выполнены.
     for (let round = 0; round < 3; round++) {
       const { want, commands = [] } = await post("sync", { client, can: ["rename"], items: flatten(await chrome.bookmarks.getTree()) }, 15);
       if (!want || !commands.length) break;
@@ -158,7 +158,7 @@ async function sync() {
       for (const command of commands) await run(command).catch(() => {});
     }
   } catch {
-    // Полка закрыта: попробуем в другой раз, а изменения запомним.
+    // Mewshelf закрыт: попробуем в другой раз, а изменения запомним.
     await chrome.storage.session.set({ dirty: true });
   } finally {
     running = false;
@@ -228,7 +228,7 @@ async function rootOf(node) {
   return node.id;
 }
 
-// Папку переименовали в Полке. Она остаётся на своём месте, даже если лежит на панели закладок.
+// Папку переименовали в Mewshelf. Она остаётся на своём месте, даже если лежит на панели закладок.
 async function rename(path, title) {
   const [top] = await chrome.bookmarks.getTree();
   for (const root of top.children) {

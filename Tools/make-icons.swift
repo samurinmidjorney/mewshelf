@@ -20,17 +20,12 @@ extension CGPath {
     }
 }
 
-/// The cat in a square with the given side, y pointing down. Shifts are parts of the side.
-func cat(side: Double, scale: Double, tilt: Double, x: Double, y: Double, lookX: Double, lookY: Double, open: Double) -> CGPath {
-    var pose = MascotMotion.Pose()
-    (pose.lookX, pose.lookY, pose.open) = (lookX, lookY, open)
-    var place = CGAffineTransform(translationX: side * (0.5 + x), y: side * (0.5 + y)).rotated(by: tilt * .pi / 180).scaledBy(x: side * scale, y: side * scale).translatedBy(x: -17, y: -15)
-    return MascotShape.cat(pose).copy(using: &place)!
-}
-
 /// The cat peeks in from the left. One edge cuts it off cleanly and the other side stays an open black field:
-/// a thin black gap between the cat and the edge of the tile looks like a mistake.
-func portrait(_ side: Double) -> CGPath { cat(side: side, scale: 0.0422, tilt: 16, x: -0.212, y: 0.148, lookX: 1, lookY: -0.3, open: 1.05) }
+/// a thin black gap between the cat and the edge of the tile looks like a mistake. Shifts and the radius are parts of the side.
+func portrait(_ side: Double) -> CGPath {
+    var place = CGAffineTransform(translationX: side * 0.27, y: side * 0.84).rotated(by: 16 * .pi / 180).scaledBy(x: side * 0.60, y: side * 0.60)
+    return MascotShape.cat(.look(22, 18, roll: 0, ears: 1)).copy(using: &place)!
+}
 
 let icon = CommandLine.arguments[1], ext = CommandLine.arguments[2]
 

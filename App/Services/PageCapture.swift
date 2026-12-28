@@ -8,6 +8,7 @@ struct CapturedPage {
     var title: String
     var summary: String
     var text: String
+    var materials: [Material] = []
 }
 
 struct CaptureError: LocalizedError {
@@ -71,7 +72,7 @@ final class PageCapture: NSObject, WKNavigationDelegate {
             try await Task.sleep(for: .seconds(2.5))
             image = try await snapshot()
         }
-        return CapturedPage(image: image, title: title, summary: info?["summary"] ?? "", text: info?["text"] ?? "")
+        return CapturedPage(image: image, title: title, summary: info?["summary"] ?? "", text: info?["text"] ?? "", materials: await materials())
     }
 
     /// Только текст и ссылки, без снимка: так чат заново смотрит, что сейчас на странице.
@@ -87,9 +88,13 @@ final class PageCapture: NSObject, WKNavigationDelegate {
             info = (try? await script(Self.metadata, seconds: 4) as? [String: String]) ?? info
         }
         if Self.isRobotCheck(info?["title"] ?? web.title ?? "") { throw CaptureError("Сайт просит пройти проверку на робота") }
-        let links = (try? await script(Self.links, seconds: 3) as? [[String]]) ?? []
-        return SitePage(text: info?["text"] ?? "", links: links.filter { $0.count == 2 }.map { .init(title: $0[0], url: $0[1]) })
+        let materials = await materials(), here = web.url?.absoluteString ?? url.absoluteString
+        // По этим ссылкам чат может перейти. Выход, корзину и удаление не трогаем.
+        let links = materials.filter { $0.kind == .link && URLTools.isSameSite($0.url, as: here) && $0.url.range(of: "log-?out|sign-?out|log-?in|sign-?in|delete|remove|unsubscribe|cart|checkout", options: [.regularExpression, .caseInsensitive]) == nil }
+        return SitePage(text: info?["text"] ?? "", links: links.prefix(80).map { .init(title: $0.title, url: $0.url) }, materials: materials, url: here)
     }
+
+    private func materials() async -> [Material] { ((try? await script(Self.materials, seconds: 4) as? [[String]]) ?? []).compactMap { Material($0) } }
 
     private static func isRobotCheck(_ title: String) -> Bool {
         title.range(of: "^(just a moment|attention required|access denied|один момент|зачекайте|трохи зачекайте|请稍候|verifying you are human|vercel security checkpoint)", options: [.regularExpression, .caseInsensitive]) != nil
@@ -258,15 +263,52 @@ final class PageCapture: NSObject, WKNavigationDelegate {
     return true;
     """
 
-    /// Ссылки на другие страницы того же сайта. Выход, корзину и файлы не трогаем.
-    private static let links = """
-    const seen = new Set([location.href.split('#')[0]]), list = [];
-    for (const a of document.querySelectorAll('a[href]')) {
-      if (a.host !== location.host || !/^https?:$/.test(a.protocol)) continue;
-      const url = a.href.split('#')[0], title = (a.innerText || a.getAttribute('aria-label') || '').replace(/\\s+/g, ' ').trim();
-      if (!title || seen.has(url) || /log-?out|sign-?out|delete|remove|unsubscribe|cart|checkout/i.test(url) || /\\.(zip|dmg|pdf|exe|pkg|png|jpe?g|mp4)$/i.test(a.pathname)) continue;
-      seen.add(url); list.push([title.slice(0, 80), url]);
-      if (list.length >= 80) break;
+    /// Всё, что можно показать кроме текста: ссылки, картинки, видео, файлы и команды. По три слова: вид, название, адрес.
+    private static let materials = """
+    const list = [], seen = new Set([location.href.split('#')[0]]), count = {}, limits = { link: 200, image: 40, video: 12, file: 30, command: 16 };
+    const clean = t => (t || '').replace(/\\s+/g, ' ').trim();
+    const add = (kind, title, url) => {
+      const key = url || title;
+      if (!key || seen.has(key) || (count[kind] = count[kind] || 0) >= limits[kind] || (url && !/^https?:/.test(url))) return;
+      seen.add(key); count[kind]++; list.push([kind, clean(title).slice(0, 300), url]);
+    };
+    const files = /\\.(pdf|zip|dmg|pkg|exe|msi|deb|rpm|appimage|apk|tar|t?gz|xz|7z|rar|csv|xlsx?|docx?|pptx?|epub|mp3|wav|glb|gltf|fbx|obj|blend|stl|ttf|otf|woff2?)$/i;
+    const videos = /^(www\\.|m\\.)?youtube\\.com\\/(watch|shorts)|^youtu\\.be\\/\\w|^(www\\.)?vimeo\\.com\\/\\d|\\.(mp4|webm|mov|m3u8)$/i;
+    // Сначала ссылки на свои страницы: по ним чат ищет ответ дальше.
+    const links = [...document.querySelectorAll('a[href]')], own = links.filter(a => a.host === location.host), rest = links.filter(a => a.host !== location.host);
+    for (const a of [...own, ...rest]) {
+      if (!/^https?:$/.test(a.protocol)) continue;
+      const url = a.href.split('#')[0], title = clean(a.innerText) || clean(a.getAttribute('aria-label')) || clean(a.title) || clean(a.querySelector('img')?.alt);
+      if (files.test(a.pathname) || a.hasAttribute('download')) add('file', title || a.pathname.split('/').pop(), url);
+      else if (videos.test(a.host + a.pathname)) add('video', title, url);
+      else if (title && title.length < 160) add('link', title, url);
+    }
+    const poster = document.querySelector('meta[property="og:image"], meta[name="twitter:image"]')?.content;
+    if (poster) { try { add('image', document.title, new URL(poster, location.href).href); } catch {} }
+    for (const i of document.images) {
+      // Спрятанные картинки меню и мелкие значки не нужны.
+      const box = i.getBoundingClientRect();
+      if (i.naturalWidth < 160 || i.naturalHeight < 90 || box.width < 80 || box.height < 45 || i.closest('nav, footer') || i.checkVisibility?.({ visibilityProperty: true, opacityProperty: true }) === false) continue;
+      add('image', i.alt || i.closest('figure')?.querySelector('figcaption')?.innerText || i.title || '', i.currentSrc || i.src);
+    }
+    for (const v of document.querySelectorAll('video')) add('video', v.getAttribute('aria-label') || v.title || '', (v.currentSrc || v.src || v.querySelector('source')?.src || '').split('#')[0]);
+    for (const f of document.querySelectorAll('iframe[src]')) {
+      const tube = f.src.match(/youtube(?:-nocookie)?\\.com\\/embed\\/([\\w-]{6,})/), vimeo = f.src.match(/player\\.vimeo\\.com\\/video\\/(\\d+)/);
+      if (tube) add('video', f.title, 'https://www.youtube.com/watch?v=' + tube[1]); else if (vimeo) add('video', f.title, 'https://vimeo.com/' + vimeo[1]);
+    }
+    const command = /^\\s*(?:[$>%#]\\s+)?((?:sudo )?(?:npm|npx|pnpm|yarn|bunx?|deno|brew|pip3?|pipx|uvx?|cargo|go (?:install|get)|gem|composer|docker|git clone|curl|wget|apt(?:-get)?|winget|choco|scoop|conda|claude|codex) [^\\n]{3,280})/;
+    const quick = /(npm|npx|yarn|bunx?|deno|brew|pip|uvx?|cargo|go|gem|composer|docker|git|curl|wget|apt|winget|choco|scoop|conda|claude|codex)\\s/;
+    let looked = 0;
+    for (const e of document.querySelectorAll('pre, code, kbd, button, input[readonly], textarea, span, p, div')) {
+      if (++looked > 6000 || (count.command || 0) >= limits.command) break;
+      if (e.childElementCount > 40) continue;
+      // innerText медленный, поэтому сначала быстрый взгляд: есть ли тут вообще похожее на команду.
+      const raw = e.value || e.textContent || '';
+      if (raw.length > 3000 || !quick.test(raw)) continue;
+      const text = e.value || e.innerText || '';
+      if (!text || text.length > 1500 || (!/^(PRE|CODE)$/.test(e.tagName) && text.length > 300)) continue;
+      const lines = /^(PRE|CODE)$/.test(e.tagName) ? text.split('\\n') : [text.split('\\n')[0]];
+      for (const line of lines) { const found = line.match(command); if (found) add('command', found[1].trim(), ''); }
     }
     return list;
     """
@@ -370,6 +412,7 @@ final class CaptureQueue {
                 return
             }
             library.setPageText(result.text, for: id)
+            library.setMaterials(result.materials, for: id)
             let saved = library.update([id]) { b in
                 b.screenshot = name
                 b.captureError = nil
@@ -397,7 +440,7 @@ final class CaptureQueue {
         do {
             let result = try await page.capture(url), image = try await PageCapture.makeJPEG(result.image)
             library.fill(id, in: folder, files: ["jpg": image]) { item in
-                (item.bookmark.captureError, item.bookmark.linkError, item.bookmark.checkedAt, item.text) = (nil, nil, .now, result.text)
+                (item.bookmark.captureError, item.bookmark.linkError, item.bookmark.checkedAt, item.text, item.materials) = (nil, nil, .now, result.text, result.materials)
                 if !item.bookmark.titleLocked, !result.title.isEmpty { item.bookmark.title = result.title }
                 if item.bookmark.summary.isEmpty, !item.bookmark.summaryLocked { item.bookmark.summary = result.summary }
             }

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Сравнивает закладки браузера и Полки с тем, что было после прошлой синхронизации, и решает, что куда перенести.
-/// Правило одно: побеждает та сторона, где что-то изменилось. Если изменились обе, папки складываются, а название берётся из Полки.
+/// Сравнивает закладки браузера и Mewshelf с тем, что было после прошлой синхронизации, и решает, что куда перенести.
+/// Правило одно: побеждает та сторона, где что-то изменилось. Если изменились обе, папки складываются, а название берётся из Mewshelf.
 enum BrowserMerge {
     struct Remote: Decodable, Equatable {
         var id: String
@@ -9,7 +9,7 @@ enum BrowserMerge {
         var title: String
         /// Названия папок без корневых: «Панель закладок» и «Другие закладки» папками не считаем.
         var path: [String]
-        /// bar, other или mobile. Из панели закладок Полка ничего не забирает сама.
+        /// bar, other или mobile. Из панели закладок Mewshelf ничего не забирает сам.
         var root: String
         /// Миллисекунды с 1970 года.
         var added: Double?
@@ -53,20 +53,20 @@ enum BrowserMerge {
         var readdressed: [(id: String, url: String)] = []
         var commands: [Command] = []
         var states: [String: State] = [:]
-        /// Что исчезло в браузере и что исчезло в Полке: по этим числам видно, не случилось ли беды.
+        /// Что исчезло в браузере и что исчезло в Mewshelf: по этим числам видно, не случилось ли беды.
         var goneRemotely: Set<String> = []
         var goneLocally: Set<String> = []
         var isEmpty: Bool { added.isEmpty && changed.isEmpty && deleted.isEmpty && renamed.isEmpty && readdressed.isEmpty }
     }
 
-    /// mirrors: менять и браузер, и Полку. Без него новые закладки только приходят в Полку.
+    /// mirrors: менять и браузер, и Mewshelf. Без него новые закладки только приходят в Mewshelf.
     /// renamesFolders: браузер умеет переименовать папку целиком. Иначе закладки переезжают в новую по одной.
     static func plan(remote: [Remote], local: [Local], states old: [String: State], mirrors: Bool, renamesFolders: Bool = false, isHidden: (String) -> Bool = { _ in false }) -> Plan {
         var plan = Plan(), local = local
-        // Ключи могли быть записаны прежней версией Полки, по другим правилам.
+        // Ключи могли быть записаны прежней версией Mewshelf, по другим правилам.
         var states = Dictionary(old.map { (URLTools.key($0), $1) }, uniquingKeysWith: { a, _ in a })
         for i in local.indices { local[i].title = oneLine(local[i].title) }
-        // Одинаковые папки с разным регистром считаем одной и пишем так, как в Полке.
+        // Одинаковые папки с разным регистром считаем одной и пишем так, как в Mewshelf.
         var spelling: [[String]: [String]] = [:]
         for path in local.flatMap(\.paths) { for n in path.indices { spelling[path[...n].map { $0.lowercased() }] = Array(path[...n]) } }
         var remote = remote.compactMap { item -> Remote? in
@@ -97,7 +97,7 @@ enum BrowserMerge {
 
         for key in Set(remotes.keys).union(locals.keys).sorted() {
             let state = states[key], there = remotes[key] ?? []
-            // За одной закладкой Полки могут стоять несколько в браузере, с разными названиями. Смотрим на ту же, что и в прошлый раз.
+            // За одной закладкой Mewshelf могут стоять несколько в браузере, с разными названиями. Смотрим на ту же, что и в прошлый раз.
             switch (there.first { $0.title == state?.remote } ?? there.first, locals[key]) {
             case (let first?, let here?):
                 guard mirrors else { plan.states[key] = state ?? State(paths: here.paths, local: here.title, remote: first.title); continue }
@@ -123,7 +123,7 @@ enum BrowserMerge {
             case (let first?, nil):
                 if let state, !mirrors { plan.states[key] = state; continue }
                 let hidden = isHidden(first.url)
-                // Удалили в Полке, но в браузере с тех пор поменяли: изменённое важнее удалённого.
+                // Удалили в Mewshelf, но в браузере с тех пор поменяли: изменённое важнее удалённого.
                 if let state, hidden || first.title == oneLine(state.remote) && same(there.map(\.path).filter { !$0.isEmpty }, state.paths) {
                     plan.goneLocally.insert(key)
                     plan.commands += there.map { Command(op: "remove", id: $0.id) }
@@ -144,7 +144,7 @@ enum BrowserMerge {
                     plan.goneRemotely.insert(key)
                     plan.deleted.append(here.id)
                 } else {
-                    // Новая в Полке или изменённая после того, как её удалили в браузере.
+                    // Новая в Mewshelf или изменённая после того, как её удалили в браузере.
                     place([], at: here.paths, url: here.url, title: here.title, &plan)
                     plan.states[key] = unconfirmed[key] ?? state
                 }
@@ -193,13 +193,13 @@ enum BrowserMerge {
         }
     }
 
-    /// У закладки в браузере поменяли адрес: в Полке меняем его же, а теги, заметка и папки остаются.
+    /// У закладки в браузере поменяли адрес: в Mewshelf меняем его же, а теги, заметка и папки остаются.
     private static func readdress(_ remotes: [String: [Remote]], _ states: inout [String: State], _ local: inout [Local], _ isHidden: (String) -> Bool) -> [(id: String, url: String)] {
         let known = Set(local.map { URLTools.key($0.url) })
         var byID: [String: String] = [:], byPage: [String: String] = [:]
         for (key, items) in remotes where states[key] == nil && !known.contains(key) {
             for item in items { byID[item.id] = key }
-            // Прежние версии Полки отбрасывали всё после решётки и склеивали разные чаты и таблицы в одну закладку.
+            // Прежние версии Mewshelf отбрасывали всё после решётки и склеивали разные чаты и таблицы в одну закладку.
             if let url = items.first?.url, let mark = url.firstIndex(of: "#") { let page = URLTools.key(String(url[..<mark])); byPage[page] = min(byPage[page] ?? key, key) }
         }
         guard !byID.isEmpty else { return [] }

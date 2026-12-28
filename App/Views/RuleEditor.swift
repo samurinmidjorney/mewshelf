@@ -13,8 +13,8 @@ struct RuleEditor: View {
                 Segments(titles: [(true, tr("всё")), (false, tr("хотя бы одно"))], value: $rule.matchesAll)
                     .opacity(rule.conditions.count > 1 ? 1 : 0).disabled(rule.conditions.count < 2).accessibilityHidden(rule.conditions.count < 2)
             }
-            .padding(.leading, 10)
-            VStack(spacing: 6) {
+            .padding(.leading, Space.s)
+            VStack(spacing: Space.s) {
                 ForEach($rule.conditions) { $condition in
                     RuleRow(condition: $condition, canRemove: rule.conditions.count > 1) {
                         rule.conditions.removeAll { $0.id == condition.id }
@@ -36,16 +36,16 @@ private struct RuleRow: View {
     @Environment(Library.self) private var library
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.s) {
             SelectButton(title: condition.field.name, label: tr("Условие"), fill: .sheet,
                          items: { SmartRule.Field.allCases.map { PickItem(id: $0.id, title: $0.name, icon: $0.icon) } }, selected: condition.field.id) { id in
                 guard let field = SmartRule.Field(rawValue: id), field != condition.field else { return }
                 condition = SmartRule.Condition(id: condition.id, field: field)
-            } mark: { Icon(condition.field.icon, size: 15).foregroundStyle(Color.ink2) }
-                .frame(width: 156)
+            } mark: { Icon(condition.field.icon, size: 16).foregroundStyle(Color.ink2) }
+                .frame(width: 160)
             choice.frame(width: condition.field.value == .none ? nil : 152)
             value
-            HStack(spacing: 2) {
+            HStack(spacing: Space.xs) {
                 IconButton("minus", tr("Убрать условие"), size: 24, action: remove).disabled(!canRemove).opacity(canRemove ? 1 : 0.35)
                 IconButton("plus", tr("Добавить условие"), size: 24, action: add)
             }
@@ -62,7 +62,7 @@ private struct RuleRow: View {
         switch condition.field.value {
         case .text:
             TextField(condition.field == .site ? "github.com" : tr("Слова"), text: $condition.value).textFieldStyle(.plain).font(.base).foregroundStyle(Color.ink)
-                .padding(.horizontal, 10).frame(height: 30).background(Color.sheet, in: .rect(cornerRadius: Radius.control))
+                .padding(.horizontal, Space.s).frame(height: 32).background(Color.sheet, in: .rect(cornerRadius: Radius.control))
         case .tag:
             SelectButton(title: condition.value.isEmpty ? tr("Выбери тег") : condition.value, label: tr("Тег"), isEmpty: condition.value.isEmpty, fill: .sheet,
                          items: { library.tagRows { _ in true }.map { PickItem(id: $0.tag, title: $0.tag, icon: "hash", count: $0.count) } }, selected: condition.value) { condition.value = $0 } mark: {}
@@ -70,7 +70,7 @@ private struct RuleRow: View {
             let folder = library.folder(condition.value)
             SelectButton(title: folder?.name ?? tr("Выбери папку"), label: tr("Папка"), isEmpty: folder == nil, fill: .sheet,
                          items: { library.plainRows.map { PickItem(id: $0.id, title: library.path($0.id), folder: $0.folder, count: library.count(in: $0.folder)) } }, selected: condition.value) { condition.value = $0 } mark: {
-                if let folder { FolderMark(folder, size: 15) }
+                if let folder { FolderMark(folder, size: 16) }
             }
         case .days:
             menu(tr("\(condition.days) дн.")) { ForEach([1, 7, 14, 30, 90, 180, 365], id: \.self) { days in Button("\(days) дн.") { condition.days = days } } }
@@ -96,7 +96,7 @@ struct RuleMatches: View {
                 Text(isReady ? "Сейчас ничего не подходит. Новые закладки попадут сюда сами." : "Заполни условие, и здесь появятся закладки")
                     .font(.small).foregroundStyle(Color.ink2).frame(maxWidth: .infinity)
             } else {
-                HStack(spacing: 6) {
+                HStack(spacing: Space.s) {
                     ForEach(0..<places, id: \.self) { place in
                         if place < found.count { cover(found[place], more: place == places - 1 && found.count > places ? found.count - places + 1 : 0) } else { Color.clear }
                     }

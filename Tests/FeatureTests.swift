@@ -5,7 +5,7 @@ import Testing
 /// Папки с цветом, условиями и замком, вложенные теги, заметки, напоминания.
 struct FeatureTests {
     static func make() throws -> Library {
-        try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")))
+        try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")))
     }
 
     @Test func keepsBookmarkInSeveralFolders() throws {
@@ -168,119 +168,110 @@ struct FeatureTests {
         #expect(page.items.first?.url == "https://x.com/bob/status/5" && page.items.first?.title == "@bob: Привет" && page.meta?.next_token == "n")
     }
 
-    /// Кот замирает, когда делать нечего, и не разлетается на редких кадрах.
+    /// Кот замирает, когда делать нечего, и показывает, чем занят.
     @Test func calmsTheMascot() {
         var cat = MascotMotion(), time = 0.0
         func run(_ seconds: Double, fps: Double = 60) -> Bool {
             var moving = true
-            for _ in 0..<Int(seconds * fps) { time += 1 / fps; moving = cat.advance(to: time) }
+            for _ in 0..<Int((seconds * fps).rounded()) { time += 1 / fps; moving = cat.advance(to: time) }
             return moving
         }
         #expect(!run(1), "в покое кадры не нужны")
-        time += 100
-        cat.play(.saved, at: time)
-        #expect(run(0.2) && cat.pose.item != nil, "закладка падает и после долгой паузы")
-        #expect(run(0.6) && cat.pose.smile > 0.5 && cat.pose.item == nil)
+        #expect(cat.nextHabit > time && cat.nextHabit < time + 6, "но скоро он моргнёт")
+        cat.look(x: 5, y: -5, at: time)
+        _ = run(1)
+        #expect(cat.pose.yaw > 0.5 && cat.pose.yaw < 0.55 && cat.pose.pitch > 0.45, "смотрит на курсор")
+        cat.look(x: 0.1, y: 0, isOver: true, at: time)
+        _ = run(1)
+        #expect(cat.pose.ears > 0.9 && abs(cat.pose.yaw) < 0.05, "курсор на коте: смотрит на человека")
+        _ = run(4)
+        #expect(cat.pose.ears < 0.1, "про курсор забыл")
+        cat.play(.trouble, at: time)
+        _ = run(1.8)
+        #expect(cat.pose.ears < -0.9 && cat.pose.pitch < -0.3)
         cat.set(.asleep, at: time)
-        #expect(!run(5) && cat.pose.open < 0.2 && cat.pose.stretch < 0.8, "спит неподвижно")
+        _ = run(3)
+        #expect(!run(1) && cat.pose.open < 0.01, "спит неподвижно")
         cat.set(.thinking, at: time)
         #expect(run(5), "во время работы движется")
-        for scene in [MascotMotion.Scene.trouble, .petted, .saved] {
-            cat.play(scene, at: time)
-            for _ in 0..<40 { _ = run(0.1, fps: 10); let p = cat.pose; #expect([p.x, p.y, p.roll, p.tail].allSatisfy { abs($0) < 12 } && (0.4...1.6).contains(p.stretch)) }
-        }
         cat.set(.calm, at: time)
-        cat.look(x: 5, y: -5, at: time)
-        _ = run(0.45)
-        #expect(cat.pose.lookX > 0.8 && cat.pose.lookX < 1.2 && cat.pose.lookY < -0.8, "смотрит на курсор")
-        time += 10
         cat.set(.thinking, at: time)
-        #expect(!cat.jump(to: time) && cat.pose.roll == 0, "без анимаций поза меняется сразу")
+        #expect(!cat.jump(to: time) && cat.pose.pitch > 0.3 && cat.pose.blink == 0, "без анимаций поза меняется сразу")
     }
 
-    /// Кот и хвост остаются над полкой в каждом кадре любой сценки и в любом переходе.
-    @Test func keepsTheTailAboveTheShelf() {
-        var cat = MascotMotion(), time = 0.0, lowest = 0.0, widest = 0.0
-        for mood in [MascotMotion.Mood.calm, .thinking, .asleep, .waiting, .thinking, .waiting, .calm] {
+    /// В любой сценке и на любой частоте кадров кот остаётся на своём месте и ничего не обрезано.
+    @Test(arguments: [10.0, 30, 60, 120]) func keepsTheCatInItsBox(fps: Double) {
+        var cat = MascotMotion(), time = 0.0, all = CGRect.null
+        let room = MascotShape.box(14), place = MascotShape.place(14)
+        for mood in [MascotMotion.Mood.calm, .thinking, .asleep, .waiting, .calm] {
             cat.set(mood, at: time)
             for scene in [nil, MascotMotion.Scene.saved, .petted, .trouble, .welcome] {
                 if let scene { cat.play(scene, at: time) }
-                for _ in 0..<(scene == .welcome ? 400 : 330) {
-                    time += 1.0 / 60
+                for _ in 0..<Int(5 * fps) {
+                    time += 1 / fps
                     _ = cat.advance(to: time)
-                    let tail = MascotShape.tail(cat.pose).boundingBoxOfPath
-                    lowest = max(lowest, tail.maxY, MascotShape.paw(cat.pose)?.boundingBoxOfPath.maxY ?? 0, MascotShape.cat(cat.pose).boundingBoxOfPath.maxY)
-                    widest = max(widest, tail.maxX)
+                    all = all.union(MascotShape.cat(cat.pose).boundingBoxOfPath.applying(place))
                 }
             }
         }
-        #expect(lowest < MascotShape.shelf, "ниже всего: \(lowest)")
-        // Полка кончается на 39. В чате кот наклоняется сильнее, и там рисунок ничем не обрезан.
-        #expect(widest < MascotShape.size.width + 1, "правее всего: \(widest)")
+        #expect(CGRect(origin: .zero, size: room).contains(all), "вышел за край: \(all) из \(room)")
+        #expect(all.width < 31, "кот почти не сдвигается: \(all.width)")
     }
 
-    /// Первый запуск: закладка падает на край полки, кот сталкивает её лапой и остаётся на обычной полке.
-    @Test(arguments: [30.0, 60, 120]) func welcomesOnce(fps: Double) {
-        var cat = MascotMotion.welcome(), time = 0.0, rested = false, pushed = false, dropped = 0.0
-        cat.height = 90
-        while time < 7 {
-            time += 1 / fps
+    /// Одна сохранённая закладка — один оборот, а десять подряд не крутят кота десять раз.
+    @Test(arguments: [1, 10]) func turnsOnceForSavedPages(count: Int) {
+        var cat = MascotMotion(), time = 0.0, turned = 0.0, last = 0.0
+        _ = cat.advance(to: time)
+        for i in 0..<(60 * 4) {
+            if i % 6 == 0, i / 6 < count { cat.play(.saved, at: time) }
+            time += 1.0 / 60
             _ = cat.advance(to: time)
-            if let item = cat.pose.item {
-                if (1.2...2.8).contains(time) { rested = item.y == 23.5 && item.y + item.size / 2 <= MascotShape.shelf && item.x > 1 - cat.pose.left }
-                if cat.pose.paw > 0.8 { pushed = true }
-                dropped = max(dropped, item.y)
-            }
+            turned += remainder(cat.pose.yaw - last, 2 * .pi)
+            last = cat.pose.yaw
         }
-        #expect(rested && pushed && dropped > 200)
-        #expect(cat.pose.item == nil && cat.pose.paw < 0.01 && abs(cat.pose.left) < 0.05 && abs(cat.pose.grow - 1) < 0.01)
+        #expect(abs(turned - 2 * .pi) < 0.6, "повернулся на \(turned)")
+        #expect(abs(cat.pose.yaw) < 0.6, "дальше кот смотрит с того же места, а не раскручивается обратно")
     }
 
-    /// Кот прячется за полку и выныривает из-за неё. Полки он при этом не касается, и без полки его не видно.
-    @Test(arguments: [30.0, 60, 120]) func hidesBehindTheShelf(fps: Double) {
-        func box(_ path: CGPath?) -> CGRect { path.map { $0.isEmpty ? .zero : $0.boundingBoxOfPath } ?? .zero }
+    /// Кот уходит, тая на месте, и возвращается лицом. Так же он появляется при первом запуске.
+    @Test(arguments: [30.0, 60, 120]) func leavesAndReturns(fps: Double) {
         var cat = MascotMotion.welcome(), time = 0.0
-        #expect(box(MascotShape.cat(cat.pose)) == .zero && box(MascotShape.tail(cat.pose)) == .zero && box(MascotShape.rest(cat.pose)) == .zero)
-        func run(until end: Double, _ stop: (MascotMotion) -> Bool = { _ in false }) {
-            while time < end, !stop(cat) {
-                time += 1 / fps
-                _ = cat.advance(to: time)
-                for path in [MascotShape.cat(cat.pose), MascotShape.tail(cat.pose)] {
-                    let box = box(path)
-                    #expect(box.maxY < MascotShape.shelf, "касается полки: \(box.maxY)")
-                    // Полка короче кота только тогда, когда его уже почти не видно.
-                    if cat.pose.grow < 0.85 { #expect(box.height < 4, "торчит на \(box.height)") }
-                }
-            }
-        }
-        run(until: 0.7)
-        #expect(abs(cat.pose.sink) < 0.12, "закладка уже упала, а кот ещё не вынырнул: \(cat.pose.sink)")
-        run(until: 5.1)
-        cat.isHidden = true
+        #expect(cat.pose.alpha == 0, "сначала кота нет")
+        func run(until end: Double, _ stop: (MascotMotion) -> Bool = { _ in false }) { while time < end, !stop(cat) { time += 1 / fps; _ = cat.advance(to: time) } }
+        run(until: 1.4)
+        #expect(cat.pose.alpha > 0.99 && abs(remainder(cat.pose.yaw, 2 * .pi)) < 0.05, "повернулся лицом")
+        run(until: 3.3)
+        #expect(remainder(cat.pose.yaw, 2 * .pi) < -0.4, "смотрит туда, где будет жить")
+        run(until: 4.6)
+        cat.hide(true, at: time)
         run(until: 7) { $0.isGone }
-        #expect(cat.isGone && time < 5.8, "прятался до \(time)")
-        cat.isHidden = false
+        #expect(cat.isGone && time < 5.4, "уходил до \(time)")
+        // Возвращается и после долгого перерыва.
+        time += 100
+        cat.hide(false, at: time)
+        run(until: time + 0.15)
+        #expect(cat.pose.alpha > 0.3 && cos(cat.pose.yaw) < -0.9, "сначала проступает силуэт")
         run(until: time + 1.5)
-        #expect(abs(cat.pose.sink) < 0.01 && abs(cat.pose.grow - 1) < 0.01)
+        #expect(cat.pose.alpha > 0.99 && cat.pose.size > 0.99 && abs(remainder(cat.pose.yaw, 2 * .pi)) < 0.05)
         // Меньше движения: сразу на месте.
         var still = MascotMotion.hidden()
-        still.isHidden = false
+        still.hide(false, at: 0)
         _ = still.jump(to: 1)
-        #expect(still.pose.sink == 0 && still.pose.grow == 1)
+        #expect(still.pose == .init())
     }
 
-    /// Пока ответа нет, кот прыгает за закладкой раз в пять секунд, даже если до этого долго сидел.
-    @Test func jumpsWhileWaiting() {
-        var cat = MascotMotion(), time = 1000.0, jumps = 0, isUp = false
-        _ = cat.advance(to: time)
-        cat.set(.waiting, at: time)
-        for _ in 0..<(60 * 20) {
-            time += 1.0 / 60
-            #expect(cat.advance(to: time) && cat.pose.item != nil)
-            if cat.pose.y < -3, !isUp { jumps += 1 }
-            isUp = cat.pose.y < -3
+    /// Глаза видны только спереди и всегда целиком внутри кота.
+    @Test func keepsTheEyesInsideTheCat() {
+        func pieces(_ pose: MascotMotion.Pose) -> [CGRect] { MascotShape.cat(pose).componentsSeparated(using: .evenOdd).map(\.boundingBoxOfPath) }
+        func holes(_ path: CGPath) -> Int { var n = 0; path.applyWithBlock { if $0.pointee.type == .closeSubpath { n += 1 } }; return n - 1 }
+        #expect(holes(MascotShape.cat(.init())) == 2)
+        #expect(holes(MascotShape.cat(.init(yaw: .pi))) == 0, "со спины глаз нет")
+        for degree in stride(from: 0.0, to: 360, by: 3) {
+            for pitch in [-0.4, 0, 0.5] {
+                let pose = MascotMotion.Pose(yaw: degree * .pi / 180, pitch: pitch)
+                #expect(pieces(pose).count == 1, "кот развалился на \(degree)°")
+            }
         }
-        #expect(jumps == 4, "прыжков: \(jumps)")
     }
 
     /// Чат отвечает на языке вопроса, а не интерфейса.
@@ -297,7 +288,7 @@ struct FeatureTests {
     }
 
     @Test func opensALetterToTheAuthor() {
-        #expect(About.letter(version: "0.5.0")?.absoluteString == "mailto:\(About.email)?subject=Polka%200.5.0")
+        #expect(About.letter(version: "0.5.0")?.absoluteString == "mailto:\(About.email)?subject=Mewshelf%200.5.0")
     }
 
     @Test func hidesSourceNumbers() {
@@ -399,12 +390,15 @@ struct FeatureTests {
 
     @Test func trustsOnlyOwnExtension() {
         func from(_ origin: String?, _ header: String? = "1") -> Bool {
-            var headers = ["x-polka": header, "origin": origin].compactMapValues { $0 }
+            var headers = ["x-mewshelf": header, "origin": origin].compactMapValues { $0 }
             headers["host"] = "127.0.0.1"
             return Bridge.Request(method: "POST", path: "/folders", query: [:], headers: headers, body: Data()).isFromExtension
         }
         #expect(from(Bridge.extensionOrigin) && from("safari-web-extension://1A2B"))
         #expect(!from("chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") && !from("https://evil.com") && !from(nil) && !from(Bridge.extensionOrigin, nil))
         #expect(!from("https://evil.com/safari-web-extension://"))
+        // Расширение, которое поставили ещё из Polka, работает, пока не обновится.
+        let old = Bridge.Request(method: "POST", path: "/folders", query: [:], headers: ["x-polka": "1", "origin": Bridge.extensionOrigin], body: Data())
+        #expect(old.isFromExtension)
     }
 }

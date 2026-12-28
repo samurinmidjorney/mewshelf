@@ -3,9 +3,9 @@ import Network
 
 /// Маленький сервер для расширения браузера и ИИ-агентов. Отвечает только этому Mac.
 final class Bridge {
-    /// Другой порт нужен, только чтобы запустить рядом вторую Полку для проверки.
-    static let port = UInt16(ProcessInfo.processInfo.environment["POLKA_PORT"] ?? "") ?? 47615
-    /// Номер расширения Полки. Он задан ключом в manifest.json, поэтому чужое расширение им притвориться не может.
+    /// Другой порт нужен, только чтобы запустить рядом второй Mewshelf для проверки.
+    static let port = UInt16(ProcessInfo.processInfo.environment["MEWSHELF_PORT"] ?? "") ?? 47615
+    /// Номер расширения Mewshelf. Он задан ключом в manifest.json, поэтому чужое расширение им притвориться не может.
     static let extensionOrigin = "chrome-extension://lhmfpcpdpcelpfljfjoaadfkpoiplbdp"
 
     /// Во всех браузерах на основе Chrome номер один и тот же. Safari даёт расширению случайный адрес при установке.
@@ -19,8 +19,8 @@ final class Bridge {
         var query: [String: String]
         var headers: [String: String]
         var body: Data
-        /// Обычный сайт не может ни подставить такой Origin, ни отправить свой заголовок без разрешения.
-        var isFromExtension: Bool { headers["x-polka"] == "1" && Bridge.trusted(headers["origin"]) != nil }
+        /// Обычный сайт не может ни подставить такой Origin, ни отправить свой заголовок без разрешения. x-polka шлёт расширение до 0.9.1.
+        var isFromExtension: Bool { (headers["x-mewshelf"] ?? headers["x-polka"]) == "1" && Bridge.trusted(headers["origin"]) != nil }
         var isFromOwnExtension: Bool { isFromExtension && headers["origin"] == Bridge.extensionOrigin }
     }
 
@@ -36,7 +36,7 @@ final class Bridge {
 
     private static let limit = 48 << 20
     private var listener: NWListener?
-    /// Порт занят другой программой, например второй копией Полки.
+    /// Порт занят другой программой, например второй копией Mewshelf.
     var onBusy: (Bool) -> Void = { _ in }
     private var routes: [String: (Request) -> Response] = [:]
 
@@ -55,7 +55,7 @@ final class Bridge {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 15) { connection.cancel() }
             }
         }
-        // Порт может ещё держать прошлый запуск Полки: пробуем снова, пока он не освободится.
+        // Порт может ещё держать прошлый запуск Mewshelf: пробуем снова, пока он не освободится.
         listener.stateUpdateHandler = { state in
             if case .ready = state { MainActor.assumeIsolated { self.onBusy(false) } }
             guard case .failed = state else { return }
@@ -81,7 +81,7 @@ final class Bridge {
                 let buffer = buffer + (data ?? Data())
                 if let response = self.handle(buffer) {
                     let head = "HTTP/1.1 \(response.status)\r\nContent-Type: \(response.type); charset=utf-8\r\nContent-Length: \(response.body.count)\r\nConnection: close\r\n"
-                        + (response.reader.map { "Access-Control-Allow-Origin: \($0)\r\nAccess-Control-Allow-Headers: content-type, x-polka\r\nAccess-Control-Allow-Private-Network: true\r\nVary: Origin\r\n" } ?? "") + "\r\n"
+                        + (response.reader.map { "Access-Control-Allow-Origin: \($0)\r\nAccess-Control-Allow-Headers: content-type, x-mewshelf, x-polka\r\nAccess-Control-Allow-Private-Network: true\r\nVary: Origin\r\n" } ?? "") + "\r\n"
                     connection.send(content: Data(head.utf8) + response.body, completion: .contentProcessed { _ in connection.cancel() })
                 } else if done || error != nil || buffer.count > Self.limit + 32768 {
                     connection.cancel()
@@ -102,7 +102,7 @@ final class Bridge {
         }, uniquingKeysWith: { a, _ in a })
         let start = (lines.first ?? "").split(separator: " ")
         let reader = Self.trusted(headers["origin"])
-        // Браузер сначала спрашивает, можно ли расширению обратиться к Полке.
+        // Браузер сначала спрашивает, можно ли расширению обратиться к Mewshelf.
         if start.first == "OPTIONS", let reader { return Response(status: "204 No Content", body: Data(), reader: reader) }
         guard start.count == 3, headers["host"] == "127.0.0.1:\(Self.port)", let parts = URLComponents(string: String(start[1])),
               let route = routes["\(start[0]) \(parts.path)"] else { return .forbidden }
@@ -143,7 +143,7 @@ struct Shelf: Encodable {
 }
 
 extension Library {
-    /// Скрытое сюда не попадает, даже когда оно открыто в самой Полке.
+    /// Скрытое сюда не попадает, даже когда оно открыто в самой Mewshelf.
     func shelf(for url: String?) -> Shelf {
         // Папки перечисляем все, даже свёрнутые: rows() без списка раскрытых так и делает.
         let rows = plainRows.filter { !isSecret(folder: $0.id) }, known = Set(rows.map(\.id))

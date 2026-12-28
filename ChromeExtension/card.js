@@ -1,7 +1,7 @@
 // Скруглённая карточка поверх страницы. Внутри неё отдельный документ расширения: сайт не видит ни папок, ни того, что в ней набирают.
 (() => {
-  if (globalThis.polkaCard) return;
-  const host = document.createElement("polka-card");
+  if (globalThis.mewshelfCard) return;
+  const host = document.createElement("mewshelf-card");
   host.style.cssText = "all: initial !important; display: contents !important;";
   const root = host.attachShadow({ mode: "closed" });
   const dialog = document.createElement("dialog");
@@ -44,7 +44,7 @@
   function close() {
     if (isClosing) return true;
     isClosing = true;
-    globalThis.polkaCard = undefined;
+    globalThis.mewshelfCard = globalThis.polkaCard = undefined;
     // Расширение могло обновиться, пока карточка открыта. Закрыться она всё равно должна.
     try { chrome.runtime.onMessage.removeListener(listen); } catch {}
     const isShown = dialog.style.opacity === "1";
@@ -54,8 +54,9 @@
   }
 
   function listen(message) {
-    if (message.polkaHeight) resize(message.polkaHeight);
-    if (message.polkaClose) close();
+    const height = message.mewshelfHeight ?? message.polkaHeight;
+    if (height) resize(height);
+    if (message.mewshelfClose ?? message.polkaClose) close();
   }
 
   chrome.runtime.onMessage.addListener(listen);
@@ -64,5 +65,6 @@
   dialog.addEventListener("cancel", (event) => { event.preventDefault(); close(); });
   document.documentElement.append(host);
   dialog.showModal();
-  globalThis.polkaCard = { close };
+  // Сразу после обновления с 0.9.0 фоновая часть расширения ещё прежняя и знает карточку как polkaCard.
+  globalThis.mewshelfCard = globalThis.polkaCard = { close };
 })();

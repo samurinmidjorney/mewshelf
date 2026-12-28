@@ -7,32 +7,32 @@ html { background: var(--pane); overflow: hidden; }
 body { width: 320px; margin: 0; background: var(--pane); color: var(--ink); font: 13px/18px system-ui; -webkit-user-select: none; user-select: none; cursor: default; }
 #card body, body.card { width: auto; }
 /* Внутренний радиус 10 и отступ 14 дают карточке радиус 24. */
-main { padding: 14px; }
+main { padding: 16px; }
 
-header { display: flex; align-items: center; gap: 12px; }
+header { display: flex; align-items: center; gap: 8px; }
 #about { flex: 1; min-width: 0; }
 h1 { margin: 0; font-size: 14px; line-height: 18px; font-weight: 600; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
-p { display: flex; align-items: center; gap: 6px; margin: 2px 0 0; color: var(--soft); font-size: 12px; line-height: 16px; }
+p { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; color: var(--soft); font-size: 12px; line-height: 16px; }
 p span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 p.long span { white-space: normal; }
-#icon { flex: none; width: 14px; height: 14px; border-radius: 3px; object-fit: contain; }
+#icon { flex: none; width: 16px; height: 16px; border-radius: 3px; object-fit: contain; }
 
 button, input { font: inherit; color: inherit; border: 0; outline: 0; }
-button { height: 34px; padding: 0 12px; border-radius: 10px; font-weight: 500; background: var(--field); white-space: nowrap; }
+button { height: 32px; padding: 0 16px; border-radius: 8px; font-weight: 500; background: var(--field); white-space: nowrap; }
 button:hover { background: var(--chosen); }
 button:focus-visible { box-shadow: 0 0 0 2px var(--pane), 0 0 0 4px var(--soft); }
 #main { background: var(--ink); color: var(--pane); }
 #main:hover { opacity: 0.86; }
 #main:disabled { background: var(--field); color: var(--soft); opacity: 1; }
-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
 footer:has([hidden]) button { grid-column: 1 / -1; }
 
-label { display: flex; align-items: center; gap: 8px; height: 36px; margin-top: 14px; padding: 0 10px; border-radius: 10px; background: var(--field); }
+label { display: flex; align-items: center; gap: 8px; height: 32px; margin-top: 16px; padding: 0 8px; border-radius: 8px; background: var(--field); }
 label svg, li svg { flex: none; width: 16px; height: 16px; fill: none; stroke: var(--soft); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 input { flex: 1; min-width: 0; padding: 0; background: none; -webkit-user-select: text; user-select: text; }
 input::placeholder { color: var(--soft); opacity: 1; }
-ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 176px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--chosen) transparent; }
-li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; border-radius: 8px; }
+ul { list-style: none; margin: 8px 0 0; padding: 0; max-height: 176px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--chosen) transparent; }
+li { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 8px; }
 li:hover { background: var(--field); }
 li[aria-selected="true"] { background: var(--chosen); }
 li input { height: 100%; }

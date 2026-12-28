@@ -2,20 +2,29 @@ import AppKit
 import Foundation
 
 /// Просьбы из чата: создать папки, разложить закладки, поставить теги и так далее.
-/// Модель только понимает, о чём речь. Меняет библиотеку Полка и лишь после согласия человека.
+/// Модель только понимает, о чём речь. Меняет библиотеку Mewshelf и лишь после согласия человека.
 extension Assistant {
     struct Reply {
         var text: String, sources: [String] = []
         var proposal: Proposal?
         /// Страницы, которые открывали заново ради этого ответа.
         var visited: [String] = []
-        init(_ text: String, _ sources: [String] = [], proposal: Proposal? = nil, visited: [String] = []) { (self.text, self.sources, self.proposal, self.visited) = (text, sources, proposal, visited) }
+        var finds: [Material] = []
+        /// Закладки, которые видела модель.
+        var pages: [String] = []
+        /// Нашёлся ли ответ в том, что показали модели.
+        var found = true
+        init(_ text: String, _ sources: [String] = [], proposal: Proposal? = nil, visited: [String] = [], finds: [Material] = [], pages: [String] = [], found: Bool = true) {
+            (self.text, self.sources, self.proposal, self.visited, self.finds, self.pages, self.found) = (text, sources, proposal, visited, finds, pages, found)
+        }
         init(_ pair: (String, [String])) { (text, sources) = pair }
     }
 
     /// Всё, что нужно знать о просьбе. language — код языка разговора, spoken — как его назвать модели.
     struct Request {
         let kind: ChatKind, question: String, earlier: [Message], plan: AIFormat.SearchPlan, client: AIClient, language: String, spoken: String
+        /// Разговор, закладки, по которым он отвечает, и его папка.
+        let chat: String, pool: [Bookmark], folder: Folder?
         /// Прошлые вопросы вместе с этой просьбой.
         var talk = ""
         var previous: [String] {
@@ -91,7 +100,7 @@ extension Assistant {
         let shelf = shelf(), answer = try await act(r, AIFormat.nestRequest(folders: shelf.paths))
         guard let id = answer.folder.flatMap({ shelf.ids[$0] }), let folder = library.folder(id) else {
             // Речь о закладках, а не о самой папке.
-            return library.shareable.isEmpty ? missing(r) : try await handle(Request(kind: .sortBookmarks, question: r.question, earlier: r.earlier, plan: r.plan, client: r.client, language: r.language, spoken: r.spoken, talk: r.talk))
+            return library.shareable.isEmpty ? missing(r) : try await handle(Request(kind: .sortBookmarks, question: r.question, earlier: r.earlier, plan: r.plan, client: r.client, language: r.language, spoken: r.spoken, chat: r.chat, pool: r.pool, folder: r.folder, talk: r.talk))
         }
         // Папка уже лежит там, куда её просят переложить: значит, её хотят вынести.
         var into = answer.into.flatMap { shelf.ids[$0] }
@@ -111,7 +120,7 @@ extension Assistant {
         let gone = Set(roots.flatMap(library.subtree)), inside = library.shareable.count { $0.folderIDs.contains(where: gone.contains) }
         let spots = library.rows().filter { gone.contains($0.id) && !library.isSecret(folder: $0.id) }.map { Proposal.Spot(id: $0.id, path: library.names($0.id)) }
         let start = roots.count == 1 ? tr("Удалить папку «\(first.name)»?", in: r.language) : tr("Удалить эти папки?", in: r.language)
-        let end = inside > 0 ? tr("Закладки из неё останутся в Полке: \(inside).", in: r.language) : tr("Закладок внутри нет.", in: r.language)
+        let end = inside > 0 ? tr("Закладки из неё останутся в Mewshelf: \(inside).", in: r.language) : tr("Закладок внутри нет.", in: r.language)
         return Reply(start + " " + end, proposal: Proposal(action: .deleteFolders, folders: spots))
     }
 
@@ -132,12 +141,14 @@ extension Assistant {
         let nothing = Reply(tr("Не нашёл подходящих закладок.", in: r.language)), shelf = shelf(smart: r.kind != .sortBookmarks)
         // «Напомни завтра» говорит о напоминании, а не о дне, когда закладку сохранили.
         let period = r.kind == .setReminder ? nil : TimePhrase.period(in: r.question) ?? (TimePhrase.mentionsTime(r.question) ? r.plan.period() : nil)
-        let base = period.map { p in library.shareable.filter { p.contains($0.createdAt) } } ?? library.shareable
+        let base = period.map { p in r.pool.filter { p.contains($0.createdAt) } } ?? r.pool
         guard !base.isEmpty else { return nothing }
-        let shown = r.previous.compactMap(library.bookmark).filter { !library.isSecret($0) }
-        let pointed = Pointer.places(in: r.question, count: shown.count, language: r.language).map { shown[$0] }
+        let shown = r.previous.compactMap { id in r.pool.first { $0.id == id } }
+        var pointed = Pointer.places(in: r.question, count: shown.count, language: r.language).map { shown[$0] }
+        // «Открой его» после разговора об одной закладке: гадать не о чем.
+        if pointed.isEmpty, shown.count == 1, Pointer.isOne(r.question), !ChatText.mentionsFolder(r.question) || r.kind == .sortBookmarks { pointed = shown }
         let known = library.shareableTags, tags = TagTools.clean(r.plan.tags).filter { known[$0] != nil }
-        let found = library.choose(for: r.question, words: Array(r.plan.words.prefix(10)).filter { $0.count > 1 }, tags: tags, period: period, earlier: r.previous, limit: 30)
+        let found = library.choose(for: r.question, words: Array(r.plan.words.prefix(10)).filter { $0.count > 1 }, tags: tags, period: period, earlier: r.previous, among: r.pool, limit: 30)
         let pages = !pointed.isEmpty ? pointed : period == nil ? found.pages : found.pages.filter { b in base.contains { $0.id == b.id } }
         let lines = pages.enumerated().map { i, b in
             "\(i + 1). \(b.title.prefix(90)) — \(b.host)" + (b.tags.isEmpty ? "" : " — tags: \(b.tags.prefix(6).joined(separator: ", "))") + (b.folderIDs.isEmpty ? " — in no folder" : " — in \(b.folderIDs.map(library.path).joined(separator: "; "))")
@@ -221,7 +232,7 @@ extension Assistant {
         let queue = Array(items.filter { $0.folderIDs.count < 2 }.sorted { $0.folderIDs.count < $1.folderIDs.count }.prefix(120)), size = 20
         var proposal = Proposal(action: .sort), fresh: [String] = []
         for start in stride(from: 0, to: queue.count, by: size) {
-            if queue.count > size { stage = .sorting(start, queue.count) }
+            if queue.count > size { say(.sorting(start, queue.count), in: r.chat) }
             let part = Array(queue[start..<min(start + size, queue.count)])
             let rows = library.plainRows.filter { !library.isSecret(folder: $0.id) }.prefix(150), shelf = shelf()
             let folders = shelf.paths.map { path in (path, rows.first { $0.id == shelf.ids[path] }?.folder.details ?? "") } + fresh.map { ($0, "") }
@@ -249,44 +260,53 @@ extension Assistant {
 
     // MARK: Заново на сайт
 
-    /// Открывает сохранённые сайты и отвечает только по тому, что на них сейчас.
-    private func check(_ items: [Bookmark], _ r: Request) async throws -> Reply {
-        var fresh: [String: String] = [:], visited: [String] = [], failure = ""
-        let words = SearchTools.topic(r.question) + r.plan.words
+    /// Открывает сохранённые сайты и отвечает только по тому, что на них сейчас. instead: что ответить, если сайт не открылся.
+    func check(_ items: [Bookmark], _ r: Request, instead: Reply? = nil) async throws -> Reply {
+        var fresh: [String: String] = [:], materials: [Material] = [], visited: [String] = [], failure = ""
+        let words = SearchTools.topic(r.question) + r.plan.words, asked = Material.asked(in: r.question), topic = foreign(Material.topic(r.question), to: items)
+        let wanted = foreign(r.plan.words, to: items)
+        func hasFind() -> Bool { !Material.best(Material.ranked(materials, asked, topic + wanted, limit: 24), topic: topic, words: wanted).isEmpty }
         for b in items {
-            stage = .opening(b.host)
+            say(.opening(b.host), in: r.chat)
             do {
                 let page = try await visit(b.url)
-                guard !page.text.isEmpty else { throw AIError(tr("На странице нет текста")) }
-                var text = page.text
+                guard !page.text.isEmpty || !page.materials.isEmpty else { throw AIError(tr("На странице нет текста")) }
                 visited.append(b.url)
-                // Одного сайта хватает, чтобы заглянуть и на соседнюю его страницу, например с ценами.
-                if items.count == 1, let next = await nextPage(page, b, words, r) {
-                    stage = .opening(b.host)
-                    if let inner = try? await visit(next), !inner.text.isEmpty {
-                        visited.append(next)
-                        text = "Page \(next):\n\(ChatText.excerpt(inner.text, words: words, limit: settings.preset.budget / 2))\n\nPage \(b.url):\n\(ChatText.excerpt(page.text, words: words, limit: settings.preset.budget / 4))"
-                    }
+                library.setMaterials(page.materials, for: b.id)
+                materials += page.materials
+                var texts = [(b.url, page.text)], links = page.links
+                // Один сайт: ответ может быть на соседних его страницах, например с ценами. Дальше двух не идём и за сайт не выходим.
+                while items.count == 1, texts.count < 3, !hasFind(), let next = await nextPage(texts, links, b, words, r) {
+                    say(.opening(b.host), in: r.chat)
+                    links.removeAll { URLTools.key($0.url) == URLTools.key(next) }
+                    guard let inner = try? await visit(next), !inner.text.isEmpty, inner.url.isEmpty || URLTools.isSameSite(inner.url, as: b.url) else { continue }
+                    visited.append(next)
+                    texts.append((next, inner.text))
+                    materials += inner.materials.map { var m = $0; m.page = next; return m }
+                    links += inner.links.filter { link in !texts.contains { URLTools.key($0.0) == URLTools.key(link.url) } && !links.contains { $0.url == link.url } }
                 }
-                fresh[b.id] = text
+                let share = settings.preset.budget / (texts.count + 1)
+                fresh[b.id] = texts.count == 1 ? page.text : texts.reversed().map { "Page \($0.0):\n\(ChatText.excerpt($0.1, words: words, limit: share))" }.joined(separator: "\n\n")
             } catch is CancellationError { throw CancellationError() } catch { failure = trStored(error.localizedDescription) }
         }
-        stage = .reading
+        say(.reading, in: r.chat)
         let opened = items.filter { fresh[$0.id] != nil }, isOpen = !opened.isEmpty
+        if !isOpen, let instead { return instead }
         let choice = Library.Choice(pages: isOpen ? opened : items, reason: isOpen ? .visited : .pointed, total: items.count)
-        let asked = "Question: \(r.question.prefix(4000))"
-        var answer = Reply(try await reply(r.client, r.question, earlier: [], choice, nil, asked, r.spoken, Self.long(.now, r.language), fresh: fresh, words: words))
+        var answer = try await reply(r, choice, fresh: fresh, materials: isOpen ? materials : nil)
         answer.sources = answer.sources.isEmpty ? choice.pages.map(\.id) : answer.sources
         answer.visited = visited
+        // Просили показать, а на сайте этого нет: говорим прямо и называем, где смотрели.
+        if isOpen, !answer.found, !asked.isEmpty, items.count == 1 { answer.text = tr("На сайте \(items[0].host) этого не нашлось.", in: r.language) }
         if !isOpen { answer.text = tr("Сайт сейчас не открылся: \(failure). Отвечаю по сохранённому тексту.", in: r.language) + "\n\n" + answer.text }
         return answer
     }
 
-    private func nextPage(_ page: SitePage, _ b: Bookmark, _ words: [String], _ r: Request) async -> String? {
-        let links = page.links.filter { URLTools.host($0.url) == URLTools.host(b.url) && URLTools.key($0.url) != URLTools.key(b.url) }.prefix(60)
-        guard !links.isEmpty else { return nil }
+    private func nextPage(_ texts: [(String, String)], _ all: [SitePage.Link], _ b: Bookmark, _ words: [String], _ r: Request) async -> String? {
+        let links = all.filter { link in URLTools.isSameSite(link.url, as: b.url) && !texts.contains { URLTools.key($0.0) == URLTools.key(link.url) } }.prefix(60)
+        guard !links.isEmpty, let last = texts.last else { return nil }
         let list = links.enumerated().map { "\($0 + 1). \($1.title.prefix(60)) — \((URL(string: $1.url)?.path() ?? "").prefix(80))" }.joined(separator: "\n")
-        let user = "Question: \(r.question.prefix(1000))\n\nText of the page:\n\(ChatText.excerpt(page.text, words: words, limit: min(6000, settings.preset.budget / 2)))\n\nLinks:\n\(list)"
+        let user = "Question: \(r.question.prefix(1000))\n\nText of the page:\n\(ChatText.excerpt(last.1, words: words, limit: min(6000, settings.preset.budget / 2)))\n\nLinks:\n\(list)"
         guard let answer = try? await act(r, AIFormat.linkRequest, user), !answer.answered, let n = answer.link, links.indices.contains(n - 1) else { return nil }
         return links[n - 1].url
     }
@@ -306,8 +326,11 @@ extension Assistant {
     /// Делает то, на что человек согласился. Пока он думал, закладки и папки могли измениться: чего уже нет, пропускаем.
     @discardableResult
     func apply(_ id: UUID) -> Bool {
-        guard let p = messages.first(where: { $0.id == id })?.proposal, p.state == .waiting, carryOut(p) else { return false }
-        edit(id) { $0.proposal?.state = .done }
+        guard let p = message(id)?.proposal, p.state == .waiting, carryOut(p) else { return false }
+        // Новые закладки из этого сообщения тоже могут потом уйти в папку с паролем.
+        var added: [String] = []
+        if case .save(let links) = p.action { added = links.compactMap { library.existing($0)?.id } }
+        edit(id) { $0.proposal?.state = .done; $0.pages += added }
         library.afterUndo { [weak self] in self?.edit(id) { $0.proposal?.state = .undone } }
         return true
     }
@@ -353,5 +376,7 @@ extension Assistant {
 /// Текст страницы и ссылки с неё.
 struct SitePage: Sendable {
     struct Link: Sendable { var title: String, url: String }
-    var text: String, links: [Link] = []
+    var text: String, links: [Link] = [], materials: [Material] = []
+    /// Адрес, на котором страница оказалась после всех переходов.
+    var url = ""
 }

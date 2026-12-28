@@ -3,7 +3,7 @@ import SQLite3
 import Testing
 
 struct SearchTests {
-    private func directory() -> URL { FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)") }
+    private func directory() -> URL { FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)") }
 
     @Test func findsWordsInsidePages() throws {
         let library = try Library(store: Store(directory: directory()))

@@ -20,14 +20,14 @@ enum BookmarkFile {
         "书签栏", "书签", "其他书签", "移动设备书签", "收藏夹栏", "收藏夹", "个人收藏",
     ]
 
-    private static let ownMark = "<!-- Polka -->"
+    private static let ownMark = "<!-- Mewshelf -->"
 
     static func parse(_ html: String) -> [Item] {
         let pattern = #"<h3[^>]*>(.*?)</h3>|<a\s([^>]*)>(.*?)</a>|<dd>([^<]*)|<(/?)dl\b"#
         let regex = try! NSRegularExpression(pattern: pattern, options: [.caseInsensitive, .dotMatchesLineSeparators])
         let source = html as NSString
-        // «Панель закладок» и другие папки самого браузера стоят только в начале пути. В файле Полки их нет совсем.
-        let isOwn = html.prefix(300).contains(ownMark)
+        // «Панель закладок» и другие папки самого браузера стоят только в начале пути. В файле Mewshelf их нет совсем.
+        let isOwn = [ownMark, "<!-- Polka -->"].contains { html.prefix(300).contains($0) }
         var items: [Item] = [], stack: [String?] = [], pending: String?
         func group(_ m: NSTextCheckingResult, _ i: Int) -> String? {
             m.range(at: i).location == NSNotFound ? nil : source.substring(with: m.range(at: i))

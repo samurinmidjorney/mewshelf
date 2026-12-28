@@ -26,7 +26,7 @@ nonisolated final class StubService: URLProtocol, @unchecked Sendable {
 }
 
 @Suite(.serialized) final class ClientTests {
-    private let suite = "polka-tests-\(UUID().uuidString)"
+    private let suite = "mewshelf-tests-\(UUID().uuidString)"
     let settings: AISettings
 
     init() {

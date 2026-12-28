@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Случаи, на которых Полка когда-то теряла или портила данные.
+/// Случаи, на которых Mewshelf когда-то теряла или портила данные.
 struct EdgeTests {
     private func library(_ urls: [String] = []) throws -> Library {
         let library = try FeatureTests.make()
@@ -123,7 +123,7 @@ struct EdgeTests {
         library.setUnlocked(true)
         library.save(secret)
         library.move([library.bookmarks[0].id], to: secret.id)
-        let settings = AISettings(defaults: UserDefaults(suiteName: "polka-tests-\(UUID().uuidString)")!)
+        let settings = AISettings(defaults: UserDefaults(suiteName: "mewshelf-tests-\(UUID().uuidString)")!)
         (settings.preset, settings.model) = (.ollama, "test")
         let organizer = Organizer(library: library, settings: settings)
         organizer.add(library.bookmarks.map(\.id))

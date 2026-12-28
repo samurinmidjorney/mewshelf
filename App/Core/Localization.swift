@@ -51,7 +51,7 @@ enum AppLanguage {
         return (recognizer.languageHypotheses(withMaximum: 2)[.ukrainian] ?? 0) > 0.9 ? "uk" : "ru"
     }
 
-    /// Как назвать модели язык ответа. Вопрос может быть и на языке, которого в Полке нет.
+    /// Как назвать модели язык ответа. Вопрос может быть и на языке, которого в Mewshelf нет.
     static func forAnswer(to questions: [String]) -> String {
         let last = questions.last ?? "", language = spoken(in: questions)
         guard language == "en", last.split(whereSeparator: \.isWhitespace).count > 2, NLLanguageRecognizer.dominantLanguage(for: last) != .english else { return name(language) }

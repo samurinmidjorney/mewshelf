@@ -50,19 +50,27 @@ final class AISettings {
 }
 
 enum Keychain {
-    private static func query(_ account: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "local.polka.app", kSecAttrAccount as String: account]
+    private static func query(_ account: String, _ service: String = Home.id) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
     }
 
     static func read(_ account: String) -> String? {
+        if let value = value(account, Home.id) { return value }
+        // Ключ мог остаться под прежним именем программы.
+        guard let value = value(account, Home.oldID) else { return nil }
+        try? write(value, account: account)
+        return value
+    }
+
+    private static func value(_ account: String, _ service: String) -> String? {
         var item: CFTypeRef?
-        let request = query(account).merging([kSecReturnData as String: true]) { $1 }
+        let request = query(account, service).merging([kSecReturnData as String: true]) { $1 }
         guard SecItemCopyMatching(request as CFDictionary, &item) == errSecSuccess, let data = item as? Data else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
     static func write(_ value: String?, account: String) throws {
-        SecItemDelete(query(account) as CFDictionary)
+        for service in [Home.id, Home.oldID] { SecItemDelete(query(account, service) as CFDictionary) }
         guard let value else { return }
         let status = SecItemAdd(query(account).merging([kSecValueData as String: Data(value.utf8)]) { $1 } as CFDictionary, nil)
         guard status == errSecSuccess else { throw SQLiteError(message: tr("Связка ключей не сохранила ключ (\(Int(status)))")) }
@@ -102,7 +110,7 @@ struct AIClient {
         var url = base.appending(path: path)
         if settings.preset == .claude, path == "models" { url.append(queryItems: [URLQueryItem(name: "limit", value: "1000")]) }
         var request = URLRequest(url: url, timeoutInterval: timeout)
-        request.setValue("Polka/0.1.0", forHTTPHeaderField: "User-Agent")
+        request.setValue("Mewshelf/\(About.version)", forHTTPHeaderField: "User-Agent")
         for (name, value) in AIWire.headers(settings.preset, key: key) { request.setValue(value, forHTTPHeaderField: name) }
         if let body {
             request.httpMethod = "POST"

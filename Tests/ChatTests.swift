@@ -4,7 +4,7 @@ import Testing
 /// Чат: какие закладки попадают к модели и как читаются её ответы.
 struct ChatTests {
     private func library(_ count: Int = 0) throws -> Library {
-        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")))
+        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")))
         guard count > 0 else { return library }
         library.add((0..<count).map { "https://site\($0).com/page" }, folderID: nil)
         for (i, b) in library.bookmarks.enumerated() { library.update([b.id]) { $0.title = i == 3 ? "Шрифты для интерфейса" : "Страница \(i)"; $0.createdAt = .now.addingTimeInterval(-Double(i) * 86400 * 3) } }
@@ -31,7 +31,7 @@ struct ChatTests {
         #expect(nothing.reason == .emptyPeriod && nothing.pages.count == 3)
         let fonts = many.choose(for: "шрифты", words: ["шрифты"], tags: [], period: past)
         #expect(fonts.reason == .emptyPeriod && fonts.pages.map(\.title) == ["Шрифты для интерфейса"] && fonts.isMatched)
-        // На пустой период Полка отвечает сама, без модели.
+        // На пустой период Mewshelf отвечает сам, без модели.
         let november = Calendar.current.date(from: DateComponents(year: 2024, month: 11, day: 1))!..<Calendar.current.date(from: DateComponents(year: 2024, month: 12, day: 1))!
         let plain = Assistant.nothing(november, nothing, in: "ru"), topic = Assistant.nothing(november, fonts, in: "en")
         #expect(plain.0.contains("30 ноября 2024") && plain.0.contains("Страница 0") && plain.1 == [many.bookmarks.first { $0.title == "Страница 0" }!.id], "\(plain.0)")
@@ -111,7 +111,7 @@ struct ChatTests {
     }
 
     @Test func answersAboutAnEmptyLibraryAtOnce() throws {
-        let settings = AISettings(defaults: UserDefaults(suiteName: "polka-tests-\(UUID().uuidString)")!), assistant = Assistant(library: try library(), settings: settings)
+        let settings = AISettings(defaults: UserDefaults(suiteName: "mewshelf-tests-\(UUID().uuidString)")!), assistant = Assistant(library: try library(), settings: settings)
         assistant.ask("  ")
         #expect(assistant.messages.isEmpty)
         assistant.ask("Что сохранено за последнюю неделю?")

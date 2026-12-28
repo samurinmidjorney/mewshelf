@@ -225,30 +225,30 @@
         }
       }
     },
-    "2. Перетащи туда папку «Polka for Chrome» из окна Finder.": {
+    "2. Перетащи туда папку «Mewshelf for Chrome» из окна Finder.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Drag the “Polka for Chrome” folder there from the Finder window."
+            "value": "2. Drag the “Mewshelf for Chrome” folder there from the Finder window."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Перетащи туда папку «Polka for Chrome» из окна Finder."
+            "value": "2. Перетащи туда папку «Mewshelf for Chrome» из окна Finder."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Перетягни туди папку «Polka for Chrome» з вікна Finder."
+            "value": "2. Перетягни туди папку «Mewshelf for Chrome» з вікна Finder."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. 将“Polka for Chrome”文件夹从访达窗口拖到该页面。"
+            "value": "2. 将“Mewshelf for Chrome”文件夹从访达窗口拖到该页面。"
           }
         }
       }
@@ -281,30 +281,30 @@
         }
       }
     },
-    "3. На вкладке «Расширения» включи Polka.": {
+    "3. На вкладке «Расширения» включи Mewshelf.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. In the Extensions tab turn on Polka."
+            "value": "3. In the Extensions tab turn on Mewshelf."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. На вкладке «Расширения» включи Polka."
+            "value": "3. На вкладке «Расширения» включи Mewshelf."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. На вкладці «Розширення» ввімкни Polka."
+            "value": "3. На вкладці «Розширення» ввімкни Mewshelf."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. 在“扩展”标签页中启用 Polka。"
+            "value": "3. 在“扩展”标签页中启用 Mewshelf。"
           }
         }
       }
@@ -333,6 +333,118 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude、Codex 等支持 MCP 的应用可以搜索你的书签，并把找到的内容发送给它们的模型。智能体看不到隐藏文件夹，也不能删除书签。"
+          }
+        }
+      }
+    },
+    "Mewshelf закрыли раньше, чем пришёл ответ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf was closed before the answer came"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf закрыли раньше, чем пришёл ответ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf закрили раніше, ніж прийшла відповідь"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在回答到来之前 Mewshelf 已关闭"
+          }
+        }
+      }
+    },
+    "Mewshelf запускает %@ и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в %@.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf runs %1$@ and uses your subscription limits. The page address, title and the beginning of its text go to %2$@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf запускает %@ и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в %@."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf запускає %1$@ і витрачає ліміти твоєї підписки. Адреса, назва й початок тексту сторінки надходять до %2$@."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf 会运行 %1$@，并消耗你的订阅额度。网页的地址、标题和开头部分的文字会发送给 %2$@。"
+          }
+        }
+      }
+    },
+    "Mewshelf проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf checks Safari every five minutes and takes bookmarks and the Reading List. It writes nothing back: Apple doesn’t let other apps do that."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf перевіряє Safari раз на п’ять хвилин і бере закладки та список для читання. Назад у Safari нічого не пише: Apple не дозволяє це іншим програмам."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf 每五分钟检查一次 Safari，获取书签和阅读列表。不会写回 Safari：Apple 不允许其他应用这样做。"
+          }
+        }
+      }
+    },
+    "Mewshelf сам делает копию раз в день и хранит последние 14.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf makes a backup once a day and keeps the last 14."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf сам делает копию раз в день и хранит последние 14."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf сам робить копію раз на день і зберігає останні 14."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf 每天自动备份一次，并保留最近 14 份。"
           }
         }
       }
@@ -449,30 +561,30 @@
         }
       }
     },
-    "macOS не разрешила Полке уведомления. Включи их в Системных настройках → Уведомления → Polka. Сами напоминания сохранятся в разделе «Напоминания».": {
+    "macOS не разрешила Mewshelf уведомления. Включи их в Системных настройках → Уведомления → Mewshelf. Сами напоминания сохранятся в разделе «Напоминания».": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS doesn’t allow notifications from Polka. Turn them on in System Settings → Notifications → Polka. Your reminders stay in the Reminders section."
+            "value": "macOS doesn’t allow notifications from Mewshelf. Turn them on in System Settings → Notifications → Mewshelf. Your reminders stay in the Reminders section."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS не разрешила Полке уведомления. Включи их в Системных настройках → Уведомления → Polka. Сами напоминания сохранятся в разделе «Напоминания»."
+            "value": "macOS не разрешила Mewshelf уведомления. Включи их в Системных настройках → Уведомления → Mewshelf. Сами напоминания сохранятся в разделе «Напоминания»."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS не дозволила Полиці сповіщення. Увімкни їх у Системних параметрах → Сповіщення → Polka. Самі нагадування збережуться в розділі «Нагадування»."
+            "value": "macOS не дозволила Mewshelf сповіщення. Увімкни їх у Системних параметрах → Сповіщення → Mewshelf. Самі нагадування збережуться в розділі «Нагадування»."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "macOS 未允许 Polka 发送通知。请在“系统设置”→“通知”→“Polka”中开启。提醒仍会保留在“提醒”栏目中。"
+            "value": "macOS 未允许 Mewshelf 发送通知。请在“系统设置”→“通知”→“Mewshelf”中开启。提醒仍会保留在“提醒”栏目中。"
           }
         }
       }
@@ -841,6 +953,34 @@
         }
       }
     },
+    "Больше похожих тегов нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No more similar tags"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Больше похожих тегов нет"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Більше схожих тегів немає"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有更多相似的标签"
+          }
+        }
+      }
+    },
     "Браузеры": {
       "localizations": {
         "en": {
@@ -865,6 +1005,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "浏览器"
+          }
+        }
+      }
+    },
+    "В Mewshelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save to Mewshelf"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В Mewshelf"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У Mewshelf"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "保存到 Mewshelf"
           }
         }
       }
@@ -925,34 +1093,6 @@
         }
       }
     },
-    "В Полку": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save to Polka"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В Полку"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "У Polka"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "保存到 Polka"
-          }
-        }
-      }
-    },
     "В копии от %@ закладок: %lld. То, что есть сейчас, тоже сохранится отдельной копией.": {
       "localizations": {
         "en": {
@@ -977,6 +1117,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 的备份中有 %lld 个书签。当前内容也会另存为一份备份。"
+          }
+        }
+      }
+    },
+    "В папке «%@» пока нет закладок.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There are no bookmarks in “%@” yet."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В папке «%@» пока нет закладок."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У папці «%@» поки немає закладок."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文件夹“%@”中还没有书签。"
           }
         }
       }
@@ -1121,30 +1289,30 @@
         }
       }
     },
-    "Вернуть в Полку": {
+    "Вернуть в Mewshelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put back in Polka"
+            "value": "Put back in Mewshelf"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Вернуть в Полку"
+            "value": "Вернуть в Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повернути в Полицю"
+            "value": "Повернути в Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "恢复到 Polka"
+            "value": "恢复到 Mewshelf"
           }
         }
       }
@@ -1205,30 +1373,30 @@
         }
       }
     },
-    "Включи Polka в списке «Полный доступ к диску» и вернись сюда": {
+    "Включи Mewshelf в списке «Полный доступ к диску» и вернись сюда": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on Polka in the Full Disk Access list and come back here"
+            "value": "Turn on Mewshelf in the Full Disk Access list and come back here"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Включи Polka в списке «Полный доступ к диску» и вернись сюда"
+            "value": "Включи Mewshelf в списке «Полный доступ к диску» и вернись сюда"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Увімкни Polka у списку «Повний доступ до диска» і повернися сюди"
+            "value": "Увімкни Mewshelf у списку «Повний доступ до диска» і повернися сюди"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在“完全磁盘访问权限”列表中开启 Polka，然后回到这里"
+            "value": "在“完全磁盘访问权限”列表中开启 Mewshelf，然后回到这里"
           }
         }
       }
@@ -1373,6 +1541,34 @@
         }
       }
     },
+    "Вопрос или просьба": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Question or request"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вопрос или просьба"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитання або прохання"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "提问或请求"
+          }
+        }
+      }
+    },
     "Восстановить": {
       "localizations": {
         "en": {
@@ -1453,6 +1649,90 @@
           "stringUnit": {
             "state": "translated",
             "value": "已恢复书签：%lld"
+          }
+        }
+      }
+    },
+    "Вот ссылка.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here is the link."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот ссылка."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ось посилання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这是链接。"
+          }
+        }
+      }
+    },
+    "Вот ссылки.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here are the links."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот ссылки."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ось посилання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些是链接。"
+          }
+        }
+      }
+    },
+    "Вот что есть на странице.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here is what the page has."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вот что есть на странице."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ось що є на сторінці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页面上有这些内容。"
           }
         }
       }
@@ -1597,30 +1877,30 @@
         }
       }
     },
-    "Все теги: %lld": {
+    "Все теги о разном, объединять нечего": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "All tags: %lld"
+            "value": "Every tag is about something else, so there is nothing to merge"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Все теги: %lld"
+            "value": "Все теги о разном, объединять нечего"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усі теги: %lld"
+            "value": "Усі теги про різне, об’єднувати нічого"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "全部标签：%lld"
+            "value": "每个标签含义都不同，无需合并"
           }
         }
       }
@@ -1677,6 +1957,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "粘贴密钥"
+          }
+        }
+      }
+    },
+    "Вся библиотека": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Whole library"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вся библиотека"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Уся бібліотека"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "整个资料库"
           }
         }
       }
@@ -1761,6 +2069,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "每次重新启动 Safari 后都需要重复第 2 步：没有付费的 Apple 签名就只能这样。如果觉得麻烦，请使用下面的按钮。"
+          }
+        }
+      }
+    },
+    "Вчера": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yesterday"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вчера"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учора"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "昨天"
           }
         }
       }
@@ -2241,6 +2577,62 @@
         }
       }
     },
+    "Говори…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speak now…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говори…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Говори…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请说话…"
+          }
+        }
+      }
+    },
+    "Голос не покидает этот Mac": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your voice never leaves this Mac"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос не покидает этот Mac"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Голос не залишає цей Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的声音不会离开这台 Mac"
+          }
+        }
+      }
+    },
     "Голубой": {
       "localizations": {
         "en": {
@@ -2353,30 +2745,30 @@
         }
       }
     },
-    "Готово. Вернись в Полку, эту вкладку можно закрыть.": {
+    "Готово. Вернись в Mewshelf, эту вкладку можно закрыть.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Done. Go back to Polka, you can close this tab."
+            "value": "Done. Go back to Mewshelf, you can close this tab."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово. Вернись в Полку, эту вкладку можно закрыть."
+            "value": "Готово. Вернись в Mewshelf, эту вкладку можно закрыть."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Готово. Повернися в Полицю, цю вкладку можна закрити."
+            "value": "Готово. Повернися в Mewshelf, цю вкладку можна закрити."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "完成。请返回 Polka，此标签页可以关闭。"
+            "value": "完成。请返回 Mewshelf，此标签页可以关闭。"
           }
         }
       }
@@ -2517,6 +2909,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "保持书签同步"
+          }
+        }
+      }
+    },
+    "Диктовка": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictation"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктовка"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Диктування"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音输入"
           }
         }
       }
@@ -2857,34 +3277,6 @@
         }
       }
     },
-    "Добавь или импортируй их, и здесь можно будет задавать вопросы": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add or import some, and you can ask questions about them here"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Добавь или импортируй их, и здесь можно будет задавать вопросы"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Додай або імпортуй їх, і тут можна буде ставити запитання"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加或导入书签后，就可以在这里提问"
-          }
-        }
-      }
-    },
     "Доступ к закладкам": {
       "localizations": {
         "en": {
@@ -2941,6 +3333,34 @@
         }
       }
     },
+    "Другое": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Something else"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другое"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Інше"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他"
+          }
+        }
+      }
+    },
     "Другой адрес": {
       "localizations": {
         "en": {
@@ -2969,30 +3389,30 @@
         }
       }
     },
-    "Если Полка закрыта, агент откроет её сам, без окна поверх остальных. После переноса Полки в другую папку подключи её заново.": {
+    "Если Mewshelf закрыт, агент откроет его сам, без окна поверх остальных. После переноса Mewshelf в другую папку подключи его заново.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If Polka is closed, the agent opens it in the background. If you move Polka to another folder, connect it again."
+            "value": "If Mewshelf is closed, the agent opens it in the background. If you move Mewshelf to another folder, connect it again."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Если Полка закрыта, агент откроет её сам, без окна поверх остальных. После переноса Полки в другую папку подключи её заново."
+            "value": "Если Mewshelf закрыт, агент откроет его сам, без окна поверх остальных. После переноса Mewshelf в другую папку подключи его заново."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Якщо Полиця закрита, агент відкриє її сам, без вікна поверх інших. Після перенесення Полиці в іншу папку підключи її знову."
+            "value": "Якщо Mewshelf закрито, агент відкриє його сам, без вікна поверх інших. Після перенесення Mewshelf в іншу папку підключи його знову."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "如果 Polka 未运行，智能体会在后台打开它。移动 Polka 到其他文件夹后，请重新连接。"
+            "value": "如果 Mewshelf 未运行，智能体会在后台打开它。移动 Mewshelf 到其他文件夹后，请重新连接。"
           }
         }
       }
@@ -3021,34 +3441,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型有建议"
-          }
-        }
-      }
-    },
-    "Ещё можно попросить создать папки, разложить закладки, поменять теги или заново проверить сайт": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "You can also ask it to create folders, sort bookmarks, change tags or check a site again"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ещё можно попросить создать папки, разложить закладки, поменять теги или заново проверить сайт"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ще можна попросити створити папки, розкласти закладки, змінити теги або знову перевірити сайт"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "还可以让它创建文件夹、整理书签、修改标签或重新查看网站"
           }
         }
       }
@@ -3473,30 +3865,30 @@
         }
       }
     },
-    "Закладки из неё останутся в Полке: %lld.": {
+    "Закладки из неё останутся в Mewshelf: %lld.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bookmarks inside will stay in Polka: %lld."
+            "value": "The bookmarks inside will stay in Mewshelf: %lld."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закладки из неё останутся в Полке: %lld."
+            "value": "Закладки из неё останутся в Mewshelf: %lld."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закладки звідти залишаться в Полиці: %lld."
+            "value": "Закладки звідти залишаться в Mewshelf: %lld."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "里面的书签会保留在 Polka 中：%lld 个。"
+            "value": "里面的书签会保留在 Mewshelf 中：%lld 个。"
           }
         }
       }
@@ -3553,6 +3945,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "书签不会离开这台 Mac。"
+          }
+        }
+      }
+    },
+    "Закладки останутся на месте.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your bookmarks will stay."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закладки останутся на месте."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закладки залишаться на місці."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书签不会受影响。"
           }
         }
       }
@@ -3781,34 +4201,6 @@
         }
       }
     },
-    "Закладок пока нет": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No bookmarks yet"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закладок пока нет"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закладок поки немає"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "还没有书签"
-          }
-        }
-      }
-    },
     "Закладок пока нет. Добавь или импортируй их, и я смогу по ним отвечать.": {
       "localizations": {
         "en": {
@@ -3861,6 +4253,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "书签：%lld"
+          }
+        }
+      }
+    },
+    "Закончить диктовку": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop dictating"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закончить диктовку"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завершити диктування"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "结束语音输入"
+          }
+        }
+      }
+    },
+    "Закрой Polka и открой Mewshelf снова": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Polka and open Mewshelf again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрой Polka и открой Mewshelf снова"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрий Polka і відкрий Mewshelf знову"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请退出 Polka，然后重新打开 Mewshelf"
           }
         }
       }
@@ -4089,6 +4537,34 @@
         }
       }
     },
+    "Записываю…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Writing it down…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записываю…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Записую…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在记录…"
+          }
+        }
+      }
+    },
     "Заполни условие, и здесь появятся закладки": {
       "localizations": {
         "en": {
@@ -4169,6 +4645,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "模型的建议会显示在这里"
+          }
+        }
+      }
+    },
+    "Здесь появятся твои разговоры": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your chats will appear here"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Здесь появятся твои разговоры"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тут з’являться твої розмови"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的对话会显示在这里"
           }
         }
       }
@@ -4285,6 +4789,34 @@
         }
       }
     },
+    "Из Mewshelf пропало много закладок": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Many bookmarks disappeared from Mewshelf"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Из Mewshelf пропало много закладок"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Із Mewshelf зникло багато закладок"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf 中有大量书签消失"
+          }
+        }
+      }
+    },
     "Из Safari добавлено: %lld": {
       "localizations": {
         "en": {
@@ -4309,34 +4841,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "从 Safari 添加：%lld"
-          }
-        }
-      }
-    },
-    "Из Полки пропало много закладок": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Many bookmarks disappeared from Polka"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Из Полки пропало много закладок"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Із Полиці зникло багато закладок"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka 中有大量书签消失"
           }
         }
       }
@@ -4369,30 +4873,30 @@
         }
       }
     },
-    "Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Полки в Chrome. Скрытые папки в Chrome не попадают.": {
+    "Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Mewshelf в Chrome. Скрытые папки в Chrome не попадают.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Changes go both ways: folders, titles and deletions. This needs the Polka extension in Chrome. Hidden folders never get to Chrome."
+            "value": "Changes go both ways: folders, titles and deletions. This needs the Mewshelf extension in Chrome. Hidden folders never get to Chrome."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Полки в Chrome. Скрытые папки в Chrome не попадают."
+            "value": "Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Mewshelf в Chrome. Скрытые папки в Chrome не попадают."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зміни йдуть в обидва боки: папки, назви, видалення. Потрібне розширення Полиці в Chrome. Приховані папки в Chrome не потрапляють."
+            "value": "Зміни йдуть в обидва боки: папки, назви, видалення. Потрібне розширення Mewshelf в Chrome. Приховані папки в Chrome не потрапляють."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "更改双向同步：文件夹、标题和删除操作。需要在 Chrome 中安装 Polka 扩展。隐藏文件夹不会同步到 Chrome。"
+            "value": "更改双向同步：文件夹、标题和删除操作。需要在 Chrome 中安装 Mewshelf 扩展。隐藏文件夹不会同步到 Chrome。"
           }
         }
       }
@@ -4533,6 +5037,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "靛蓝色"
+          }
+        }
+      }
+    },
+    "Искать во всей библиотеке": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search the whole library"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать во всей библиотеке"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати в усій бібліотеці"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索整个资料库"
+          }
+        }
+      }
+    },
+    "Искать только в папке": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search in one folder only"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Искать только в папке"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукати лише в папці"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅在文件夹中搜索"
+          }
+        }
+      }
+    },
+    "История": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "History"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Історія"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史记录"
+          }
+        }
+      }
+    },
+    "История чата удалена": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat history deleted"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "История чата удалена"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Історію чату видалено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "聊天记录已删除"
+          }
+        }
+      }
+    },
+    "Ищу синонимы…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for synonyms…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищу синонимы…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукаю синоніми…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在查找同义词…"
           }
         }
       }
@@ -4733,30 +5377,30 @@
         }
       }
     },
-    "Кнопка Полки": {
+    "Кнопка Mewshelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka button"
+            "value": "Mewshelf button"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кнопка Полки"
+            "value": "Кнопка Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кнопка Polka"
+            "value": "Кнопка Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka 按钮"
+            "value": "Mewshelf 按钮"
           }
         }
       }
@@ -4835,6 +5479,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "Команда для Термінала"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "终端命令"
+          }
+        }
+      }
+    },
+    "Команда для терминала": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminal command"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда для терминала"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Команда для термінала"
           }
         },
         "zh-Hans": {
@@ -5013,6 +5685,62 @@
         }
       }
     },
+    "Микрофон не включился. Попробуй ещё раз": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone did not start. Try again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон не включился. Попробуй ещё раз"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон не ввімкнувся. Спробуй ще раз"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风未能启动，请重试"
+          }
+        }
+      }
+    },
+    "Микрофон не найден": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No microphone found"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Микрофон не найден"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон не знайдено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到麦克风"
+          }
+        }
+      }
+    },
     "Минимум 6 символов": {
       "localizations": {
         "en": {
@@ -5097,58 +5825,58 @@
         }
       }
     },
-    "Модель ищет синонимы…": {
+    "Модель для диктовки": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The model is looking for synonyms…"
+            "value": "Dictation model"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель ищет синонимы…"
+            "value": "Модель для диктовки"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель шукає синоніми…"
+            "value": "Модель для диктування"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "模型正在查找同义标签…"
+            "value": "语音输入模型"
           }
         }
       }
     },
-    "Модель не нашла синонимов.": {
+    "Модель может найти синонимы: «ui» и «интерфейс»": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The model found no synonyms."
+            "value": "The model can find synonyms, like “ui” and “interface”"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель не нашла синонимов."
+            "value": "Модель может найти синонимы: «ui» и «интерфейс»"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель не знайшла синонімів."
+            "value": "Модель може знайти синоніми: «ui» та «інтерфейс»"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "模型没有找到同义标签。"
+            "value": "模型可以查找同义词，例如“ui”和“界面”"
           }
         }
       }
@@ -5293,30 +6021,30 @@
         }
       }
     },
-    "Модель прочитает подходящие закладки, твои заметки и выделения и покажет, откуда взяла ответ": {
+    "Модель речи повреждена. Удали её в настройках и скачай снова": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The model reads matching bookmarks, your notes and highlights, and shows where the answer came from"
+            "value": "The speech model is damaged. Delete it in Settings and download it again"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель прочитает подходящие закладки, твои заметки и выделения и покажет, откуда взяла ответ"
+            "value": "Модель речи повреждена. Удали её в настройках и скачай снова"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Модель прочитає відповідні закладки, твої нотатки й виділення та покаже, звідки взяла відповідь"
+            "value": "Модель мовлення пошкоджено. Видали її в налаштуваннях і завантаж знову"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "模型会阅读相关书签、你的笔记和高亮，并标明答案来源"
+            "value": "语音模型已损坏，请在设置中删除后重新下载"
           }
         }
       }
@@ -5401,6 +6129,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "待确认"
+          }
+        }
+      }
+    },
+    "На сайте %@ этого не нашлось.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I could not find this on %@."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сайте %@ этого не нашлось."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На сайті %@ цього не знайшлося."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 上没有找到。"
           }
         }
       }
@@ -5513,6 +6269,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "本机"
+          }
+        }
+      }
+    },
+    "Надиктовать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dictate"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надиктовать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Надиктувати"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "语音输入"
           }
         }
       }
@@ -6273,34 +7057,6 @@
         }
       }
     },
-    "Начать заново": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start over"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать заново"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Почати спочатку"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "重新开始"
-          }
-        }
-      }
-    },
     "Не выбрана": {
       "localizations": {
         "en": {
@@ -6693,6 +7449,34 @@
         }
       }
     },
+    "Не удалось записать файл на диск": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be written to disk"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось записать файл на диск"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося записати файл на диск"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法将文件写入磁盘"
+          }
+        }
+      }
+    },
     "Не удалось открыть файл": {
       "localizations": {
         "en": {
@@ -6717,6 +7501,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法打开文件"
+          }
+        }
+      }
+    },
+    "Не удалось перенести библиотеку из папки Polka: %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t move the library from the Polka folder: %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось перенести библиотеку из папки Polka: %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося перенести бібліотеку з папки Polka: %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法从 Polka 文件夹移动资料库：%@"
           }
         }
       }
@@ -6857,6 +7669,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法创建备份"
+          }
+        }
+      }
+    },
+    "Не удалось скачать. Попробуй позже": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download failed. Try again later"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось скачать. Попробуй позже"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити. Спробуй пізніше"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载失败，请稍后再试"
+          }
+        }
+      }
+    },
+    "Не удалось скачать. Проверь интернет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download failed. Check your connection"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось скачать. Проверь интернет"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити. Перевір інтернет"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载失败，请检查网络"
           }
         }
       }
@@ -7085,6 +7953,34 @@
         }
       }
     },
+    "Нет доступа к микрофону": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No access to the microphone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет доступа к микрофону"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Немає доступу до мікрофона"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法使用麦克风"
+          }
+        }
+      }
+    },
     "Нет доступа к файлу Safari": {
       "localizations": {
         "en": {
@@ -7277,6 +8173,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "无需安装，Firefox 也适用"
+          }
+        }
+      }
+    },
+    "Ничего не слышно. Проверь микрофон": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing was heard. Check the microphone"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ничего не слышно. Проверь микрофон"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нічого не чути. Перевір мікрофон"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有听到声音，请检查麦克风"
           }
         }
       }
@@ -7477,6 +8401,34 @@
         }
       }
     },
+    "Новый разговор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New chat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый разговор"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нова розмова"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新对话"
+          }
+        }
+      }
+    },
     "Нужен вход. Выполни в Терминале: %@": {
       "localizations": {
         "en": {
@@ -7533,30 +8485,58 @@
         }
       }
     },
-    "О Полке": {
+    "Нужно один раз скачать модель речи, %lld МБ. Голос не покидает этот Mac.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "About Polka"
+            "value": "Mewshelf needs to download a speech model once, %lld MB. Your voice never leaves this Mac."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "О Полке"
+            "value": "Нужно один раз скачать модель речи, %lld МБ. Голос не покидает этот Mac."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Про Polka"
+            "value": "Потрібно один раз завантажити модель мовлення, %lld МБ. Голос не залишає цей Mac."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "关于 Polka"
+            "value": "需要下载一次语音模型，%lld MB。你的声音不会离开这台 Mac。"
+          }
+        }
+      }
+    },
+    "О Mewshelf": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "About Mewshelf"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "О Mewshelf"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Про Mewshelf"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关于 Mewshelf"
           }
         }
       }
@@ -7729,58 +8709,30 @@
         }
       }
     },
-    "Объединить: %lld": {
+    "Объединить": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Merge: %lld"
+            "value": "Merge"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Объединить: %lld"
+            "value": "Объединить"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Об’єднати: %lld"
+            "value": "Об’єднати"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "合并：%lld"
-          }
-        }
-      }
-    },
-    "Одинаковых по написанию тегов нет. Синонимы может поискать модель.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No tags are spelled alike. The model can look for synonyms."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Одинаковых по написанию тегов нет. Синонимы может поискать модель."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Однакових за написанням тегів немає. Синоніми може пошукати модель."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有拼写相近的标签。可以让模型查找同义标签。"
+            "value": "合并"
           }
         }
       }
@@ -8429,6 +9381,34 @@
         }
       }
     },
+    "Открыть настройки": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Settings"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Открыть настройки"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відкрити налаштування"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
+          }
+        }
+      }
+    },
     "Открыть настройки macOS…": {
       "localizations": {
         "en": {
@@ -8961,30 +9941,30 @@
         }
       }
     },
-    "Отметь варианты модели, которые подходят.": {
+    "Отметь варианты модели, которые подходят": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tick the model’s suggestions you agree with."
+            "value": "Select the model’s suggestions that fit"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отметь варианты модели, которые подходят."
+            "value": "Отметь варианты модели, которые подходят"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Познач ті варіанти моделі, з якими погоджуєшся."
+            "value": "Познач варіанти моделі, які підходять"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请勾选你同意的模型建议。"
+            "value": "请选择合适的模型建议"
           }
         }
       }
@@ -9041,6 +10021,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "已标记为已读"
+          }
+        }
+      }
+    },
+    "Отмечено: %lld из %lld": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selected: %lld of %lld"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечено: %lld из %lld"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначено: %lld з %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %lld / %lld"
           }
         }
       }
@@ -9297,30 +10305,30 @@
         }
       }
     },
-    "Папка в порядке, но вычистить её закладки из старых копий не получилось. Полка попробует снова при следующем запуске. Копии лежат в папке Backups.": {
+    "Папка в порядке, но вычистить её закладки из старых копий не получилось. Mewshelf попробует снова при следующем запуске. Копии лежат в папке Backups.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The folder is fine, but its bookmarks couldn’t be removed from older backups. Polka will try again at the next launch. The backups are in the Backups folder."
+            "value": "The folder is fine, but its bookmarks couldn’t be removed from older backups. Mewshelf will try again at the next launch. The backups are in the Backups folder."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Папка в порядке, но вычистить её закладки из старых копий не получилось. Полка попробует снова при следующем запуске. Копии лежат в папке Backups."
+            "value": "Папка в порядке, но вычистить её закладки из старых копий не получилось. Mewshelf попробует снова при следующем запуске. Копии лежат в папке Backups."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "З папкою все гаразд, але прибрати її закладки зі старих копій не вдалося. Полка спробує знову під час наступного запуску. Копії лежать у папці Backups."
+            "value": "З папкою все гаразд, але прибрати її закладки зі старих копій не вдалося. Mewshelf спробує знову під час наступного запуску. Копії лежать у папці Backups."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "文件夹没有问题，但未能从旧备份中清除其书签。Polka 会在下次启动时重试。备份位于 Backups 文件夹。"
+            "value": "文件夹没有问题，但未能从旧备份中清除其书签。Mewshelf 会在下次启动时重试。备份位于 Backups 文件夹。"
           }
         }
       }
@@ -9353,30 +10361,30 @@
         }
       }
     },
-    "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Полки нельзя.": {
+    "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Mewshelf нельзя.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The folder is locked with a password, so its links will be deleted for good. You can’t undo this or get them back from a Polka backup."
+            "value": "The folder is locked with a password, so its links will be deleted for good. You can’t undo this or get them back from a Mewshelf backup."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Полки нельзя."
+            "value": "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Mewshelf нельзя."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Папку закрито паролем, тому посилання з неї буде видалено назавжди. Скасувати це або дістати їх із резервної копії Полки не можна."
+            "value": "Папку закрито паролем, тому посилання з неї буде видалено назавжди. Скасувати це або дістати їх із резервної копії Mewshelf не можна."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "该文件夹已用密码锁定，其中的链接将被永久删除。此操作无法撤销，也无法从 Polka 备份中恢复。"
+            "value": "该文件夹已用密码锁定，其中的链接将被永久删除。此操作无法撤销，也无法从 Mewshelf 备份中恢复。"
           }
         }
       }
@@ -10781,6 +11789,34 @@
         }
       }
     },
+    "Пока чат отвечал, папку закрыли паролем. Спроси ещё раз": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The folder was locked while the chat was answering. Ask again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пока чат отвечал, папку закрыли паролем. Спроси ещё раз"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поки чат відповідав, папку закрили паролем. Запитай ще раз"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答期间文件夹已加密。请再问一次"
+          }
+        }
+      }
+    },
     "Показать в Finder": {
       "localizations": {
         "en": {
@@ -10921,6 +11957,62 @@
         }
       }
     },
+    "Показать историю": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show history"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать историю"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати історію"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示历史记录"
+          }
+        }
+      }
+    },
+    "Показать меньше": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show less"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показать меньше"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показати менше"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "收起"
+          }
+        }
+      }
+    },
     "Показать пароль": {
       "localizations": {
         "en": {
@@ -11029,118 +12121,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示符合以下条件的书签"
-          }
-        }
-      }
-    },
-    "Полка": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полка"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka"
-          }
-        }
-      }
-    },
-    "Полка делает копию раз в день сама и хранит последние 14.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka makes a backup once a day and keeps the last 14."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полка делает копию раз в день сама и хранит последние 14."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka сама робить копію раз на день і зберігає останні 14."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka 每天自动备份一次，并保留最近 14 份。"
-          }
-        }
-      }
-    },
-    "Полка запускает %@ и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в %@.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka runs %1$@ and uses your subscription limits. The page address, title and the beginning of its text go to %2$@."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полка запускает %@ и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в %@."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka запускає %1$@ і витрачає ліміти твоєї підписки. Адреса, назва й початок тексту сторінки надходять до %2$@."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka 会运行 %1$@，并消耗你的订阅额度。网页的地址、标题和开头部分的文字会发送给 %2$@。"
-          }
-        }
-      }
-    },
-    "Полка проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka checks Safari every five minutes and takes bookmarks and the Reading List. It writes nothing back: Apple doesn’t let other apps do that."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полка проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Полиця перевіряє Safari раз на п’ять хвилин і бере закладки та список для читання. Назад у Safari нічого не пише: Apple не дозволяє це іншим програмам."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Polka 每五分钟检查一次 Safari，获取书签和阅读列表。不会写回 Safari：Apple 不允许其他应用这样做。"
           }
         }
       }
@@ -11313,6 +12293,62 @@
         }
       }
     },
+    "Последние 30 дней": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 30 days"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 30 дней"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 30 днів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 30 天"
+          }
+        }
+      }
+    },
+    "Последние 7 дней": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last 7 days"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последние 7 дней"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останні 7 днів"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近 7 天"
+          }
+        }
+      }
+    },
     "Последняя закладка (%@): %@": {
       "localizations": {
         "en": {
@@ -11341,58 +12377,86 @@
         }
       }
     },
-    "Потом нажимай её на любой странице. Полка откроет окно, где можно выбрать папку и сохранить.": {
+    "Потом нажимай её на любой странице. Mewshelf откроет окно, где можно выбрать папку и сохранить.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Then click it on any page. Polka opens a window where you choose a folder and save."
+            "value": "Then click it on any page. Mewshelf opens a window where you choose a folder and save."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потом нажимай её на любой странице. Полка откроет окно, где можно выбрать папку и сохранить."
+            "value": "Потом нажимай её на любой странице. Mewshelf откроет окно, где можно выбрать папку и сохранить."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Потім натискай її на будь-якій сторінці. Polka відкриє вікно, де можна вибрати папку й зберегти."
+            "value": "Потім натискай її на будь-якій сторінці. Mewshelf відкриє вікно, де можна вибрати папку й зберегти."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "之后在任意页面点击它，Polka 会打开一个窗口，供你选择文件夹并保存。"
+            "value": "之后在任意页面点击它，Mewshelf 会打开一个窗口，供你选择文件夹并保存。"
           }
         }
       }
     },
-    "Похожие теги можно объединить. Закладки останутся на месте, действие можно отменить.": {
+    "Похожие теги станут одним. Закладки останутся на месте.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Similar tags can be merged. Bookmarks stay where they are, and you can undo it."
+            "value": "Similar tags become one. Bookmarks stay where they are."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Похожие теги можно объединить. Закладки останутся на месте, действие можно отменить."
+            "value": "Похожие теги станут одним. Закладки останутся на месте."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Схожі теги можна об’єднати. Закладки залишаться на місці, дію можна скасувати."
+            "value": "Схожі теги стануть одним. Закладки залишаться на місці."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "相似的标签可以合并。书签不会移动，操作可以撤销。"
+            "value": "相似的标签会合并成一个，书签保持不动。"
+          }
+        }
+      }
+    },
+    "Похожих тегов нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No similar tags"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Похожих тегов нет"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Схожих тегів немає"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有相似的标签"
           }
         }
       }
@@ -11449,6 +12513,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "来自模型的建议。只有接受后，文件夹和标签才会更改"
+          }
+        }
+      }
+    },
+    "Привет! Закладок пока нет. Добавь или импортируй их, и можно будет задавать вопросы.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi! There are no bookmarks yet. Add or import some, and you can start asking."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привет! Закладок пока нет. Добавь или импортируй их, и можно будет задавать вопросы."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привіт! Закладок ще немає. Додай або імпортуй їх, і можна буде ставити запитання."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你好！这里还没有书签。添加或导入一些，就可以开始提问了。"
+          }
+        }
+      }
+    },
+    "Привет! Спрашивай о том, что сохранено: покажу, откуда ответ. Ещё могу создать папки, разложить закладки и поменять теги.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hi! Ask about anything you saved, and I’ll show where the answer came from. I can also make folders, sort bookmarks and change tags."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привет! Спрашивай о том, что сохранено: покажу, откуда ответ. Ещё могу создать папки, разложить закладки и поменять теги."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Привіт! Питай про те, що збережено: покажу, звідки відповідь. Ще можу створити папки, розкласти закладки й змінити теги."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你好！可以问我你保存过的内容，我会标明答案出处。我还能新建文件夹、整理书签和修改标签。"
           }
         }
       }
@@ -12069,6 +13189,62 @@
         }
       }
     },
+    "Развёрнуто": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Развёрнуто"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розгорнуто"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已展开"
+          }
+        }
+      }
+    },
+    "Разговор удалён": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chat deleted"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разговор удалён"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розмову видалено"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对话已删除"
+          }
+        }
+      }
+    },
     "Разложи закладки по папкам": {
       "localizations": {
         "en": {
@@ -12181,6 +13357,34 @@
         }
       }
     },
+    "Разреши Mewshelf микрофон в настройках системы и попробуй снова": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow Mewshelf to use the microphone in System Settings and try again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разреши Mewshelf микрофон в настройках системы и попробуй снова"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Дозволь Mewshelf мікрофон у системних налаштуваннях і спробуй ще раз"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在系统设置中允许 Mewshelf 使用麦克风，然后重试"
+          }
+        }
+      }
+    },
     "Разрешить модели придумывать новые теги": {
       "localizations": {
         "en": {
@@ -12265,30 +13469,30 @@
         }
       }
     },
-    "Расширение уже внутри Полки": {
+    "Расширение уже внутри Mewshelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The extension is already inside Polka"
+            "value": "The extension is already inside Mewshelf"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расширение уже внутри Полки"
+            "value": "Расширение уже внутри Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Розширення вже всередині Polka"
+            "value": "Розширення вже всередині Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "扩展已内置在 Polka 中"
+            "value": "扩展已内置在 Mewshelf 中"
           }
         }
       }
@@ -12345,6 +13549,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "粉色"
+          }
+        }
+      }
+    },
+    "С чего начнём?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Where shall we start?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "С чего начнём?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "З чого почнемо?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从哪里开始？"
           }
         }
       }
@@ -12741,6 +13973,62 @@
         }
       }
     },
+    "Свёрнуто": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Свёрнуто"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Згорнуто"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已折叠"
+          }
+        }
+      }
+    },
+    "Сегодня": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сегодня"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сьогодні"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
+        }
+      }
+    },
     "Сегодня вечером": {
       "localizations": {
         "en": {
@@ -12965,6 +14253,118 @@
         }
       }
     },
+    "Синонимов тоже нет": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No synonyms either"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синонимов тоже нет"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Синонімів теж немає"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "也没有同义词"
+          }
+        }
+      }
+    },
+    "Скачать": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачать"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажити"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载"
+          }
+        }
+      }
+    },
+    "Скачать, %lld МБ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download, %lld MB"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачать, %lld МБ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажити, %lld МБ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载，%lld MB"
+          }
+        }
+      }
+    },
+    "Скачиваю модель речи": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading the speech model"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скачиваю модель речи"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завантажую модель мовлення"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载语音模型"
+          }
+        }
+      }
+    },
     "Скопировано": {
       "localizations": {
         "en": {
@@ -13045,6 +14445,62 @@
           "stringUnit": {
             "state": "translated",
             "value": "拷贝地址"
+          }
+        }
+      }
+    },
+    "Скопировать команду": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy the command"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать команду"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати команду"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制命令"
+          }
+        }
+      }
+    },
+    "Скопировать ответ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy answer"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопировать ответ"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скопіювати відповідь"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制回答"
           }
         }
       }
@@ -13161,6 +14617,34 @@
         }
       }
     },
+    "Скрыть историю": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide history"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Скрыть историю"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сховати історію"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏历史记录"
+          }
+        }
+      }
+    },
     "Скрыть пароль": {
       "localizations": {
         "en": {
@@ -13217,30 +14701,30 @@
         }
       }
     },
-    "Следующие полгода Полка о них не напомнит": {
+    "Следующие полгода Mewshelf о них не напомнит": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka won’t bring them up for the next six months"
+            "value": "Mewshelf won’t bring them up for the next six months"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Следующие полгода Полка о них не напомнит"
+            "value": "Следующие полгода Mewshelf о них не напомнит"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Наступні пів року Полиця про них не нагадає"
+            "value": "Наступні пів року Mewshelf про них не нагадає"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "接下来半年 Polka 不会再提醒"
+            "value": "接下来半年 Mewshelf 不会再提醒"
           }
         }
       }
@@ -13297,6 +14781,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "关键词"
+          }
+        }
+      }
+    },
+    "Сначала выбери модель": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose a model first"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала выбери модель"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спершу вибери модель"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先选择模型"
           }
         }
       }
@@ -14029,62 +15541,6 @@
         }
       }
     },
-    "Спроси о закладках или попроси что-нибудь сделать": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask about your bookmarks or tell Polka what to do"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спроси о закладках или попроси что-нибудь сделать"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запитай про закладки або попроси щось зробити"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "询问书签，或让 Polka 做点什么"
-          }
-        }
-      }
-    },
-    "Спроси о том, что уже сохранено": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ask about what you’ve saved"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Спроси о том, что уже сохранено"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Запитай про те, що вже збережено"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "询问你保存过的内容"
-          }
-        }
-      }
-    },
     "Спросить": {
       "localizations": {
         "en": {
@@ -14137,6 +15593,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "向书签提问"
+          }
+        }
+      }
+    },
+    "Спросить по этой папке": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask About This Folder"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спросить по этой папке"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Запитати про цю папку"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "询问此文件夹"
           }
         }
       }
@@ -15345,6 +16829,62 @@
         }
       }
     },
+    "Удалить всю историю чата?": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all chat history?"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всю историю чата?"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити всю історію чату?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除全部聊天记录？"
+          }
+        }
+      }
+    },
+    "Удалить всю историю…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete all history…"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить всю историю…"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити всю історію…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除全部历史记录…"
+          }
+        }
+      }
+    },
     "Удалить выделение": {
       "localizations": {
         "en": {
@@ -15401,30 +16941,58 @@
         }
       }
     },
-    "Удалить и в Полке": {
+    "Удалить и в Mewshelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Delete in Polka too"
+            "value": "Delete in Mewshelf too"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Удалить и в Полке"
+            "value": "Удалить и в Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Видалити і в Полиці"
+            "value": "Видалити і в Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 Polka 中也删除"
+            "value": "在 Mewshelf 中也删除"
+          }
+        }
+      }
+    },
+    "Удалить историю": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete History"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить историю"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити історію"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除历史记录"
           }
         }
       }
@@ -15481,6 +17049,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "要删除文件夹“%@”吗？"
+          }
+        }
+      }
+    },
+    "Удалить разговор": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete chat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удалить разговор"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видалити розмову"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除对话"
           }
         }
       }
@@ -15625,30 +17221,30 @@
         }
       }
     },
-    "Уже есть в Полке": {
+    "Уже есть в Mewshelf": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Already in Polka"
+            "value": "Already in Mewshelf"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже есть в Полке"
+            "value": "Уже есть в Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уже є в Полці"
+            "value": "Уже є в Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka 中已有"
+            "value": "Mewshelf 中已有"
           }
         }
       }
@@ -15789,6 +17385,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "安装…"
+          }
+        }
+      }
+    },
+    "Файл скачался с ошибкой. Попробуй ещё раз": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file arrived damaged. Try again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл скачался с ошибкой. Попробуй ещё раз"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл завантажився з помилкою. Спробуй ще раз"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的文件已损坏，请重试"
           }
         }
       }
@@ -16209,6 +17833,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "黑白"
+          }
+        }
+      }
+    },
+    "Ширина панели": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panel width"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ширина панели"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ширина панелі"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "面板宽度"
           }
         }
       }

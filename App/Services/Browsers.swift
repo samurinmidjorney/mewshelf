@@ -2,7 +2,7 @@ import AppKit
 import CryptoKit
 import Observation
 
-/// Держит одинаковыми закладки в Полке и в Chrome. Сам Chrome трогает расширение, Полка только решает, что поменять.
+/// Держит одинаковыми закладки в Mewshelf и в Chrome. Сам Chrome трогает расширение, Mewshelf только решает, что поменять.
 @Observable
 final class ChromeSync {
     struct Message: Decodable {
@@ -16,8 +16,8 @@ final class ChromeSync {
     struct Answer: Encodable {
         var want = false
         var commands: [BrowserMerge.Command] = []
-        /// Какое расширение лежит в папке Полки. Прежнее по этому номеру узнаёт, что его обновили.
-        var version = ChromeExtension.version(at: ChromeExtension.folder)
+        /// Какое расширение лежит в папке Mewshelf. Прежнее по этому номеру узнаёт, что его обновили.
+        var version = ChromeExtension.installed
     }
     /// С одной из сторон пропало сразу много закладок. Молча повторять это на другой стороне опасно.
     struct Question { let client: String; let keys: Set<String>; let isInChrome: Bool }
@@ -27,7 +27,7 @@ final class ChromeSync {
     /// Ответы человека на вопросы о пропаже, отдельно для каждого профиля Chrome.
     @ObservationIgnored private var agreed: [String: Set<String>] = [:]
     @ObservationIgnored private var returned: [String: Set<String>] = [:]
-    /// Сколько раз Полка просила создать закладку, а она так и не появилась.
+    /// Сколько раз Mewshelf просил создать закладку, а она так и не появилась.
     @ObservationIgnored private var attempts: [String: Int] = [:]
     var isOn: Bool { didSet { UserDefaults.standard.set(isOn, forKey: "chrome.sync"); seen = [:]; question = nil } }
     private(set) var lastSync: Date?
@@ -58,7 +58,7 @@ final class ChromeSync {
             question = Question(client: message.client, keys: keys, isInChrome: isInChrome)
             return Answer()
         }
-        // Если Полка не смогла сохранить своё, не запоминаем обмен: иначе несохранённое выглядело бы удалённым.
+        // Если Mewshelf не смог сохранить своё, не запоминаем обмен: иначе несохранённое выглядело бы удалённым.
         guard library.apply(plan), (try? library.store.setLinks(plan.states, for: source)) != nil else { return Answer() }
         (agreed[message.client], returned[message.client]) = (nil, nil)
         lastSync = .now
@@ -97,7 +97,7 @@ final class SafariSync {
     @ObservationIgnored private let library: Library
     @ObservationIgnored private var changed: Date?
     @ObservationIgnored private var timer: Timer?
-    private static let file = ProcessInfo.processInfo.environment["POLKA_SAFARI_FILE"].map { URL(filePath: $0) } ?? URL.homeDirectory.appending(path: "Library/Safari/Bookmarks.plist")
+    private static let file = ProcessInfo.processInfo.environment["MEWSHELF_SAFARI_FILE"].map { URL(filePath: $0) } ?? URL.homeDirectory.appending(path: "Library/Safari/Bookmarks.plist")
     var isOn: Bool { didSet { UserDefaults.standard.set(isOn, forKey: "safari.sync"); changed = nil; watch() } }
     private(set) var access = Access.unknown
     private(set) var lastSync: Date?
@@ -172,8 +172,8 @@ final class XImport {
     @ObservationIgnored private let library: Library
     @ObservationIgnored private var login: (state: String, verifier: String)?
     /// Для проверки без настоящего X.
-    private static let api = URL(string: ProcessInfo.processInfo.environment["POLKA_X_API"] ?? "https://api.x.com/2")!
-    private static let testPage = ProcessInfo.processInfo.environment["POLKA_X_LOGIN"]
+    private static let api = URL(string: ProcessInfo.processInfo.environment["MEWSHELF_X_API"] ?? "https://api.x.com/2")!
+    private static let testPage = ProcessInfo.processInfo.environment["MEWSHELF_X_LOGIN"]
     static var callback: String { "http://127.0.0.1:\(Bridge.port)/x" }
 
     var clientID: String { didSet { UserDefaults.standard.set(clientID, forKey: "x.client") } }
@@ -212,7 +212,7 @@ final class XImport {
     /// Сюда X возвращает человека после входа.
     func finish(_ query: [String: String]) -> Bridge.Response {
         func page(_ text: String) -> Bridge.Response {
-            Bridge.Response(type: "text/html", body: Data("<!doctype html><meta charset=utf-8><title>Polka</title><body style='font:17px -apple-system;display:grid;place-items:center;height:90vh'>\(text)".utf8))
+            Bridge.Response(type: "text/html", body: Data("<!doctype html><meta charset=utf-8><title>Mewshelf</title><body style='font:17px -apple-system;display:grid;place-items:center;height:90vh'>\(text)".utf8))
         }
         guard let login, query["state"] == login.state else { return .forbidden }
         self.login = nil
@@ -227,7 +227,7 @@ final class XImport {
             } catch { note = error.localizedDescription }
         }
         NSApp.activate()
-        return page(tr("Готово. Вернись в Полку, эту вкладку можно закрыть."))
+        return page(tr("Готово. Вернись в Mewshelf, эту вкладку можно закрыть."))
     }
 
     @discardableResult

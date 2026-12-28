@@ -42,7 +42,7 @@ enum URLTools {
         return parts.joined(separator: "\n")
     }
 
-    /// Записывает адрес так же, как его записал бы браузер. Иначе Chrome и Полка вечно считали бы одну страницу двумя.
+    /// Записывает адрес так же, как его записал бы браузер. Иначе Chrome и Mewshelf вечно считали бы одну страницу двумя.
     private static func settle(_ parts: inout URLComponents) {
         if let query = parts.percentEncodedQuery, query.contains("'") { parts.percentEncodedQuery = query.replacingOccurrences(of: "'", with: "%27") }
         let path = parts.percentEncodedPath
@@ -76,6 +76,21 @@ enum URLTools {
     static func host(_ url: String) -> String {
         let host = URLComponents(string: url)?.host ?? url
         return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
+    }
+
+    /// Площадки, где у каждого своё место: сколько первых частей адреса его определяют.
+    private static let shared = ["github.com": 2, "gitlab.com": 2, "codeberg.org": 2, "bitbucket.org": 2, "huggingface.co": 2, "reddit.com": 2, "npmjs.com": 2,
+                                 "medium.com": 1, "x.com": 1, "twitter.com": 1, "t.me": 1, "youtube.com": 1, "instagram.com": 1, "notion.so": 1, "producthunt.com": 2]
+    static func isShared(_ host: String) -> Bool { shared[host] != nil }
+
+    /// Страница того же сайта. На GitHub и подобных площадках сайт — это один проект, а не всё подряд.
+    static func isSameSite(_ url: String, as own: String) -> Bool {
+        let (a, b) = (host(url).lowercased(), host(own).lowercased())
+        guard !b.isEmpty, a == b || a.hasSuffix("." + b), ["http", "https"].contains(URLComponents(string: url)?.scheme?.lowercased() ?? "") else { return false }
+        guard let depth = shared[b] else { return true }
+        func parts(_ url: String) -> [String] { (URL(string: url)?.path() ?? "").lowercased().split(separator: "/").map(String.init) }
+        let home = parts(own), count = min(["spaces", "datasets", "models"].contains(home.first ?? "") ? depth + 1 : depth, home.count)
+        return a == b && parts(url).prefix(count) == home.prefix(count)
     }
 
     /// Находит все адреса в произвольном тексте.

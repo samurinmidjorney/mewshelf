@@ -2,13 +2,20 @@ import SwiftUI
 
 struct SheetFrame<Content: View, Buttons: View>: View {
     let title: String
+    var subtitle: String?
+    /// Место под подпись остаётся, даже если её пока нечего показывать: окно не дёргается.
+    var hasSubtitle = true
     var width: CGFloat = 420
     var note: String?
     @ViewBuilder let content: Content
     @ViewBuilder let buttons: Buttons
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            Text(title).font(.system(size: 15, weight: .semibold))
+            // Подпись поясняет заголовок, поэтому они стоят одной группой.
+            VStack(alignment: .leading, spacing: Space.xs) {
+                Text(title).font(.system(size: 15, weight: .semibold))
+                if let subtitle { Text(subtitle).foregroundStyle(Color.ink2).lineLimit(1).opacity(hasSubtitle ? 1 : 0) }
+            }
             content
             HStack(spacing: Space.s) {
                 if let note { Text(note).monospacedDigit().lineLimit(1).foregroundStyle(Color.ink2) }
@@ -42,9 +49,7 @@ struct AddSheet: View {
 
     var body: some View {
         let links = URLTools.extract(text)
-        SheetFrame(title: tr("Новая закладка"), note: links.count > 1 ? tr("Найдено ссылок: \(links.count)") : links.first.map(isKnown) == true ? tr("Уже есть в Полке") : nil) {
-            // Место под название остаётся, даже если адрес поменяли: окно не дёргается.
-            if let title, !title.isEmpty { Text(title).foregroundStyle(Color.ink2).lineLimit(1).opacity(text == sent ? 1 : 0) }
+        SheetFrame(title: tr("Новая закладка"), subtitle: title.flatMap(\.nonEmpty), hasSubtitle: text == sent, note: links.count > 1 ? tr("Найдено ссылок: \(links.count)") : links.first.map(isKnown) == true ? tr("Уже есть в Mewshelf") : nil) {
             VStack(spacing: Space.s) {
                 TextField("Ссылка или несколько ссылок", text: $text, selection: $selection, axis: .vertical).lineLimit(3, reservesSpace: true).field().focused($focused).onSubmit(save)
                 folderButton
@@ -68,7 +73,7 @@ struct AddSheet: View {
         return SelectButton(title: folder.map { library.path($0.id) } ?? tr("Без папки"), label: tr("Папка"), items: {
             [PickItem(id: "", title: tr("Без папки"), icon: "inbox")] + library.openRows.map { PickItem(id: $0.id, title: library.path($0.id), folder: $0.folder) }
         }, selected: folderID ?? "") { folderID = $0.isEmpty ? nil : $0 } mark: {
-            if let folder { FolderMark(folder, size: 15) } else { Icon("inbox", size: 15).foregroundStyle(Color.ink2) }
+            if let folder { FolderMark(folder, size: 16) } else { Icon("inbox", size: 16).foregroundStyle(Color.ink2) }
         }
     }
 
@@ -101,7 +106,7 @@ struct RenameTagSheet: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 TextField("Название", text: $name).field().focused($focused).onSubmit(save)
                 Text(isTaken ? "Такой тег уже есть, они объединятся" : "Косая черта вкладывает тег в другой: дизайн/иконки")
-                    .font(.small).foregroundStyle(isTaken ? Color.ink : .ink2).lineLimit(2, reservesSpace: true).padding(.horizontal, 10)
+                    .font(.small).foregroundStyle(isTaken ? Color.ink : .ink2).lineLimit(2, reservesSpace: true).padding(.horizontal, Space.s)
             }
         } buttons: {
             CancelButton()
@@ -124,31 +129,23 @@ struct MergeSheet: View {
     @Environment(Organizer.self) private var organizer
     @Environment(AppState.self) private var state
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openSettings) private var openSettings
     @State private var merges: [TagMerge] = []
     @State private var chosen: Set<String> = []
     @State private var working = false
-    @State private var note: String?
+    /// Модель уже искала: второй раз она ответит то же самое.
+    @State private var asked = false
+    @State private var problem: String?
 
     var body: some View {
-        SheetFrame(title: tr("Разбор тегов"), width: 520) {
-            Text("Похожие теги можно объединить. Закладки останутся на месте, действие можно отменить.").foregroundStyle(Color.ink2).fixedSize(horizontal: false, vertical: true)
+        SheetFrame(title: tr("Разбор тегов"), subtitle: tr("Похожие теги станут одним. Закладки останутся на месте."), width: 480, note: merges.isEmpty ? nil : tr("Отмечено: \(chosen.count) из \(merges.count)")) {
             // Высота постоянная: пока модель ищет и когда нашла, окно остаётся на месте.
-            ScrollView {
-                VStack(spacing: Space.s) {
-                    ForEach(merges) { row($0) }
-                    HStack(spacing: Space.s) {
-                        if working { ProgressView().controlSize(.small); Text("Модель ищет синонимы…") } else if let note { Text(note).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true) }
-                    }
-                    .foregroundStyle(Color.ink2).frame(maxWidth: .infinity, minHeight: merges.isEmpty ? 200 : 30)
-                }
-            }
-            .frame(height: 200)
+            ZStack { if merges.isEmpty { nothing } else { list } }
+                .frame(maxWidth: .infinity).frame(height: 232)
+                .background(Color.hover, in: .rect(cornerRadius: Radius.card)).clipShape(.rect(cornerRadius: Radius.card))
         } buttons: {
-            Button { Task { await ask() } } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 15); Text("Найти синонимы") } }
-                .buttonStyle(.pill).disabled(working || !organizer.settings.isReady)
-                .tip(organizer.settings.isReady ? "" : tr("Сначала выбери модель в настройках"))
             CancelButton(title: tr("Закрыть"))
-            Button("Объединить: \(chosen.count)") {
+            Button("Объединить") {
                 let picked = merges.filter { chosen.contains($0.id) }
                 library.replaceTags(picked, message: tr("Теги объединены"))
                 for merge in picked { for old in merge.merge { state.follow(old, to: merge.keep) } }
@@ -159,8 +156,42 @@ struct MergeSheet: View {
         .onAppear {
             merges = TagTools.obviousDuplicates(library.tagCounts)
             chosen = Set(merges.map(\.id))
-            if merges.isEmpty { note = tr("Одинаковых по написанию тегов нет. Синонимы может поискать модель.") }
         }
+    }
+
+    /// Похожих нет: что это значит и что можно сделать, собрано в одном месте. Значок, текст и кнопка не сдвигаются, пока модель ищет.
+    private var nothing: some View {
+        VStack(spacing: Space.s) {
+            VStack(spacing: Space.s) {
+                ZStack { if working { ProgressView().controlSize(.small) } else { Icon("tags", size: 32).foregroundStyle(Color.ink2) } }.frame(height: 32).padding(.bottom, Space.s)
+                Text(working ? tr("Ищу синонимы…") : asked ? tr("Синонимов тоже нет") : tr("Похожих тегов нет")).font(.strong)
+                Text(problem ?? (asked && !working ? tr("Все теги о разном, объединять нечего") : tr("Модель может найти синонимы: «ui» и «интерфейс»")))
+                    .foregroundStyle(Color.ink2).multilineTextAlignment(.center).lineLimit(2, reservesSpace: true)
+            }
+            find.opacity(working || asked ? 0 : 1).disabled(working || asked)
+        }
+        .padding(.horizontal, Space.xl)
+    }
+
+    private var list: some View {
+        ScrollView {
+            VStack(spacing: Space.s) {
+                ForEach(merges) { row($0) }
+                ZStack {
+                    if working { HStack(spacing: Space.s) { ProgressView().controlSize(.small); Text("Ищу синонимы…") } }
+                    else if let problem { Text(problem).lineLimit(2).multilineTextAlignment(.center) }
+                    else if asked { Text(merges.contains { !chosen.contains($0.id) } ? "Отметь варианты модели, которые подходят" : "Больше похожих тегов нет") }
+                    else { find }
+                }
+                .foregroundStyle(Color.ink2).frame(maxWidth: .infinity, minHeight: 40)
+            }
+            .padding(Radius.cardPadding)
+        }
+    }
+
+    @ViewBuilder private var find: some View {
+        if organizer.settings.isReady { Button { Task { await ask() } } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 16); Text("Найти синонимы") } }.buttonStyle(.pill) }
+        else { Button("Выбрать модель…") { openSettings() }.buttonStyle(.pill) }
     }
 
     private func row(_ merge: TagMerge) -> some View {
@@ -168,28 +199,26 @@ struct MergeSheet: View {
             VStack(alignment: .leading, spacing: Space.xs) {
                 FlowLayout(spacing: Space.xs) {
                     ForEach(merge.merge, id: \.self) { Chip(text: "\($0) \(library.tagCounts[$0] ?? 0)") }
-                    Icon("arrow-right", size: 14).foregroundStyle(Color.ink2).frame(height: 20)
-                    Text(merge.keep).font(.strong).frame(height: 20)
+                    Icon("arrow-right", size: 16).foregroundStyle(Color.ink2).frame(height: 24)
+                    Text(merge.keep).font(.strong).frame(height: 24)
                 }
                 if !merge.reason.isEmpty { Text(merge.reason).font(.small).foregroundStyle(Color.ink2) }
             }
             .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, Space.xs)
         }
-        .toggleStyle(.checkbox).padding(Space.m).background(Color.hover, in: .rect(cornerRadius: Radius.control))
+        .toggleStyle(.checkbox).padding(Space.s).background(Color.hover, in: .rect(cornerRadius: Radius.control))
     }
 
     private func ask() async {
-        working = true
-        note = nil
+        (working, problem) = (true, nil)
         defer { working = false }
         do {
             // Группы, найденные по написанию, важнее: модель не должна предлагать для них другое.
             let used = Set(merges.flatMap { $0.merge + [$0.keep] })
-            let found = try await organizer.findMerges().filter { m in !used.contains(m.keep) && !m.merge.contains(where: used.contains) }
-            merges += found
             // Модель иногда путает синонимы с близкими темами, поэтому её варианты отмечает человек.
-            note = found.isEmpty ? tr("Модель не нашла синонимов.") : tr("Отметь варианты модели, которые подходят.")
-        } catch { note = error.localizedDescription }
+            merges += try await organizer.findMerges().filter { m in !used.contains(m.keep) && !m.merge.contains(where: used.contains) }
+            asked = true
+        } catch { problem = error.localizedDescription }
     }
 }
 
@@ -211,6 +240,7 @@ struct SettingsView: View {
     @State private var backups: [Store.Backup] = []
     @State private var chosen: Store.Backup?
     @State private var size = ""
+    @Environment(Dictation.self) private var dictation
     @State private var language = AppLanguage.chosen
     @State private var languageChanged = false
 
@@ -256,7 +286,7 @@ struct SettingsView: View {
                     Text("Отзывы и пожелания")
                     Text(verbatim: About.email).textSelection(.enabled)
                 }
-            } header: { Text(verbatim: "Polka \(About.version)") }
+            } header: { Text(verbatim: "Mewshelf \(About.version)") }
         }
         .formStyle(.grouped).fixedSize(horizontal: false, vertical: true)
     }
@@ -272,6 +302,22 @@ struct SettingsView: View {
                 LabeledContent("Проверка ссылок") {
                     Button(links.remaining > 0 ? "Осталось: \(links.remaining)" : "Проверить все") { links.check(library.bookmarks.map(\.id)) }.disabled(links.remaining > 0)
                 }
+                LabeledContent {
+                    HStack {
+                        if case .downloading(let part) = dictation.stage {
+                            Bar(part: part).frame(width: 96)
+                            Button("Отмена") { dictation.stopDownload() }
+                        } else if dictation.weight > 0 {
+                            Button("Скачать, \(max(1, dictation.weight / 1_000_000)) МБ") { dictation.download() }
+                        } else {
+                            Text(Int64(dictation.size), format: .byteCount(style: .file))
+                            Button("Удалить") { do { try dictation.removeModels() } catch { library.show(error.localizedDescription) } }.disabled(dictation.stage != .idle)
+                        }
+                    }
+                } label: {
+                    Text("Модель для диктовки")
+                    Text(dictation.problem ?? tr("Голос не покидает этот Mac"))
+                }
                 if TidyImport.isAvailable { LabeledContent("Закладки из Tidy") { Button("Перенести") { model.importTidy() } } }
             }
             SwiftUI.Section {
@@ -282,7 +328,7 @@ struct SettingsView: View {
                     } label: { Text(backup.date, format: .dateTime.day().month(.wide).hour().minute()) }
                 }
             } header: { Text("Резервные копии") } footer: {
-                Text("Полка делает копию раз в день сама и хранит последние 14.").font(.small).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                Text("Mewshelf сам делает копию раз в день и хранит последние 14.").font(.small).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .formStyle(.grouped).fixedSize(horizontal: false, vertical: true)
@@ -345,7 +391,7 @@ struct SettingsView: View {
     @ViewBuilder private var privacy: some View {
         switch settings.preset.kind {
         case .local: Text("Закладки не покидают этот Mac.")
-        case .cli: Text("Полка запускает \(settings.preset.name) и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в \(settings.preset.company).")
+        case .cli: Text("Mewshelf запускает \(settings.preset.name) и тратит лимиты твоей подписки. Адрес, название и начало текста страницы уходят в \(settings.preset.company).")
         case .api: Text("Адрес, название и начало текста страницы будут уходить в этот сервис.")
         }
     }
@@ -448,10 +494,10 @@ private struct ModelList: View {
         VStack(spacing: Space.s) {
             TextField("Поиск", text: $query).field().focused($focused)
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 2) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(found) { model in
                         Button { choose(model.id) } label: {
-                            Text(model.name).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.s).frame(height: 26)
+                            Text(model.name).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.s).frame(height: 32)
                                 .background(model.id == selected ? Color.selected : .clear, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                         }
                         .buttonStyle(.plain).tip(model.id)
@@ -460,7 +506,7 @@ private struct ModelList: View {
                 }
             }
         }
-        .multilineTextAlignment(.leading).padding(Space.m).frame(width: 340, height: 360)
+        .multilineTextAlignment(.leading).padding(Space.s).frame(width: 340, height: 360)
         .onAppear { focused = true }
     }
 }

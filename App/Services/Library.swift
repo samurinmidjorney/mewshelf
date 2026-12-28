@@ -94,6 +94,9 @@ final class Library {
     @ObservationIgnored let lockedImages = NSCache<NSString, NSImage>()
     /// В открытой папке появились закладки без снимка: номера и папка.
     @ObservationIgnored var onLocked: ([String], String) -> Void = { _, _ in }
+    /// Ответы чата, где упомянуты эти закладки. Когда закладки уходят в папку с паролем, ответы исчезают вместе с ними.
+    @ObservationIgnored var quoting: ([Bookmark]) -> [String] = { _ in [] }
+    @ObservationIgnored var onHidden: (_ bookmarks: [String], _ messages: [String]) -> Void = { _, _ in }
 
     init(store: Store) throws {
         self.store = store
@@ -397,8 +400,9 @@ final class Library {
     struct Choice {
         /// otherTime: за эти дни закладки есть, но подходящие по словам сохранены в другое время.
         /// pointed: спросили про закладку из прошлого ответа, например «а подробнее про вторую?».
+        /// followUp: разговор о закладках из прошлого ответа продолжается.
         /// visited: страницы только что открыли заново.
-        enum Reason { case all, matching, period, otherTime, emptyPeriod, newest, pointed, visited }
+        enum Reason { case all, matching, period, otherTime, emptyPeriod, newest, pointed, followUp, visited }
         var pages: [Bookmark], reason: Reason
         /// Сколько закладок подходит всего: показать модели можно не все.
         var total: Int
@@ -406,8 +410,8 @@ final class Library {
         var isMatched = false
     }
 
-    func choose(for question: String, words: [String], tags: [String], period: Range<Date>?, earlier: [String] = [], limit: Int = 12) -> Choice {
-        let items = shareable.sorted { $0.createdAt > $1.createdAt }
+    func choose(for question: String, words: [String], tags: [String], period: Range<Date>?, earlier: [String] = [], among pool: [Bookmark]? = nil, limit: Int = 12) -> Choice {
+        let items = (pool ?? shareable).sorted { $0.createdAt > $1.createdAt }
         // Слова из самого вопроса помогают, когда модель не подсказала, что искать. Короткие вроде «у» и «про» только мешают.
         // Когда спросили о днях, «last month» и «save» не тема: по ним находились посторонние страницы.
         let own = period != nil ? SearchTools.topic(question) : SearchTools.words(question).map { $0.trimmingCharacters(in: .punctuationCharacters) }.filter { $0.count > 3 || SearchTools.isSolid($0) }
@@ -945,6 +949,9 @@ final class Library {
         if !plan.deleted.isEmpty { delete(Set(plan.deleted)) }
         return failures == before
     }
+
+    func materials(_ id: String) -> [Material]? { (try? store.materials(id)) ?? nil }
+    func setMaterials(_ list: [Material], for id: String) { _ = write { try store.setMaterials(list, for: id) } }
 
     func setPageText(_ text: String, for id: String) {
         guard write({ try store.setPageText(text, for: id) }) else { return }

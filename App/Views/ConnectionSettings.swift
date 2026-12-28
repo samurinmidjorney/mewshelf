@@ -28,9 +28,9 @@ struct BrowserSettings: View {
                     if steps != .chrome { Text("Одна папка подходит всем этим браузерам") }
                 }
                 if steps == .chrome {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         Text("1. Открой в браузере адрес chrome://extensions и включи режим разработчика.")
-                        Text("2. Перетащи туда папку «Polka for Chrome» из окна Finder.")
+                        Text("2. Перетащи туда папку «Mewshelf for Chrome» из окна Finder.")
                         Text("3. Закрепи кота на панели браузера.")
                         copyButton("chrome://extensions", tr("Скопировать адрес"))
                     }
@@ -40,13 +40,13 @@ struct BrowserSettings: View {
                     Button("Включить…", action: openSafari)
                 } label: {
                     Text(verbatim: "Safari")
-                    if steps != .safari { Text("Расширение уже внутри Полки") }
+                    if steps != .safari { Text("Расширение уже внутри Mewshelf") }
                 }
                 if steps == .safari {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: Space.s) {
                         Text("1. В настройках Safari открой «Дополнения» и включи функции для веб-разработчиков.")
                         Text("2. На вкладке «Разработчик» разреши неподписанные расширения.")
-                        Text("3. На вкладке «Расширения» включи Polka.")
+                        Text("3. На вкладке «Расширения» включи Mewshelf.")
                         Text("Второй шаг придётся повторять после каждого перезапуска Safari: без платной подписи Apple иначе нельзя. Если это неудобно, возьми кнопку ниже.").foregroundStyle(.secondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
@@ -63,13 +63,13 @@ struct BrowserSettings: View {
                 Toggle("Держать закладки одинаковыми", isOn: $chrome.isOn)
                 if chrome.isOn { LabeledContent("Состояние") { Text(chromeState) } }
             } header: { Text(verbatim: "Chrome") } footer: {
-                Note(tr("Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Полки в Chrome. Скрытые папки в Chrome не попадают."))
+                Note(tr("Изменения идут в обе стороны: папки, названия, удаления. Нужно расширение Mewshelf в Chrome. Скрытые папки в Chrome не попадают."))
             }
             SwiftUI.Section {
                 Toggle("Забирать новые закладки", isOn: $safari.isOn)
                 if safari.isOn { safariState }
             } header: { Text(verbatim: "Safari") } footer: {
-                Note(tr("Полка проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать."))
+                Note(tr("Mewshelf проверяет Safari раз в пять минут и берёт закладки и список для чтения. Обратно в Safari ничего не пишет: Apple не даёт другим программам это делать."))
             }
             SwiftUI.Section {
                 TextField("Client ID", text: $x.clientID, prompt: Text("Из кабинета разработчика X")).disabled(x.isConnected)
@@ -85,7 +85,7 @@ struct BrowserSettings: View {
                     if let note = x.note { Text(note).foregroundStyle(.secondary).lineLimit(3).textSelection(.enabled) }
                 }
             } header: { Text(verbatim: "X") } footer: {
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: Space.s) {
                     Note(tr("X отдаёт закладки только через платный API: около 1 доллара за тысячу. В кабинете создай приложение типа Native App и укажи адрес возврата:"))
                     Text(verbatim: XImport.callback).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
                     Note(tr("Бесплатный путь: выгрузи закладки любым расширением в CSV или JSON и открой файл через «Файл» → «Импортировать закладки»."))
@@ -103,8 +103,8 @@ struct BrowserSettings: View {
 
     private func openSafari() {
         steps = .safari
-        // Пока неподписанные расширения не разрешены, Safari Полку не видит. Тогда просто открываем его.
-        SFSafariApplication.showPreferencesForExtension(withIdentifier: "local.polka.app.safari") { error in
+        // Пока неподписанные расширения не разрешены, Safari Mewshelf не видит. Тогда просто открываем его.
+        SFSafariApplication.showPreferencesForExtension(withIdentifier: "com.mewshelf.app.safari") { error in
             guard error != nil else { return }
             Task { @MainActor in
                 if let safari = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.apple.Safari") { NSWorkspace.shared.openApplication(at: safari, configuration: .init()) }
@@ -134,7 +134,7 @@ struct BrowserSettings: View {
                 Button("Открыть настройки macOS…") { SafariSync.openPrivacySettings() }
             } label: {
                 Text("Нет доступа к файлу Safari")
-                Text("Включи Polka в списке «Полный доступ к диску» и вернись сюда")
+                Text("Включи Mewshelf в списке «Полный доступ к диску» и вернись сюда")
             }
         case .missing: LabeledContent("Состояние") { Text("В Safari пока нет закладок") }
         default: LabeledContent("Состояние") { Text(safari.lastSync.map { tr("Обновлено \($0.formatted(date: .omitted, time: .shortened))") } ?? tr("Проверяю…")) }
@@ -149,7 +149,7 @@ struct AgentSettings: View {
     private var program: String { Bundle.main.executablePath ?? "" }
     private var quoted: String { "'" + program.replacingOccurrences(of: "'", with: "'\\''") + "'" }
     private var config: String {
-        let json = ["mcpServers": ["polka": ["command": program, "args": ["--mcp"]] as [String: Any]]]
+        let json = ["mcpServers": ["mewshelf": ["command": program, "args": ["--mcp"]] as [String: Any]]]
         return String(decoding: (try? JSONSerialization.data(withJSONObject: json, options: [.prettyPrinted, .withoutEscapingSlashes, .sortedKeys])) ?? Data(), as: UTF8.self)
     }
 
@@ -164,10 +164,10 @@ struct AgentSettings: View {
             }
             if agents.access != .off {
                 SwiftUI.Section {
-                    row("Claude Code", "claude mcp add --scope user polka -- \(quoted) --mcp", tr("Команда для Терминала"))
-                    row("Codex", "codex mcp add polka -- \(quoted) --mcp", tr("Команда для Терминала"))
+                    row("Claude Code", "claude mcp add --scope user mewshelf -- \(quoted) --mcp", tr("Команда для Терминала"))
+                    row("Codex", "codex mcp add mewshelf -- \(quoted) --mcp", tr("Команда для Терминала"))
                     row(tr("Другие программы"), config, tr("Блок для файла настроек MCP"))
-                } header: { Text("Как подключить") } footer: { Note(tr("Если Полка закрыта, агент откроет её сам, без окна поверх остальных. После переноса Полки в другую папку подключи её заново.")) }
+                } header: { Text("Как подключить") } footer: { Note(tr("Если Mewshelf закрыт, агент откроет его сам, без окна поверх остальных. После переноса Mewshelf в другую папку подключи его заново.")) }
             }
         }
         .formStyle(.grouped).fixedSize(horizontal: false, vertical: true)

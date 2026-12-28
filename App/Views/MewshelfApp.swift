@@ -17,24 +17,30 @@ final class AppModel {
     let x: XImport
     let agents: AgentServer
     let assistant: Assistant
+    let dictation: Dictation
     private let bridge = Bridge()
     private let network = NWPathMonitor()
 
     init() throws {
         LinkChecker.forgetNetworkCache()
-        let custom = ProcessInfo.processInfo.environment["POLKA_DATA_DIR"].map { URL(filePath: $0) }
-        let library = try Library(store: Store(directory: custom ?? .applicationSupportDirectory.appending(path: "Polka")))
+        let custom = ProcessInfo.processInfo.environment["MEWSHELF_DATA_DIR"].map { URL(filePath: $0) }
+        let isMoving = custom == nil && Home.needsMove()
+        if isMoving { try Self.quitPolka() }
+        if custom == nil { try Home.moveLibrary() }
+        let library = try Library(store: Store(directory: custom ?? Home.folder))
         self.library = library
         captures = CaptureQueue(library: library)
         organizer = Organizer(library: library, settings: settings)
         links = LinkChecker(library: library)
         vault = Vault(library: library)
         reminders = Reminders(library: library)
+        if isMoving { reminders.move() }
         chrome = ChromeSync(library: library)
         safari = SafariSync(library: library)
         x = XImport(library: library)
         agents = AgentServer(library: library)
         assistant = Assistant(library: library, settings: settings)
+        dictation = Dictation(library: library)
         assistant.visit = { address in
             guard let url = URL(string: address) else { throw CaptureError("Сайт не найден") }
             let page = PageCapture()
@@ -42,7 +48,7 @@ final class AppModel {
             return try await page.read(url)
         }
         assistant.onRemind = { [reminders] in Task { await reminders.allow() } }
-        assistant.onFolders = { [state] in state.expanded.formUnion($0) }
+        assistant.onFolders = { [state] in state.fold(.folders, false); state.expanded.formUnion($0) }
         connect()
         captures.onFinished = { [organizer, settings] id in
             guard settings.automatic, settings.isReady, let b = library.bookmark(id), b.organizedAt == nil, !library.isSecret(b) else { return }
@@ -51,7 +57,7 @@ final class AppModel {
         library.onAdded = { [captures, state] ids in captures.add(ids); state.saved += ids.count }
         library.onLocked = { [captures] ids, folder in captures.add(ids, lockedIn: folder) }
         library.onChange = { [reminders] in reminders.refresh() }
-        // В прошлый раз Полку могли закрыть раньше, чем закрытое паролем ушло из её копий.
+        // В прошлый раз Mewshelf могли закрыть раньше, чем закрытое паролем ушло из его копий.
         library.scrub(quietly: true)
         reminders.onOpen = { [state, vault] id in
             guard let id else { state.scope = .forgotten; return }
@@ -72,7 +78,7 @@ final class AppModel {
         bridge.onBusy = { [chrome] in if chrome.isPortBusy != $0 { chrome.isPortBusy = $0 } }
         bridge.start()
         Task { [links] in
-            // Полка может быть открыта неделями, поэтому копию и ссылки проверяем не только при запуске.
+            // Mewshelf может быть открыт неделями, поэтому копию и ссылки проверяем не только при запуске.
             var failed = false, checked: Date?
             while !Task.isCancelled {
                 do { try await library.store.backUpToday(); failed = false } catch {
@@ -86,7 +92,16 @@ final class AppModel {
         }
     }
 
-    /// Что можно сделать с Полкой снаружи: из расширения Chrome, из браузера после входа в X и из ИИ-агента.
+    /// Прежняя программа не должна писать в базу, пока папка переезжает.
+    private static func quitPolka() throws {
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: Home.oldID) {
+            app.terminate()
+            for _ in 0..<50 where kill(app.processIdentifier, 0) == 0 { usleep(100_000) }
+            guard kill(app.processIdentifier, 0) != 0 else { throw SQLiteError(message: tr("Закрой Polka и открой Mewshelf снова")) }
+        }
+    }
+
+    /// Что можно сделать с Mewshelf снаружи: из расширения Chrome, из браузера после входа в X и из ИИ-агента.
     private func connect() {
         ChromeExtension.refresh()
         bridge.on("POST /add") { [library, captures] request in
@@ -126,17 +141,17 @@ final class AppModel {
         bridge.on("GET /button") { _ in Bridge.Response(type: "text/html", body: Data(SaveButton.html(language: Bundle.main.preferredLocalizations.first ?? "en").utf8)) }
         bridge.on("GET /x") { [x] in x.finish($0.query) }
         bridge.on("POST /mcp") { [agents] request in
-            guard request.headers["origin"] == nil, request.headers["x-polka-token"] == agents.token else { return .forbidden }
+            guard request.headers["origin"] == nil, request.headers["x-mewshelf-token"] == agents.token else { return .forbidden }
             return Bridge.Response(body: agents.answer(request.body) ?? Data())
         }
     }
 
-    /// Открывает Полку заново, чтобы включился другой язык.
+    /// Открывает Mewshelf заново, чтобы включился другой язык.
     func relaunch() {
         bridge.stop()
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        configuration.environment = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("POLKA_") }
+        configuration.environment = ProcessInfo.processInfo.environment.filter { $0.key.hasPrefix("MEWSHELF_") }
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
             Task { @MainActor in NSApp.terminate(nil) }
         }
@@ -156,11 +171,12 @@ final class AppModel {
         catch { library.errorMessage = tr("Не удалось прочитать базу Tidy. \(error.localizedDescription)") }
     }
 
-    /// polka://add?url=…&title=… открывает окно добавления. Молча не сохраняем: такую ссылку может подсунуть любой сайт.
-    /// polka://open просто открывает Полку, это делает сама система.
+    /// mewshelf://add?url=…&title=… открывает окно добавления. Молча не сохраняем: такую ссылку может подсунуть любой сайт.
+    /// Ссылки polka:// остались в кнопках, которые сохранили до смены имени.
+    /// mewshelf://open просто открывает Mewshelf, это делает сама система.
     func open(_ url: URL) {
         if url.isFileURL { importFile(url); return }
-        guard url.scheme == "polka", url.host() == "add", let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
+        guard ["mewshelf", "polka"].contains(url.scheme), url.host() == "add", let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems,
               let address = query.first(where: { $0.name == "url" })?.value else { return }
         guard URLTools.extract(address).count == 1 else { return }
         state.sheet = .add(address, title: query.first { $0.name == "title" }?.value)
@@ -179,16 +195,19 @@ struct HTMLFile: FileDocument {
 @main
 enum Main {
     static func main() {
-        if CommandLine.arguments.contains("--mcp") { AgentProxy.run() } else { PolkaApp.main() }
+        if CommandLine.arguments.contains("--mcp") { AgentProxy.run(); return }
+        // До первого обращения к текстам: иначе язык, выбранный в Polka, включился бы только со второго раза.
+        if ProcessInfo.processInfo.environment["MEWSHELF_DATA_DIR"] == nil { Home.copySettings() }
+        MewshelfApp.main()
     }
 }
 
-struct PolkaApp: App {
+struct MewshelfApp: App {
     @AppStorage("theme") private var theme = "system"
     private let model: Result<AppModel, any Error>
 
     init() {
-        // macOS утолщает светлый текст на тёмном фоне. Отключаем это только для Полки:
+        // macOS утолщает светлый текст на тёмном фоне. Отключаем это только для Mewshelf:
         // San Francisco становится тоньше и чётче.
         UserDefaults.standard.set(0, forKey: "AppleFontSmoothing")
         UserDefaults.standard.set(true, forKey: "CGFontRenderingFontSmoothingDisabled")
@@ -196,12 +215,12 @@ struct PolkaApp: App {
     }
 
     var body: some Scene {
-        Window("Полка", id: "main") {
+        Window(Text(verbatim: "Mewshelf"), id: "main") {
             switch model {
             case .success(let model):
                 RootView(model: model).environment(model.library).environment(model.captures).environment(model.organizer)
                     .environment(model.settings).environment(model.state).environment(model.links)
-                    .environment(model.vault).environment(model.reminders).environment(model.assistant).environment(model.chrome)
+                    .environment(model.vault).environment(model.reminders).environment(model.assistant).environment(model.chrome).environment(model.dictation)
                     .onAppear { applyTheme(theme) }
                     .onChange(of: theme) { applyTheme(theme) }
                     .onOpenURL { model.open($0) }
@@ -223,7 +242,7 @@ struct PolkaApp: App {
 
         Settings {
             if case .success(let model) = model {
-                SettingsView(model: model).environment(model.settings).environment(model.library).environment(model.links).environment(model.reminders)
+                SettingsView(model: model).environment(model.settings).environment(model.library).environment(model.links).environment(model.reminders).environment(model.dictation)
             }
         }
     }
@@ -246,7 +265,7 @@ struct MainCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
-            Button("О Полке") {
+            Button("О Mewshelf") {
                 let link: [NSAttributedString.Key: Any] = [.link: About.letter() as Any, .font: NSFont.systemFont(ofSize: 11)]
                 NSApp.orderFrontStandardAboutPanel(options: [.credits: NSAttributedString(string: About.email, attributes: link)])
                 NSApp.activate()
@@ -307,34 +326,32 @@ struct RootView: View {
     var body: some View {
         @Bindable var state = state
         @Bindable var library = library
-        HStack(spacing: Space.s) {
-            SidebarView().frame(width: 224)
-            ContentPane().frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay {
-                    // Закрывает пустой список, пока кот на сцене. Щелчок здесь только отпускает кота.
-                    if state.isWelcoming {
-                        ZStack {
-                            Color.pane.contentShape(.rect).onTapGesture {}
-                            Welcome(color: catColor) { withAnimation(.easeOut(duration: 0.25)) { state.isWelcoming = false } }
-                        }
-                        .accessibilityHidden(true).transition(.opacity)
-                    }
+        GeometryReader { window in
+            // Подробностей в чате нет: ответу нужнее место. Зато там есть история.
+            let inChat = state.scope == .chat, panels: [Panel] = [.sidebar] + (inChat ? state.showsHistory ? [.history] : [] : state.showsDetails ? [.details] : [])
+            let total = window.size.width, centre: CGFloat = inChat ? 480 : 360, widths = Panel.fit(panels, state.widths, total: total, centre: centre)
+            HStack(spacing: 0) {
+                SidebarView().frame(width: widths[.sidebar]).environment(\.sidebarWidth, widths[.sidebar] ?? Panel.normal)
+                PanelGap(panel: .sidebar, widths: widths, total: total, centre: centre)
+                if let width = widths[.history] {
+                    pane(HistoryPane()).frame(width: width)
+                    PanelGap(panel: .history, widths: widths, total: total, centre: centre)
                 }
-                .background(Color.pane, in: .rect(cornerRadius: Radius.pane)).clipShape(.rect(cornerRadius: Radius.pane))
-            // В чате подробностей нет: ответу нужнее место.
-            if state.showsDetails, state.scope != .chat {
-                InspectorPane().frame(width: 300)
-                    .background(Color.pane, in: .rect(cornerRadius: Radius.pane)).clipShape(.rect(cornerRadius: Radius.pane))
+                pane(ContentPane().frame(maxWidth: .infinity, maxHeight: .infinity).overlay { welcome })
+                if let width = widths[.details] {
+                    PanelGap(panel: .details, isTrailing: true, widths: widths, total: total, centre: centre)
+                    pane(InspectorPane()).frame(width: width)
+                }
             }
+            .padding(Space.s)
         }
-        .padding(Space.s)
         .background(Color.window)
         .foregroundStyle(Color.ink).font(.base).tint(.ink)
         .ignoresSafeArea()
         .background { WindowReader { state.window = $0 } }
         .frame(minWidth: 900, minHeight: 560)
         // В чате внизу поле ввода и кнопки согласия, поэтому там сообщение показывается сверху.
-        .overlay(alignment: .bottom) { if state.scope != .chat { ToastView().padding(.bottom, model.organizer.lastError == nil ? Space.xl : 84) } }
+        .overlay(alignment: .bottom) { if state.scope != .chat { ToastView().padding(.bottom, model.organizer.lastError == nil ? Space.xl : 80) } }
         .dropDestination(for: DragItem.self) { items, _ in
             for case .link(let url) in items {
                 if url.isFileURL { model.importFile(url) } else { library.add([url.absoluteString], folderID: state.folderID, tag: state.tag) }
@@ -363,6 +380,19 @@ struct RootView: View {
         .onChange(of: library.folders) { leaveHidden() }
         .onChange(of: library.bookmarks.count) { leaveHidden() }
         .onChange(of: library.tagCounts) { leaveHidden() }
+    }
+
+    private func pane(_ content: some View) -> some View { content.background(Color.pane, in: .rect(cornerRadius: Radius.pane)).clipShape(.rect(cornerRadius: Radius.pane)) }
+
+    /// Закрывает пустой список, пока кот на сцене. Щелчок здесь только отпускает кота.
+    @ViewBuilder private var welcome: some View {
+        if state.isWelcoming {
+            ZStack {
+                Color.pane.contentShape(.rect).onTapGesture {}
+                Welcome(color: catColor) { withAnimation(.easeOut(duration: 0.25)) { state.isWelcoming = false } }
+            }
+            .accessibilityHidden(true).transition(.opacity)
+        }
     }
 
     /// Скрытое закрылось или что-то удалили: открытая папка, тег, окно и выбранные закладки не должны остаться на экране.
@@ -395,14 +425,14 @@ private struct WindowReader: NSViewRepresentable {
     }
 }
 
-/// Из браузера или из Полки разом исчезло много закладок. Без ответа человека ничего не удаляем.
+/// Из браузера или из Mewshelf разом исчезло много закладок. Без ответа человека ничего не удаляем.
 private struct ChromeQuestion: ViewModifier {
     @Environment(ChromeSync.self) private var chrome
     func body(content: Content) -> some View {
         content
-        .alert(chrome.question?.isInChrome == true ? tr("Из Chrome пропало много закладок") : tr("Из Полки пропало много закладок"), isPresented: Binding { chrome.question != nil } set: { _ in }, presenting: chrome.question) { question in
-            Button(question.isInChrome ? "Удалить и в Полке" : "Удалить и в Chrome", role: .destructive) { chrome.resolve(delete: true) }
-            Button(question.isInChrome ? "Вернуть в Chrome" : "Вернуть в Полку", role: .cancel) { chrome.resolve(delete: false) }
+        .alert(chrome.question?.isInChrome == true ? tr("Из Chrome пропало много закладок") : tr("Из Mewshelf пропало много закладок"), isPresented: Binding { chrome.question != nil } set: { _ in }, presenting: chrome.question) { question in
+            Button(question.isInChrome ? "Удалить и в Mewshelf" : "Удалить и в Chrome", role: .destructive) { chrome.resolve(delete: true) }
+            Button(question.isInChrome ? "Вернуть в Chrome" : "Вернуть в Mewshelf", role: .cancel) { chrome.resolve(delete: false) }
         } message: { Text("Пропало закладок: \($0.keys.count). Синхронизация ждёт твоего решения.") }
     }
 }
@@ -418,7 +448,7 @@ private struct FolderRemoval: ViewModifier {
                 if !folder.isLocked { library.deleteFolder(folder.id) }
                 else if library.destroy(folder.id) { library.show(tr("Папка «\(folder.name)» удалена вместе со ссылками")) }
             }
-        } message: { Text($0.isLocked ? "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Полки нельзя." : $0.isSmart ? "Закладки, которые в ней видны, останутся на своих местах." : "Подпапки тоже удалятся. Закладки останутся в других своих папках или в разделе «Без папки».") }
+        } message: { Text($0.isLocked ? "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Mewshelf нельзя." : $0.isSmart ? "Закладки, которые в ней видны, останутся на своих местах." : "Подпапки тоже удалятся. Закладки останутся в других своих папках или в разделе «Без папки».") }
     }
 }
 
@@ -439,14 +469,14 @@ struct ToastView: View {
     var body: some View {
         ZStack {
             if let toast = library.toast {
-                HStack(spacing: Space.m) {
+                HStack(spacing: Space.l) {
                     Text(toast.text).lineLimit(1)
                     if let undo = toast.undo {
                         Button("Отменить") { library.dismissToast(); undo() }.buttonStyle(.plain).fontWeight(.semibold)
                     }
                 }
                 .font(.base).foregroundStyle(Color.onInk)
-                .padding(.horizontal, Space.l).frame(height: 36)
+                .padding(.horizontal, Space.l).frame(height: 40)
                 .background(Color.ink, in: .capsule)
                 .transition(.move(edge: edge).combined(with: .opacity)).id(toast.id)
             }

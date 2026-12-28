@@ -24,7 +24,7 @@ struct PasswordField: View {
                 .textFieldStyle(.plain).font(.base).focused($isFocused).onSubmit(submit)
             if hasEye { IconButton(isShown ? "eye-off" : "eye", isShown ? tr("Скрыть пароль") : tr("Показать пароль"), size: 24) { isShown.toggle(); Task { isFocused = true } } }
         }
-        .padding(.leading, 10).padding(.trailing, 3).frame(height: 30)
+        .padding(.leading, Space.s).padding(.trailing, Space.xs).frame(height: 32)
         .background(Color.hover, in: .rect(cornerRadius: Radius.control))
     }
 }
@@ -54,11 +54,11 @@ struct NewPasswordFields: View {
         VStack(alignment: .leading, spacing: Space.s) {
             PasswordField(title: tr("Пароль, от 6 символов"), text: $password.first, isShown: $isShown, submit: { second = true }, isFocused: $first)
             PasswordField(title: tr("Пароль ещё раз"), text: $password.second, isShown: $isShown, hasEye: false, submit: submit, isFocused: $second)
-            HStack(spacing: 6) {
-                Icon("alert-triangle", size: 15)
+            HStack(spacing: Space.s) {
+                Icon("alert-triangle", size: 16)
                 Text("Сбросить нельзя. После 5 ошибок папка удалится.").lineLimit(1)
             }
-            .font(.small).padding(.leading, 10).frame(height: Space.l)
+            .font(.small).padding(.leading, Space.s).frame(height: Space.l)
         }
         .onAppear { if isOn { Task { first = true } } }
         .onChange(of: isOn) { if isOn { Task { first = true } } }
@@ -90,7 +90,7 @@ private struct LockScreen: View {
     var body: some View {
         let isLast = library.locks[folder.id]?.left == 1
         VStack(spacing: Space.s) {
-            Icon("lock", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.xs)
+            Icon("lock", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.s)
             Text(folder.name).font(.system(size: 15, weight: .medium)).lineLimit(1)
             Text("Папка закрыта паролем").foregroundStyle(Color.ink2)
             HStack(spacing: Space.s) {
@@ -98,7 +98,7 @@ private struct LockScreen: View {
                 Button(action: submit) { Text("Открыть").opacity(isChecking ? 0 : 1).overlay { if isChecking { ProgressView().controlSize(.small) } } }
                     .buttonStyle(.primaryPill).disabled(text.isEmpty || isChecking || isPaused)
             }
-            .frame(width: 320).padding(.top, Space.m)
+            .frame(width: 320).padding(.top, Space.s)
             // Поле качает головой, как на экране входа в macOS.
             .keyframeAnimator(initialValue: CGFloat(0), trigger: shakes) { view, x in view.offset(x: x) } keyframes: { _ in
                 KeyframeTrack { for x in [-7, 7, -5, 5, -2, 0] as [CGFloat] { CubicKeyframe(x, duration: 0.06) } }
@@ -151,18 +151,18 @@ private struct LockedList: View {
                     Icon("search", size: 16).foregroundStyle(Color.ink2)
                     TextField("Поиск в этой папке", text: $state.query).textFieldStyle(.plain).focused($focus, equals: .search)
                         .onKeyPress(.escape) { state.query = ""; focus = .items; return .handled }
-                    if !state.query.isEmpty { IconButton("x", tr("Очистить"), size: 20) { state.query = "" } }
+                    if !state.query.isEmpty { IconButton("x", tr("Очистить"), size: 24) { state.query = "" } }
                 }
-                .padding(.horizontal, 10).frame(height: 32)
+                .padding(.horizontal, Space.s).frame(height: 32)
                 .background(Color.hover, in: .rect(cornerRadius: Radius.control))
-                HStack(spacing: 2) {
+                HStack(spacing: Space.xs) {
                     IconButton("layout-grid", tr("Карточки"), on: !state.isList) { state.isList = false }
                     IconButton("list", tr("Список"), on: state.isList) { state.isList = true }
                 }
-                Button { library.closeFolders(folder.id) } label: { HStack(spacing: Space.xs) { Icon("lock", size: 15); if !isNarrow { Text("Закрыть папку") } } }.buttonStyle(.pill).tip(tr("Закрыть папку. Открыть её снова можно будет только паролем")).accessibilityLabel("Закрыть папку")
-                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 15); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).tip(tr("Добавить закладку")).accessibilityLabel("Добавить")
+                Button { library.closeFolders(folder.id) } label: { HStack(spacing: Space.xs) { Icon("lock", size: 16); if !isNarrow { Text("Закрыть папку") } } }.buttonStyle(.pill).tip(tr("Закрыть папку. Открыть её снова можно будет только паролем")).accessibilityLabel("Закрыть папку")
+                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 16); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).tip(tr("Добавить закладку")).accessibilityLabel("Добавить")
             }
-            .padding(.horizontal, Space.xl).padding(.top, Space.l).padding(.bottom, Space.m)
+            .padding(.horizontal, Space.xl).padding(.top, Space.l).padding(.bottom, Space.s)
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -212,15 +212,15 @@ private struct LockedList: View {
             FolderMark(folder, size: 22, plain: .ink)
             Text(library.path(folder.id)).font(.title).lineLimit(1).truncationMode(.head)
             Text(count, format: .number).font(.title).fontWeight(.regular).foregroundStyle(Color.ink2)
-            IconButton("pencil", tr("Изменить папку"), size: 26) { state.sheet = .folder(folder, isNew: false) }
+            IconButton("pencil", tr("Изменить папку"), size: 24) { state.sheet = .folder(folder, isNew: false) }
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 30)
+        .frame(minHeight: 32)
     }
 
     private var empty: some View {
         VStack(spacing: Space.s) {
-            Icon(state.query.isEmpty ? "lock-open" : "search", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.xs)
+            Icon(state.query.isEmpty ? "lock-open" : "search", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.s)
             Text(state.query.isEmpty ? "Здесь пока пусто" : "Ничего не нашлось").font(.system(size: 15, weight: .medium))
             if state.query.isEmpty { Text("Нажми «Добавить», вставь ссылку через ⌘V или перетащи сюда закладку из другой папки").foregroundStyle(Color.ink2) }
         }
@@ -234,7 +234,7 @@ private struct LockedList: View {
     }
 
     private func list(_ items: [LockedItem]) -> some View {
-        LazyVStack(spacing: 1) {
+        LazyVStack(spacing: 0) {
             ForEach(items) { item in LockedRow(bookmark: item.bookmark, folder: folder.id, isSelected: selected == item.id).modifier(actions(item)).id(item.id) }
         }
         .padding(.horizontal, -Space.s)
@@ -314,11 +314,11 @@ private struct LockedCard: View {
                 .overlay { RoundedRectangle(cornerRadius: Radius.control).strokeBorder(Color.line) }
                 .overlay(alignment: .topTrailing) {
                     if hovering {
-                        Button { library.openLocked(bookmark.id, in: folder) } label: { Icon("arrow-up-right", size: 16).frame(width: 28, height: 28).background(Color.pane, in: .rect(cornerRadius: Radius.chip)) }
-                            .buttonStyle(.plain).tip(tr("Открыть сайт")).accessibilityLabel("Открыть сайт").padding(6)
+                        Button { library.openLocked(bookmark.id, in: folder) } label: { Icon("arrow-up-right", size: 16).frame(width: 32, height: 32).background(Color.pane, in: .rect(cornerRadius: Radius.chip)) }
+                            .buttonStyle(.plain).tip(tr("Открыть сайт")).accessibilityLabel("Открыть сайт").padding(Space.s)
                     }
                 }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(bookmark.title).font(.strong).lineLimit(1).tip(bookmark.title)
                 HStack(spacing: Space.xs) {
                     Text(bookmark.host).lineLimit(1)
@@ -326,11 +326,11 @@ private struct LockedCard: View {
                     Spacer(minLength: 0)
                     Marks(bookmark: bookmark)
                 }
-                .font(.small).foregroundStyle(Color.ink2)
+                .frame(height: 16).font(.small).foregroundStyle(Color.ink2)
                 FlowLayout(spacing: Space.xs) { ForEach(bookmark.tags, id: \.self) { Chip(text: $0) } }
-                    .frame(maxWidth: .infinity, alignment: .leading).frame(height: 20, alignment: .top).clipped().padding(.top, 6)
+                    .frame(maxWidth: .infinity, alignment: .leading).frame(height: 24, alignment: .top).clipped().padding(.top, Space.xs)
             }
-            .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, 6)
+            .padding(Space.s)
         }
         .padding(Radius.cardPadding)
         .background(Color.card, in: .rect(cornerRadius: Radius.card))
@@ -346,9 +346,9 @@ private struct LockedRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: Space.m) {
-            LockedCover(bookmark: bookmark, folder: folder, compact: true).frame(width: 58, height: 36).clipShape(.rect(cornerRadius: 5))
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: Space.s) {
+            LockedCover(bookmark: bookmark, folder: folder, compact: true).frame(width: 64, height: 40).clipShape(.rect(cornerRadius: 4))
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(bookmark.title).font(.strong).lineLimit(1)
                 Text(bookmark.host).font(.small).foregroundStyle(Color.ink2).lineLimit(1)
             }
@@ -357,8 +357,8 @@ private struct LockedRow: View {
             Marks(bookmark: bookmark)
             Text(bookmark.createdAt, format: .dateTime.day().month(.abbreviated).year()).font(.small).monospacedDigit().foregroundStyle(Color.ink2)
         }
-        .padding(.horizontal, Space.s).frame(height: 50)
-        .background(isSelected ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.control + 2))
+        .padding(.horizontal, Space.s).frame(height: 56)
+        .background(isSelected ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.pane))
         .onHover { hovering = $0 }
     }
 }

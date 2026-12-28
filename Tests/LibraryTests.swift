@@ -3,7 +3,7 @@ import Testing
 
 struct LibraryTests {
     private func make() throws -> Library {
-        try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")))
+        try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")))
     }
 
     /// То, что на экране, всегда должно совпадать с тем, что лежит в базе.

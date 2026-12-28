@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="128" alt="Polka icon: a white cat leaning into a black tile">
+  <img src="docs/icon.png" width="128" alt="Mewshelf icon: a white cat leaning into a black tile">
 </p>
 
-<h1 align="center">Polka</h1>
+<h1 align="center">Mewshelf</h1>
 
 <p align="center">
   A small, quiet bookmark manager for the Mac.<br>
@@ -10,15 +10,15 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/samurinmidjorney/polka/releases/latest"><b>Download for macOS 26</b></a>
+  <a href="https://github.com/samurinmidjorney/mewshelf/releases/latest"><b>Download for macOS 26</b></a>
 </p>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/all-dark.png">
-  <img src="docs/all-light.png" alt="Polka window with a grid of saved pages">
+  <img src="docs/all-light.png" alt="Mewshelf window with a grid of saved pages">
 </picture>
 
-*Polka* (полка) means "shelf".
+*Mew* is what a cat says, *shelf* is where the pages go. Up to 0.8.1 the app was called Polka: your library, settings and keys move over by themselves.
 
 ## What it does
 
@@ -37,7 +37,11 @@
 **Find**
 - Search looks through titles, notes, highlights and the full text of saved pages.
 - Ask a question in plain words and get an answer with the bookmarks it came from.
-- Ask it to check a saved site: Polka opens the page again and answers only from what it says.
+- Keep talking: “what is this site?”, “find the install link on it”. The chat remembers what you are talking about.
+- Get links, pictures, videos, files and install commands from a saved site as cards under the answer.
+- Ask it to check a saved site: Mewshelf opens the page again and answers only from what it says. If the answer is on another page of the same site, it looks there and tells you where. It never leaves the site.
+- Ask about the whole library or choose one folder right in the input line. Chats are kept in a history you can search, rename and delete.
+- Say it instead of typing: press the microphone in the chat. Speech is recognised on your Mac in English, Russian, Ukrainian and Chinese.
 - Forgotten bookmarks come back a few at a time. Dead links are found for you.
 
 **And also**
@@ -49,30 +53,30 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/chat-dark.png">
-  <img src="docs/chat-light.png" alt="A question about typefaces answered from saved bookmarks">
+  <img src="docs/chat-light.png" alt="Chat history next to an answer with links and a command found on a saved site">
 </picture>
 
 ## Install
 
-1. Download the `.dmg` file from [Releases](https://github.com/samurinmidjorney/polka/releases/latest) and drag Polka to Applications.
-2. Open it. macOS will say that it cannot check the app: Polka is not signed with a paid Apple developer account.
+1. Download the `.dmg` file from [Releases](https://github.com/samurinmidjorney/mewshelf/releases/latest) and drag Mewshelf to Applications.
+2. Open it. macOS will say that it cannot check the app: Mewshelf is not signed with a paid Apple developer account.
 3. Go to **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. You only do this once.
 
 Needs macOS 26 or later. Works on Apple silicon and Intel.
 
 ### Browser extension
 
-The extension comes with the app. Open **Settings → Browser** in Polka, then:
+The extension comes with the app. Open **Settings → Browser** in Mewshelf, then:
 
 - **Chrome, Edge, Brave, Arc, Opera, Vivaldi.** Press **Install…** and follow the three steps. The same folder works in all of them.
-- **Safari.** Press **Turn On…** and follow the steps. Polka has no paid Apple signature, so Safari asks you to allow unsigned extensions again every time it restarts.
+- **Safari.** Press **Turn On…** and follow the steps. Mewshelf has no paid Apple signature, so Safari asks you to allow unsigned extensions again every time it restarts.
 - **Firefox and everything else.** Press **Open…** next to **Button for any browser** and drag the button to the bookmarks bar. There is nothing to install.
 
 Click the cat in the toolbar, choose a folder and press **Save**. Select some text or right-click a link to save just that.
 
 ## Models
 
-Polka works without any model. If you want tags, descriptions and answers, pick one in Settings:
+Mewshelf works without any model. If you want tags, descriptions and answers, pick one in Settings:
 
 | Where it runs | Options |
 |---|---|
@@ -83,15 +87,16 @@ Polka works without any model. If you want tags, descriptions and answers, pick 
 ## Privacy
 
 - No account, no analytics, no server of ours.
-- Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Polka`, in a plain SQLite database and ordinary files.
+- Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Mewshelf`, in a plain SQLite database and ordinary files.
 - API keys are kept in the macOS Keychain.
-- Polka goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
+- Mewshelf goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
+- Dictation works on your Mac. The recording lives in memory until you finish speaking and is never saved or sent. The speech model, about 39 MB, is downloaded from GitHub the first time you use it.
 - Locked folders are never shown to models, agents or Chrome.
-- Locked folders use AES-256-GCM with a key derived from your password (PBKDF2-SHA512, one million rounds). The folder's name stays readable, and Polka removes what it locked from its own older backups. Copies made outside Polka, such as Time Machine, still hold what was there before you locked the folder.
+- Locked folders use AES-256-GCM with a key derived from your password (PBKDF2-SHA512, one million rounds). The folder's name stays readable, and Mewshelf removes what it locked from its own older backups. Copies made outside Mewshelf, such as Time Machine, still hold what was there before you locked the folder.
 
 ## Build it yourself
 
-You need Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need Xcode 26, [XcodeGen](https://github.com/yonaskolb/XcodeGen) and [Rust](https://rustup.rs) for the speech library.
 
 ```bash
 brew install xcodegen
@@ -99,7 +104,7 @@ sh Tools/build.sh     # builds the app and runs the tests
 sh Tools/release.sh   # makes the disk image in build/
 ```
 
-The app is written in Swift 6 and SwiftUI and has no third party packages. Comments in the code are in Russian.
+The app is written in Swift 6 and SwiftUI. The only third party code is [TinyASR](https://github.com/dkaraush/tinyasr), the speech library in `Vendor`. Comments in the code are in Russian.
 
 | Folder | What is inside |
 |---|---|
@@ -108,6 +113,7 @@ The app is written in Swift 6 and SwiftUI and has no third party packages. Comme
 | `App/Views` | Interface and the cat |
 | `ChromeExtension` | The extension for all browsers, plain JavaScript |
 | `Safari` | A thin wrapper that lets Safari see the same extension |
+| `Vendor` | TinyASR, speech recognition in Rust, unchanged |
 | `Tests` | Tests for everything except the views |
 
 ## Feedback
@@ -116,6 +122,8 @@ Ideas, wishes and bug reports are welcome: write to [polka@samurin.anonaddy.me](
 
 ## Licence
 
-[MIT](LICENSE) © Samurin Roman
+Mewshelf's own code is [MIT](LICENSE) © Samurin Roman.
+
+Dictation uses [TinyASR](https://github.com/dkaraush/tinyasr) by dkaraush under the [GPL-3.0](Vendor/tinyasr/LICENSE), so the built app as a whole is distributed under the terms of the GPL-3.0. Pauses in speech are found by [Silero VAD](https://github.com/snakers4/silero-vad), MIT.
 
 Icons by [Tabler Icons](https://tabler.io/icons), MIT. The websites in the pictures are invented.

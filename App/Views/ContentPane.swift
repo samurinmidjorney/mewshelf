@@ -33,19 +33,19 @@ struct ContentPane: View {
                     Icon("search", size: 16).foregroundStyle(Color.ink2)
                     TextField("Поиск", text: $state.query).textFieldStyle(.plain).focused($focus, equals: .search)
                         .onKeyPress(.escape) { state.query = ""; focus = .items; return .handled }
-                    if !state.query.isEmpty { IconButton("x", tr("Очистить"), size: 20) { state.query = "" } }
+                    if !state.query.isEmpty { IconButton("x", tr("Очистить"), size: 24) { state.query = "" } }
                 }
-                .padding(.horizontal, 10).frame(height: 32)
+                .padding(.horizontal, Space.s).frame(height: 32)
                 .background(Color.hover, in: .rect(cornerRadius: Radius.control))
-                HStack(spacing: 2) {
+                HStack(spacing: Space.xs) {
                     SortMenu()
                     IconButton("layout-grid", tr("Карточки"), on: !state.isList) { state.isList = false }
                     IconButton("list", tr("Список"), on: state.isList) { state.isList = true }
                     IconButton("layout-sidebar-right", state.showsDetails ? tr("Скрыть подробности") : tr("Подробности"), on: state.showsDetails) { state.showsDetails.toggle() }
                 }
-                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 15); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).tip(tr("Добавить закладку")).accessibilityLabel("Добавить")
+                Button { state.sheet = .add("") } label: { HStack(spacing: Space.xs) { Icon("plus", size: 16); if !isNarrow { Text("Добавить") } } }.buttonStyle(.primaryPill).tip(tr("Добавить закладку")).accessibilityLabel("Добавить")
             }
-            .padding(.horizontal, Space.xl).padding(.top, Space.l).padding(.bottom, Space.m)
+            .padding(.horizontal, Space.xl).padding(.top, Space.l).padding(.bottom, Space.s)
 
             ScrollViewReader { proxy in
                 ScrollView {
@@ -123,21 +123,22 @@ struct ContentPane: View {
                 Text(title.name).font(.title).lineLimit(1).truncationMode(.head)
                 Text(items.count, format: .number).font(.title).fontWeight(.regular).foregroundStyle(Color.ink2)
                 if let folder = library.folder(state.folderID) {
-                    IconButton("pencil", tr("Изменить папку"), size: 26) { state.sheet = .folder(folder, isNew: false) }
+                    IconButton("pencil", tr("Изменить папку"), size: 24) { state.sheet = .folder(folder, isNew: false) }
                 }
                 if state.filter != .all {
-                    Button { state.filter = .all } label: { HStack(spacing: Space.xs) { Text(state.filter.name); Icon("x", size: 13) } }.buttonStyle(.pill).tip(tr("Показать все закладки"))
+                    Button { state.filter = .all } label: { HStack(spacing: Space.xs) { Text(state.filter.name); Icon("x", size: 12) } }.buttonStyle(.pill).tip(tr("Показать все закладки"))
                 }
-                Spacer(minLength: Space.m)
+                Spacer(minLength: Space.l)
                 if !isNarrow { actions(items) }
             }
+            // Описание относится к названию, поэтому стоит вплотную к нему.
+            if !title.details.isEmpty { Text(title.details).foregroundStyle(Color.ink2).textSelection(.enabled).padding(.top, -Space.xs) }
             if isNarrow { HStack(spacing: Space.s) { actions(items) } }
-            if !title.details.isEmpty { Text(title.details).foregroundStyle(Color.ink2).textSelection(.enabled) }
             if let id = state.folderID, !library.children(of: id).isEmpty {
                 FlowLayout(spacing: Space.xs) {
                     ForEach(library.children(of: id)) { child in
                         Button { state.expanded.insert(id); state.scope = .folder(child.id) } label: {
-                            HStack(spacing: 6) { FolderMark(child, size: 15, plain: .ink); Text(child.name) }
+                            HStack(spacing: Space.s) { FolderMark(child, size: 15, plain: .ink); Text(child.name) }
                         }.buttonStyle(.pill)
                     }
                 }
@@ -153,9 +154,9 @@ struct ContentPane: View {
         } else if state.scope == .broken, !items.isEmpty {
             Button("Проверить снова") { links.check(items.map(\.id)) }.buttonStyle(.pill).disabled(links.remaining > 0)
         } else if state.scope == .forgotten, !items.isEmpty {
-            Button("Оставить все") { library.keep(items.map(\.id)) }.buttonStyle(.pill).tip(tr("Следующие полгода Полка о них не напомнит"))
+            Button("Оставить все") { library.keep(items.map(\.id)) }.buttonStyle(.pill).tip(tr("Следующие полгода Mewshelf о них не напомнит"))
         } else if !items.isEmpty, ![.review, .reminders].contains(state.scope) {
-            Button { organizer.add(items.filter { $0.suggestion == nil }.map(\.id)) } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 15); Text("Разобрать") } }
+            Button { organizer.add(items.filter { $0.suggestion == nil }.map(\.id)) } label: { HStack(spacing: Space.xs) { Icon("sparkles", size: 16); Text("Разобрать") } }
                 .buttonStyle(.pill).tip(tr("Модель предложит теги и папки для закладок в этом списке"))
         }
     }
@@ -170,7 +171,7 @@ struct ContentPane: View {
                 Button("Настройки") { openSettings() }.buttonStyle(.pill)
                 IconButton("x", tr("Скрыть"), size: 24) { organizer.clearError() }
             }
-            .padding(.leading, Space.m).padding(6).background(Color.card, in: .rect(cornerRadius: Radius.card))
+            .padding(.leading, Space.s).padding(Space.s).background(Color.card, in: .rect(cornerRadius: Radius.card))
             .overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.line) }
             .padding(.horizontal, Space.xl).padding(.bottom, Space.l)
         }
@@ -178,7 +179,7 @@ struct ContentPane: View {
 
     private var empty: some View {
         VStack(spacing: Space.s) {
-            Icon(state.query.isEmpty ? title.icon : "search", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.xs)
+            Icon(state.query.isEmpty ? title.icon : "search", size: 32).foregroundStyle(Color.ink2).padding(.bottom, Space.s)
             if !state.query.isEmpty {
                 Text("Ничего не нашлось").font(.system(size: 15, weight: .medium))
                 Text("Поиск смотрит названия, теги, папки, описания и текст самих страниц").foregroundStyle(Color.ink2)
@@ -221,7 +222,7 @@ struct ContentPane: View {
     }
 
     private func list(_ items: [Bookmark]) -> some View {
-        LazyVStack(spacing: 1) {
+        LazyVStack(spacing: 0) {
             ForEach(items) { b in BookmarkRow(bookmark: b).modifier(ItemActions(bookmark: b, items: items) { focus = .items }).id(b.id) }
         }
         .padding(.horizontal, -Space.s)
@@ -284,7 +285,7 @@ struct SortMenu: View {
             Picker("Порядок", selection: $state.sort) { ForEach(SortOrder.allCases) { Text($0.name).tag($0) } }.pickerStyle(.inline)
             Picker("Показывать", selection: $state.filter) { ForEach(ReadFilter.allCases) { Text($0.name).tag($0) } }.pickerStyle(.inline)
         } label: {
-            Icon("arrows-sort", size: 17).foregroundStyle(hovering || state.sort != .new || state.filter != .all ? Color.ink : .ink2).frame(width: 28, height: 28)
+            Icon("arrows-sort", size: 16).foregroundStyle(hovering || state.sort != .new || state.filter != .all ? Color.ink : .ink2).frame(width: 32, height: 32)
                 .background(hovering ? Color.hover : .clear, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                 .accessibilityElement(children: .ignore).accessibilityLabel("Порядок")
         }
@@ -324,10 +325,10 @@ struct SuggestionChips: View {
 struct Marks: View {
     let bookmark: Bookmark
     var body: some View {
-        HStack(spacing: 5) {
-            if !bookmark.note.isEmpty || !bookmark.highlights.isEmpty { Icon(bookmark.note.isEmpty ? "highlight" : "note", size: 14).tip(bookmark.note.nonEmpty ?? bookmark.highlights.map(\.text).joined(separator: "\n\n")) }
-            if let date = bookmark.remindAt { Icon("bell", size: 14).tip(date.formatted(date: .abbreviated, time: .shortened)) }
-            if bookmark.readAt != nil { Icon("check", size: 14).tip(tr("Прочитано")) }
+        HStack(spacing: Space.xs) {
+            if !bookmark.note.isEmpty || !bookmark.highlights.isEmpty { Icon(bookmark.note.isEmpty ? "highlight" : "note", size: 16).tip(bookmark.note.nonEmpty ?? bookmark.highlights.map(\.text).joined(separator: "\n\n")) }
+            if let date = bookmark.remindAt { Icon("bell", size: 16).tip(date.formatted(date: .abbreviated, time: .shortened)) }
+            if bookmark.readAt != nil { Icon("check", size: 16).tip(tr("Прочитано")) }
         }
         .foregroundStyle(Color.ink2)
     }
@@ -349,7 +350,7 @@ struct BookmarkCard: View {
     @State private var hovering = false
 
     private func coverButton(_ icon: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) { Icon(icon, size: 16).frame(width: 28, height: 28).background(Color.pane, in: .rect(cornerRadius: Radius.chip)) }
+        Button(action: action) { Icon(icon, size: 16).frame(width: 32, height: 32).background(Color.pane, in: .rect(cornerRadius: Radius.chip)) }
             .buttonStyle(.plain).tip(label).accessibilityLabel(label)
     }
 
@@ -366,10 +367,10 @@ struct BookmarkCard: View {
                             coverButton("info-circle", tr("Подробности")) { state.selection = [bookmark.id]; state.anchor = bookmark.id; state.showsDetails = true }
                             coverButton("arrow-up-right", tr("Открыть сайт")) { library.open([bookmark]) }
                         }
-                        .padding(6)
+                        .padding(Space.s)
                     }
                 }
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(bookmark.title).font(.strong).lineLimit(1).tip(bookmark.title)
                 HStack(spacing: Space.xs) {
                     FolderDots(bookmark: bookmark)
@@ -381,24 +382,25 @@ struct BookmarkCard: View {
                     Spacer(minLength: 0)
                     Marks(bookmark: bookmark)
                 }
-                .font(.small).foregroundStyle(Color.ink2)
+                // Строка со значками не выше строки без них.
+                .frame(height: 16).font(.small).foregroundStyle(Color.ink2)
                 // Место под теги есть всегда, поэтому высота карточки не зависит от её содержимого.
                 FlowLayout(spacing: Space.xs) {
                     if !reviewing { ForEach(bookmark.tags, id: \.self) { Chip(text: $0) } }
                     SuggestionChips(bookmark: bookmark)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .frame(height: reviewing ? 44 : 20, alignment: .top).clipped()
-                .padding(.top, 6)
+                .frame(height: reviewing ? 52 : 24, alignment: .top).clipped()
+                .padding(.top, Space.xs)
                 if reviewing {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.s) {
                         Button("Принять") { library.accept([bookmark.id]) }.buttonStyle(.primaryPill)
                         Button("Отклонить") { library.reject([bookmark.id]) }.buttonStyle(.pill)
                     }
-                    .padding(.top, Space.s)
+                    .padding(.top, Space.xs)
                 }
             }
-            .padding(.horizontal, 6).padding(.top, 10).padding(.bottom, 6)
+            .padding(Space.s)
         }
         .padding(Radius.cardPadding)
         .background(Color.card, in: .rect(cornerRadius: Radius.card))
@@ -414,9 +416,9 @@ struct BookmarkRow: View {
     @State private var hovering = false
 
     var body: some View {
-        HStack(spacing: Space.m) {
-            Cover(bookmark: bookmark, pixels: 200, compact: true).frame(width: 58, height: 36).clipShape(.rect(cornerRadius: 5))
-            VStack(alignment: .leading, spacing: 1) {
+        HStack(spacing: Space.s) {
+            Cover(bookmark: bookmark, pixels: 200, compact: true).frame(width: 64, height: 40).clipShape(.rect(cornerRadius: 4))
+            VStack(alignment: .leading, spacing: Space.xs) {
                 Text(bookmark.title).font(.strong).lineLimit(1)
                 Text(library.foundText(bookmark.id, query: state.query) ?? bookmark.host + (bookmark.linkError.map { " · " + trStored($0) } ?? ""))
                     .font(.small).foregroundStyle(Color.ink2).lineLimit(1)
@@ -429,13 +431,13 @@ struct BookmarkRow: View {
                         HStack(spacing: Space.xs) { ForEach(bookmark.tags.prefix(count), id: \.self) { Chip(text: $0).fixedSize() } }
                     }
                 }
-                if bookmark.suggestion != nil { Icon("sparkles", size: 14).foregroundStyle(Color.ink2).tip(tr("Есть предложение модели")) }
+                if bookmark.suggestion != nil { Icon("sparkles", size: 16).foregroundStyle(Color.ink2).tip(tr("Есть предложение модели")) }
             }
             Marks(bookmark: bookmark)
             let folders = bookmark.folderIDs.compactMap(library.folder)
             if let folder = folders.first {
-                HStack(spacing: 5) {
-                    FolderMark(folder, size: 14)
+                HStack(spacing: Space.xs) {
+                    FolderMark(folder, size: 16)
                     Text(folder.name).lineLimit(1)
                     if folders.count > 1 { Text(verbatim: "+\(folders.count - 1)").monospacedDigit() }
                 }
@@ -443,8 +445,8 @@ struct BookmarkRow: View {
             }
             if state.scope == .reminders, let date = bookmark.remindAt { DueDate(date: date).font(.small).monospacedDigit() } else { Text(bookmark.createdAt, format: .dateTime.day().month(.abbreviated).year()).font(.small).monospacedDigit().foregroundStyle(Color.ink2) }
         }
-        .padding(.horizontal, Space.s).frame(height: 50)
-        .background(state.selection.contains(bookmark.id) ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.control + 2))
+        .padding(.horizontal, Space.s).frame(height: 56)
+        .background(state.selection.contains(bookmark.id) ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.pane))
         .onHover { hovering = $0 }
     }
 }

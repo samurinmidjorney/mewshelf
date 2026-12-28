@@ -1,7 +1,7 @@
 import Foundation
 import SQLite3
 
-/// База закладок: ~/Library/Application Support/Polka/library.sqlite
+/// База закладок: ~/Library/Application Support/Mewshelf/library.sqlite
 final class Store {
     let directory: URL
     var screenshots: URL { directory.appending(path: "Screenshots") }
@@ -24,7 +24,7 @@ final class Store {
         try Self.migrate(db)
     }
 
-    private static let latest = 4
+    private static let latest = 5
 
     private static func version(_ db: SQLite) throws -> Int { try db.query("PRAGMA user_version") { $0.int(0) }.first ?? 0 }
 
@@ -33,6 +33,26 @@ final class Store {
         if try version(db) < 2 { try addPages(db) }
         if try version(db) < 3 { try addNotes(db) }
         if try version(db) < 4 { try addLocks(db) }
+        if try version(db) < 5 { try addChats(db) }
+    }
+
+    /// Разговоры с закладками и материалы страниц. chat_pages помнит, на каких закладках держится ответ: если их закроют паролем, он исчезнет.
+    private static func addChats(_ db: SQLite) throws {
+        try db.transaction {
+            try db.exec("""
+            CREATE TABLE materials (id TEXT PRIMARY KEY REFERENCES bookmarks(id) ON DELETE CASCADE, data TEXT NOT NULL);
+            CREATE TABLE chats (id TEXT PRIMARY KEY, name TEXT, folder_id TEXT, created_at REAL NOT NULL);
+            CREATE TABLE chat_messages (
+              id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE, asked_at REAL NOT NULL, data TEXT NOT NULL
+            );
+            CREATE INDEX chat_messages_chat ON chat_messages(chat_id);
+            CREATE TABLE chat_pages (
+              message_id TEXT NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE, bookmark_id TEXT NOT NULL, PRIMARY KEY (message_id, bookmark_id)
+            );
+            CREATE INDEX chat_pages_bookmark ON chat_pages(bookmark_id);
+            PRAGMA user_version = 5;
+            """)
+        }
     }
 
     /// Папки с паролем. scrubs помнит, что ещё не вычищено из резервных копий.
@@ -243,7 +263,7 @@ final class Store {
 
     // MARK: Связь с браузерами
 
-    /// Что было в браузере и в Полке после прошлой синхронизации.
+    /// Что было в браузере и в Mewshelf после прошлой синхронизации.
     func links<State: Decodable>(_ source: String, as type: State.Type) throws -> [String: State] {
         Dictionary(uniqueKeysWithValues: try db.query("SELECT key,state FROM browser_links WHERE source=?", source) { ($0.string(0)!, $0.string(1)!) }
             .compactMap { key, state in (try? JSONDecoder().decode(type, from: Data(state.utf8))).map { (key, $0) } })
@@ -279,7 +299,7 @@ final class Store {
     func deleteLocked(_ ids: [String]) throws { try db.transaction { for id in ids { try db.run("DELETE FROM locked_items WHERE id=?", id) } } }
 
     /// Меняет обычные закладки на зашифрованные. lock есть, когда папку закрывают впервые.
-    func hide(_ items: [Sealed], in folder: String, lock: FolderLock? = nil) throws {
+    func hide(_ items: [Sealed], in folder: String, lock: FolderLock? = nil, messages: [String] = []) throws {
         try db.transaction {
             if let lock { try db.run("INSERT INTO locks(folder_id,salt,rounds,key) VALUES(?,?,?,?)", folder, lock.salt, lock.rounds, lock.key) }
             try put(items, in: folder)
@@ -287,11 +307,18 @@ final class Store {
                 try db.run("DELETE FROM bookmarks WHERE id=?", item.id)
                 try db.run("INSERT OR IGNORE INTO scrubs(kind,id) VALUES('bookmark',?)", item.id)
             }
+            // Ответы чата, где эти закладки упомянуты, исчезают вместе с ними.
+            for id in messages {
+                try db.run("DELETE FROM chat_messages WHERE id=?", id)
+                try db.run("INSERT OR IGNORE INTO scrubs(kind,id) VALUES('message',?)", id)
+            }
+            try db.exec("DELETE FROM chats WHERE id NOT IN (SELECT chat_id FROM chat_messages);")
+            if lock != nil { try db.run("UPDATE chats SET folder_id=NULL WHERE folder_id=?", folder) }
         }
     }
 
     /// Возвращает закладки из папки с паролем в обычные. С removesLock папка снова становится обычной.
-    func reveal(_ ids: [String], as bookmarks: [Bookmark], texts: [String: String], folder: String, removesLock: Bool) throws {
+    func reveal(_ ids: [String], as bookmarks: [Bookmark], texts: [String: String], materials: [String: [Material]] = [:], folder: String, removesLock: Bool) throws {
         try db.transaction {
             for id in ids {
                 try db.run("DELETE FROM locked_items WHERE id=?", id)
@@ -301,6 +328,7 @@ final class Store {
             if removesLock { try db.run("DELETE FROM locks WHERE folder_id=?", folder) }
             try put(bookmarks)
             for (id, text) in texts { try setPageText(text, for: id) }
+            for (id, list) in materials { try setMaterials(list, for: id) }
         }
     }
 
@@ -335,12 +363,12 @@ final class Store {
         defer { isCopying = false }
         func ids(_ kind: String) -> [String] { list.filter { $0.0 == kind }.map(\.1) }
         let files = ((try? FileManager.default.contentsOfDirectory(at: backups, includingPropertiesForKeys: nil)) ?? []).filter { ["sqlite", "part"].contains($0.pathExtension) }
-        guard await Self.scrub(file, copies: files, bookmarks: ids("bookmark"), folders: ids("folder")) else { return false }
+        guard await Self.scrub(file, copies: files, bookmarks: ids("bookmark"), folders: ids("folder"), messages: ids("message")) else { return false }
         try? db.transaction { for (kind, id) in list { try db.run("DELETE FROM scrubs WHERE kind=? AND id=?", kind, id) } }
         return true
     }
 
-    @concurrent nonisolated private static func scrub(_ main: String, copies: [URL], bookmarks: [String], folders: [String]) async -> Bool {
+    @concurrent nonisolated private static func scrub(_ main: String, copies: [URL], bookmarks: [String], folders: [String], messages: [String]) async -> Bool {
         func list(_ ids: [String]) -> String { "(" + ids.map { "'\($0.replacingOccurrences(of: "'", with: "''"))'" }.joined(separator: ",") + ")" }
         /// Сколько найдено. nil, если такой таблицы нет или файл не читается.
         func count(_ db: OpaquePointer?, _ sql: String) -> Int? {
@@ -369,12 +397,16 @@ final class Store {
             let path = copy.path(percentEncoded: false), date = try? FileManager.default.attributesOfItem(atPath: path)[.modificationDate]
             isClean = work(path) { db in
                 guard let marked = count(db, "SELECT count(*) FROM bookmarks WHERE id IN \(list(bookmarks))"), let closed = count(db, "SELECT count(*) FROM folders WHERE id IN \(list(folders))") else { return false }
-                return marked + closed == 0 || run(db, """
+                // В копиях прежних версий чатов ещё нет.
+                let isQuoted = "id IN \(list(messages)) OR id IN (SELECT message_id FROM chat_pages WHERE bookmark_id IN \(list(bookmarks)))"
+                let quoted = count(db, "SELECT count(*) FROM chat_messages WHERE \(isQuoted)") ?? 0
+                return marked + closed + quoted == 0 || run(db, """
                 PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;
+                \(quoted > 0 ? "DELETE FROM chat_messages WHERE \(isQuoted); DELETE FROM chats WHERE id NOT IN (SELECT chat_id FROM chat_messages);" : "")
                 DELETE FROM bookmarks WHERE id IN \(list(bookmarks)); DELETE FROM folders WHERE id IN \(list(folders));
                 """) && rebuild(db)
             } && isClean
-            // По дате файла Полка показывает, от какого дня копия.
+            // По дате файла Mewshelf показывает, от какого дня копия.
             if let date { try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: path) }
         }
         return isClean
@@ -391,6 +423,42 @@ final class Store {
         try db.run("INSERT INTO pages(id,text) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET text=excluded.text",
                    id, text.replacingOccurrences(of: "ё", with: "е").replacingOccurrences(of: "Ё", with: "Е"))
     }
+
+    /// Ссылки, картинки, видео, файлы и команды со страницы. nil, если Mewshelf их ещё не собирала.
+    func materials(_ id: String) throws -> [Material]? {
+        try db.query("SELECT data FROM materials WHERE id=?", id) { $0.string(0) }.first??.data(using: .utf8).flatMap { try? JSONDecoder().decode([Material].self, from: $0) }
+    }
+
+    func setMaterials(_ list: [Material], for id: String) throws {
+        try db.run("INSERT INTO materials(id,data) SELECT id,? FROM bookmarks WHERE id=? ON CONFLICT(id) DO UPDATE SET data=excluded.data", try Self.json(list), id)
+    }
+
+    // MARK: Разговоры
+
+    struct SavedChat { var id: String, name: String?, folderID: String?, createdAt: Date, messages: [Data] = [] }
+
+    func chats() throws -> [SavedChat] {
+        var messages: [String: [Data]] = [:]
+        for (chat, data) in try db.query("SELECT chat_id,data FROM chat_messages ORDER BY asked_at,rowid", map: { ($0.string(0)!, Data($0.string(1)!.utf8)) }) { messages[chat, default: []].append(data) }
+        return try db.query("SELECT id,name,folder_id,created_at FROM chats") { row in
+            SavedChat(id: row.string(0)!, name: row.string(1), folderID: row.string(2), createdAt: row.date(3) ?? .now, messages: messages[row.string(0)!] ?? [])
+        }
+    }
+
+    func save(_ chat: SavedChat) throws {
+        try db.run("INSERT INTO chats(id,name,folder_id,created_at) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET name=excluded.name,folder_id=excluded.folder_id", chat.id, chat.name, chat.folderID, chat.createdAt)
+    }
+
+    func saveMessage(_ id: String, in chat: String, askedAt: Date, _ message: some Encodable, pages: [String]) throws {
+        try db.transaction {
+            try db.run("INSERT INTO chat_messages(id,chat_id,asked_at,data) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data", id, chat, askedAt, try Self.json(message))
+            try db.run("DELETE FROM chat_pages WHERE message_id=?", id)
+            for page in Set(pages) { try db.run("INSERT INTO chat_pages(message_id,bookmark_id) VALUES(?,?)", id, page) }
+        }
+    }
+
+    func deleteMessage(_ id: String) throws { try db.run("DELETE FROM chat_messages WHERE id=?", id) }
+    func deleteChat(_ id: String) throws { try db.run("DELETE FROM chats WHERE id=?", id) }
 
     /// Закладки, у которых слово есть в тексте страницы.
     func pages(containing word: String) throws -> Set<String> {
@@ -484,7 +552,7 @@ final class Store {
     func restore(_ backup: URL) throws {
         let stamp = Date.now.formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false).timeSeparator(.omitted))
         // Копию могла сделать прежняя версия, поэтому обновляем её отдельно от оригинала.
-        let work = FileManager.default.temporaryDirectory.appending(path: "polka-restore-\(UUID().uuidString).sqlite")
+        let work = FileManager.default.temporaryDirectory.appending(path: "mewshelf-restore-\(UUID().uuidString).sqlite")
         defer { try? FileManager.default.removeItem(at: work) }
         try FileManager.default.copyItem(at: backup, to: work)
         do { try Self.migrate(SQLite(path: work.path(percentEncoded: false))) }
@@ -498,6 +566,7 @@ final class Store {
             ("bookmark_folders", "bookmark_id,folder_id,position", "bookmark_id IN (SELECT id FROM main.bookmarks) AND folder_id NOT IN (SELECT folder_id FROM main.locks)"),
             ("bookmark_tags", "bookmark_id,tag,position", "bookmark_id IN (SELECT id FROM main.bookmarks)"),
             ("highlights", "id,bookmark_id,text,created_at", "bookmark_id IN (SELECT id FROM main.bookmarks)"), ("pages", "id,text", "id IN (SELECT id FROM main.bookmarks)"),
+            ("materials", "id,data", "id IN (SELECT id FROM main.bookmarks)"),
             // Сначала закладки, потом замки: пока замка нет, видно, что папка пришла из копии.
             ("locked_items", "id,folder_id,data", "id NOT IN (SELECT id FROM main.locked_items) AND folder_id NOT IN (SELECT folder_id FROM main.locks)"),
             ("locks", "folder_id,salt,rounds,key,mistakes", "folder_id NOT IN (SELECT folder_id FROM main.locks)"),

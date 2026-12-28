@@ -16,7 +16,7 @@ private struct Section<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) { Text(title).font(.small).foregroundStyle(Color.ink2); content }
+        VStack(alignment: .leading, spacing: Space.s) { Text(title).font(.small).foregroundStyle(Color.ink2); content }
     }
 }
 
@@ -29,7 +29,7 @@ private struct FolderMenu: View {
             HStack(spacing: Space.s) {
                 Text(title).lineLimit(1).foregroundStyle(Color.ink2)
                 Spacer(minLength: 0)
-                Icon("chevron-down", size: 14).foregroundStyle(Color.ink2)
+                Icon("chevron-down", size: 16).foregroundStyle(Color.ink2)
             }
             .field().contentShape(.rect)
         }
@@ -47,8 +47,8 @@ private struct FolderList: View {
             FlowLayout(spacing: Space.xs) {
                 ForEach(folders) { folder in
                     Button { library.removeFolder(folder.id, from: bookmark.id) } label: {
-                        HStack(spacing: 5) { FolderMark(folder, size: 14); Text(folder.name).lineLimit(1); Icon("x", size: 11).foregroundStyle(Color.ink2) }
-                            .font(.small).padding(.leading, 7).padding(.trailing, 5).frame(height: 24).background(Color.selected, in: .rect(cornerRadius: Radius.chip))
+                        HStack(spacing: Space.xs) { FolderMark(folder, size: 16); Text(folder.name).lineLimit(1); Icon("x", size: 12).foregroundStyle(Color.ink2) }
+                            .font(.small).padding(.leading, Space.s).padding(.trailing, Space.xs).frame(height: 24).background(Color.selected, in: .rect(cornerRadius: Radius.chip))
                     }
                     .buttonStyle(.plain).tip(tr("Убрать из папки: \(library.path(folder.id))")).accessibilityLabel("Убрать из папки: \(library.path(folder.id))")
                 }
@@ -68,10 +68,10 @@ private struct HighlightList: View {
     var body: some View {
         ForEach(bookmark.highlights) { item in
             HStack(alignment: .top, spacing: Space.s) {
-                RoundedRectangle(cornerRadius: 1.5).fill(Color.folder(.yellow)).frame(width: 3)
+                RoundedRectangle(cornerRadius: 2).fill(Color.folder(.yellow)).frame(width: 4)
                 Button { open(item) } label: { Text(item.text).lineLimit(8).multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect) }
                     .buttonStyle(.plain).tip(tr("Открыть сайт на этом месте"))
-                IconButton("x", tr("Удалить выделение"), size: 20) { library.removeHighlight(item.id, from: bookmark.id) }
+                IconButton("x", tr("Удалить выделение"), size: 24) { library.removeHighlight(item.id, from: bookmark.id) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .contextMenu {
@@ -133,26 +133,26 @@ struct BookmarkDetails: View {
                     TextField("Название", text: $title, axis: .vertical).textFieldStyle(.plain).font(.system(size: 15, weight: .semibold)).lineLimit(1...4)
                         .focused($focus, equals: .title).onSubmit { focus = nil }
                     Button { library.open([bookmark]) } label: {
-                        HStack(spacing: 3) { Text(bookmark.host).lineLimit(1); Icon("arrow-up-right", size: 13) }.foregroundStyle(Color.ink2)
+                        HStack(spacing: Space.xs) { Text(bookmark.host).lineLimit(1); Icon("arrow-up-right", size: 12) }.foregroundStyle(Color.ink2)
                     }
                     .buttonStyle(.plain).tip(bookmark.url)
                     if let error = bookmark.linkError { Text("Ссылка не работает: \(trStored(error).lowercased())").font(.small).foregroundStyle(Color.ink2) }
                     else if let error = bookmark.captureError { Text("Снимок не обновился: \(trStored(error))").font(.small).foregroundStyle(Color.ink2) }
                 }
                 if bookmark.linkError != nil {
-                    HStack(spacing: 6) {
+                    HStack(spacing: Space.s) {
                         if bookmark.copy != nil { Button("Открыть копию") { openWindow(id: "copy", value: bookmark.id) }.buttonStyle(.primaryPill) }
                         Button("Найти на archive.org") { library.openInWebArchive(bookmark) }.buttonStyle(.pill)
                     }
                 }
                 if bookmark.suggestion != nil { suggestion }
-                HStack(spacing: 6) {
+                HStack(spacing: Space.s) {
                     let isRead = bookmark.readAt != nil
-                    Button { library.setRead(!isRead, [bookmark.id]) } label: { HStack(spacing: Space.xs) { Icon(isRead ? "circle-check" : "circle-dashed", size: 15); Text(isRead ? "Прочитано" : "Не прочитано") } }
-                        .buttonStyle(.pill).tip(isRead ? tr("Отметить непрочитанной") : tr("Отметить прочитанной"))
+                    Button { library.setRead(!isRead, [bookmark.id]) } label: { HStack(spacing: Space.xs) { Icon(isRead ? "circle-check" : "circle-dashed", size: 16); Text(isRead ? "Прочитано" : "Не прочитано") } }
+                        .buttonStyle(.compactPill).tip(isRead ? tr("Отметить непрочитанной") : tr("Отметить прочитанной"))
                     Menu { RemindChoices(ids: [bookmark.id], state: state, library: library, reminders: reminders) } label: {
-                        HStack(spacing: Space.xs) { Icon("bell", size: 15); Text(bookmark.remindAt.map { $0.formatted(.dateTime.day().month(.abbreviated).hour().minute()) } ?? tr("Напомнить")).lineLimit(1) }
-                            .font(.strong).padding(.horizontal, Space.m).frame(height: 30).background(Color.selected, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
+                        HStack(spacing: Space.xs) { Icon("bell", size: 16); Text(bookmark.remindAt.map { $0.formatted(.dateTime.day().month(.abbreviated).hour().minute()) } ?? tr("Напомнить")).lineLimit(1) }
+                            .font(.strong).padding(.horizontal, Space.s).frame(height: 32).background(Color.selected, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                     }
                     .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
                 }
@@ -166,9 +166,9 @@ struct BookmarkDetails: View {
                 }
                 Section(title: tr("Выделения")) { HighlightList(bookmark: bookmark) }
                 HStack(spacing: Space.xs) {
-                    if organizer.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 28, height: 28) }
+                    if organizer.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 32, height: 32) }
                     else { IconButton("sparkles", tr("Разобрать с ИИ")) { save(); organizer.add([bookmark.id]) } }
-                    if captures.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 28, height: 28) }
+                    if captures.isWorking(bookmark.id) { ProgressView().controlSize(.small).frame(width: 32, height: 32) }
                     else { IconButton("refresh", tr("Обновить снимок и копию")) { captures.add([bookmark.id]) } }
                     if bookmark.copy != nil { IconButton("file-text", tr("Открыть сохранённую копию")) { openWindow(id: "copy", value: bookmark.id) } }
                     IconButton("copy", tr("Скопировать ссылку")) {
@@ -180,7 +180,8 @@ struct BookmarkDetails: View {
                     Spacer()
                     Text(bookmark.createdAt, format: .dateTime.day().month().year()).font(.small).foregroundStyle(Color.ink2)
                 }
-                .padding(.leading, -6)
+                // Значок внутри кнопки отступает на 8: так его край встаёт в одну линию с полями.
+                .padding(.leading, -Space.s)
             }
             .padding(Space.l)
         }
@@ -198,12 +199,12 @@ struct BookmarkDetails: View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("Модель предлагает").font(.small).foregroundStyle(Color.ink2)
             FlowLayout(spacing: Space.xs) { SuggestionChips(bookmark: bookmark) }
-            HStack(spacing: 6) {
+            HStack(spacing: Space.s) {
                 Button("Принять") { library.accept([bookmark.id]) }.buttonStyle(.primaryPill)
                 Button("Отклонить") { library.reject([bookmark.id]) }.buttonStyle(.pill)
             }
         }
-        .padding(Space.m).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: Radius.control))
+        .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading).background(Color.card, in: .rect(cornerRadius: Radius.card))
     }
 
     /// Пишет только то, что человек действительно поменял.
@@ -235,13 +236,13 @@ struct TagEditor: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: Space.s) {
             if !tags.isEmpty {
                 FlowLayout(spacing: Space.xs) {
                     ForEach(tags, id: \.self) { tag in
                         Button { library.removeTag(tag, from: ids) } label: {
-                            HStack(spacing: 3) { Text(tag).lineLimit(1); Icon("x", size: 11).foregroundStyle(Color.ink2) }
-                                .font(.small).padding(.leading, Space.s).padding(.trailing, 5).frame(height: 24)
+                            HStack(spacing: Space.xs) { Text(tag).lineLimit(1); Icon("x", size: 12).foregroundStyle(Color.ink2) }
+                                .font(.small).padding(.leading, Space.s).padding(.trailing, Space.xs).frame(height: 24)
                                 .background(Color.selected, in: .rect(cornerRadius: Radius.chip))
                         }
                         .buttonStyle(.plain).tip(tr("Убрать тег")).accessibilityLabel("Убрать тег \(tag)")
@@ -275,7 +276,7 @@ struct SelectionDetails: View {
             Text("Выбрано: \(ids.count)").font(.system(size: 15, weight: .semibold))
             Section(title: tr("Папка")) { FolderMenu(title: tr("Переместить в…")) { library.move(ids, to: $0, from: state.folderID) } }
             Section(title: tr("Общие теги")) { TagEditor(tags: common.sorted(), ids: ids) }
-            VStack(spacing: 6) {
+            VStack(spacing: Space.s) {
                 let isRead = ids.allSatisfy { library.bookmark($0)?.readAt != nil }
                 action("check", isRead ? tr("Отметить непрочитанными") : tr("Отметить прочитанными")) { library.setRead(!isRead, ids) }
                 action("sparkles", tr("Разобрать с ИИ")) { organizer.add(ids) }

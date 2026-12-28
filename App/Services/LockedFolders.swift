@@ -7,7 +7,7 @@ struct OpenFolder {
     var items: [LockedItem]
 }
 
-/// Папки с паролем. Их закладки лежат в базе зашифрованными, отдельно от обычных, поэтому остальная Полка о них не знает.
+/// Папки с паролем. Их закладки лежат в базе зашифрованными, отдельно от обычных, поэтому остальная Mewshelf о них не знает.
 extension Library {
     enum Attempt: Equatable {
         case opened
@@ -53,7 +53,7 @@ extension Library {
         }
     }
 
-    /// Проверяет пароль. Ошибку записываем до проверки: перезапуск Полки посреди неё не даёт лишних попыток.
+    /// Проверяет пароль. Ошибку записываем до проверки: перезапуск Mewshelf посреди неё не даёт лишних попыток.
     func open(_ id: String, password: String) async -> Attempt {
         guard let lock = locks[id], !password.isEmpty, checking == nil else { return .failed }
         if isOpen(id) { return .opened }
@@ -104,7 +104,7 @@ extension Library {
         dismissToast()
     }
 
-    /// Удаляет папку с паролем вместе с закладками. Вернуть их нельзя: из копий Полки они тоже уходят.
+    /// Удаляет папку с паролем вместе с закладками. Вернуть их нельзя: из копий Mewshelf они тоже уходят.
     @discardableResult
     func destroy(_ id: String) -> Bool {
         guard locks[id] != nil, write({ _ = try store.destroy(id) }) else { return false }
@@ -135,10 +135,10 @@ extension Library {
         return true
     }
 
-    /// Вычищает закрытое и удалённое из копий Полки. Если прервать, продолжится при следующем запуске.
+    /// Вычищает закрытое и удалённое из копий Mewshelf. Если прервать, продолжится при следующем запуске.
     func scrub(quietly: Bool = false) {
         Task {
-            if await !store.scrub(), !quietly { errorMessage = tr("Папка в порядке, но вычистить её закладки из старых копий не получилось. Полка попробует снова при следующем запуске. Копии лежат в папке Backups.") }
+            if await !store.scrub(), !quietly { errorMessage = tr("Папка в порядке, но вычистить её закладки из старых копий не получилось. Mewshelf попробует снова при следующем запуске. Копии лежат в папке Backups.") }
         }
     }
 
@@ -173,14 +173,16 @@ extension Library {
                 let kinds = files(b).map(\.name)
                 hidden.screenshot = kinds.contains("\(b.id)-jpg") ? "jpg" : nil
                 hidden.copy = kinds.contains("\(b.id)-pdf") ? "pdf" : nil
-                return LockedItem(bookmark: hidden, text: pageText(b.id))
+                return LockedItem(bookmark: hidden, text: pageText(b.id), materials: materials(b.id) ?? [])
             }
-            try store.hide(items.map { try Self.seal($0, key) }, in: folder, lock: lock)
+            let messages = quoting(chosen)
+            try store.hide(items.map { try Self.seal($0, key) }, in: folder, lock: lock, messages: messages)
             let ids = Set(items.map(\.id))
             // Отмена прежнего действия вернула бы закладку в общий список.
             dismissToast()
             allBookmarks.removeAll { ids.contains($0.id) }
             store.removePlainFiles(ids)
+            onHidden(items.map(\.id), messages)
             return items
         } catch {
             for id in ready.keys { store.removeLockedFiles(id) }
@@ -238,7 +240,7 @@ extension Library {
             // Пока файлы расшифровывались, в папку что-то добавили: вместе с замком оно бы пропало.
             if removesLock, Set(now.map(\.id)) != Set(ids) { undo(); return await reveal(now.map(\.id), of: folder, to: target, removesLock: true) }
             let known = Set(allFolders.filter(\.isPlain).map(\.id))
-            var result: [String: Bookmark] = [:], texts: [String: String] = [:]
+            var result: [String: Bookmark] = [:], texts: [String: String] = [:], materials: [String: [Material]] = [:]
             for item in items {
                 var b = item.bookmark
                 (b.screenshot, b.copy) = (names["\(b.id)-jpg"], names["\(b.id)-pdf"])
@@ -248,10 +250,11 @@ extension Library {
                 if let old = result[key] ?? existing(b.url) { result[key] = Self.merged(old, b) } else {
                     result[key] = b
                     if !item.text.isEmpty { texts[b.id] = item.text }
+                    if !item.materials.isEmpty { materials[b.id] = item.materials }
                 }
             }
             let bookmarks = Array(result.values)
-            try store.reveal(items.map(\.id), as: bookmarks, texts: texts, folder: folder, removesLock: removesLock)
+            try store.reveal(items.map(\.id), as: bookmarks, texts: texts, materials: materials, folder: folder, removesLock: removesLock)
             let changed = Set(bookmarks.map(\.id)), used = Set(bookmarks.flatMap { [$0.screenshot, $0.copy].compactMap { $0 } })
             for file in files where !used.contains(file.to.lastPathComponent) { try? FileManager.default.removeItem(at: file.to) }
             for item in items { store.removeLockedFiles(item.id) }

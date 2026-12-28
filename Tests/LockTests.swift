@@ -28,7 +28,7 @@ import Testing
         return (library, folder, rich, plain)
     }
 
-    /// Слова, которые нашлись хоть в одном файле Полки.
+    /// Слова, которые нашлись хоть в одном файле Mewshelf.
     private func traces(_ library: Library) -> [String] {
         let files = FileManager.default.enumerator(at: library.store.directory, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
         return files.flatMap { file in
@@ -124,7 +124,7 @@ import Testing
         #expect(try Library(store: Store(directory: library.store.directory)).folder(folder.id) == nil)
     }
 
-    /// Полку закрыли посреди последней проверки: само по себе число в базе папку не удаляет.
+    /// Mewshelf закрыли посреди последней проверки: само по себе число в базе папку не удаляет.
     @Test func deletesOnlyAfterRealMistake() async throws {
         let (library, folder, _, _) = try make()
         #expect(await library.lock(folder.id, password: Self.password))

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Первый запуск: большой кот спихивает закладку с полки и прячется за неё. Потом он выныривает у себя в боковой панели.
+/// Первый запуск: большой кот появляется, осматривается и уходит. Потом он появляется у себя в боковой панели.
 struct Welcome: NSViewRepresentable {
     /// Показываем один раз.
     static func isNeeded() -> Bool { !UserDefaults.standard.bool(forKey: key) }
@@ -13,9 +13,9 @@ struct Welcome: NSViewRepresentable {
 }
 
 final class WelcomeView: NSView {
-    private static let scale = 5.0, end = 5.1
+    private static let radius = 60.0, end = 4.6
     private let color: FolderColor?, done: () -> Void
-    private lazy var layers = MascotLayers(in: self)
+    private lazy var drawing = MascotLayer(in: self)
     private var motion = MascotMotion.welcome()
     private var link: CADisplayLink?, monitor: Any?
     /// Своё время: пока окна не видно, сценка стоит и ничего не пропускает.
@@ -28,7 +28,7 @@ final class WelcomeView: NSView {
     init(_ color: FolderColor?, done: @escaping () -> Void) {
         (self.color, self.done) = (color, done)
         super.init(frame: .zero)
-        layers.paint(color, in: self, smoothly: false)
+        drawing.paint(color, in: self, smoothly: false)
     }
     required init?(coder: NSCoder) { nil }
 
@@ -66,15 +66,13 @@ final class WelcomeView: NSView {
     func advance(by step: Double) {
         guard !isDone else { return }
         clock += step
-        motion.isHidden = clock >= Self.end
-        let middle = CGPoint(x: bounds.midX, y: bounds.midY + 40)
-        motion.height = middle.y / Self.scale + 8
+        if clock >= Self.end { motion.hide(true, at: clock) }
         _ = motion.advance(to: clock)
-        layers.draw(motion.pose, CGAffineTransform(translationX: middle.x, y: middle.y).scaledBy(x: Self.scale, y: Self.scale).translatedBy(x: -20, y: -MascotShape.shelf))
+        drawing.draw(motion.pose, .init(translationX: bounds.midX, y: bounds.midY).scaledBy(x: Self.radius, y: Self.radius))
         if motion.isGone { finish() }
     }
 
     override var wantsUpdateLayer: Bool { true }
-    override func updateLayer() { layers.paint(color, in: self, smoothly: false) }
+    override func updateLayer() { drawing.paint(color, in: self, smoothly: false) }
     override func viewDidChangeEffectiveAppearance() { super.viewDidChangeEffectiveAppearance(); needsDisplay = true }
 }

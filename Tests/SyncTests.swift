@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// Игрушечный Chrome: выполняет команды Полки так же, как расширение.
+/// Игрушечный Chrome: выполняет команды Mewshelf так же, как расширение.
 private struct FakeChrome {
     var items: [BrowserMerge.Remote] = []
     var next = 1
@@ -134,7 +134,7 @@ struct SyncTests {
         library.add(["https://open.com"], folderID: nil)
         exchange(&chrome, sync)
         #expect(chrome.items.map(\.url) == ["https://open.com/"])
-        // То же, когда закладка есть и в Chrome: Полка её не выдаёт и не удаляет.
+        // То же, когда закладка есть и в Chrome: Mewshelf её не выдаёт и не удаляет.
         chrome.add("https://secret.com/", "S")
         exchange(&chrome, sync)
         #expect(chrome.items.count == 2 && library.bookmarks.count == 2)
@@ -151,7 +151,7 @@ struct SyncTests {
         let items = try SafariBookmarks.parse(PropertyListSerialization.data(fromPropertyList: root, format: .binary, options: 0), readingList: "позже")
         #expect(items.map(\.url) == ["https://a.com/", "https://b.com/", "https://c.com/"] && items.map(\.path) == [[], ["Дизайн"], []])
         #expect(items[2].tags == ["позже"] && items[2].added == 1_000_000)
-        // В одну сторону: удалённое в Полке не возвращается, пока лежит в Safari.
+        // В одну сторону: удалённое в Mewshelf не возвращается, пока лежит в Safari.
         let plan = BrowserMerge.plan(remote: items, local: [], states: [:], mirrors: false)
         #expect(plan.added.count == 3 && plan.commands.isEmpty)
         #expect(BrowserMerge.plan(remote: items, local: [], states: plan.states, mirrors: false).isEmpty)
@@ -169,7 +169,7 @@ struct SyncTests {
         exchange(&chrome, sync)
         #expect(chrome.items.count == 1 && chrome.items[0].title == "Две строки" && library.bookmarks.count == 1)
 
-        // Даже если адрес так и не совпал, Полка просит создать закладку только несколько раз.
+        // Даже если адрес так и не совпал, Mewshelf просит создать закладку только несколько раз.
         library.add(["https://b.com/"], folderID: nil)
         let old = chrome.items
         var asked = 0
@@ -189,7 +189,7 @@ struct SyncTests {
         library.save(folder)
         let c = try #require(library.existing("https://c.com"))
         library.delete([c.id])
-        // Ответ потерялся: в следующий раз Полка попросит то же самое, а не вернёт старое имя.
+        // Ответ потерялся: в следующий раз Mewshelf попросит то же самое, а не вернёт старое имя.
         let lost = sync.handle(.init(client: "a", items: chrome.items, can: ["rename"])).commands
         #expect(lost.contains(.init(op: "rename", title: "Проекты", path: ["Работа"])) && !lost.contains { ["move", "create"].contains($0.op) })
         exchange(&chrome, sync)
@@ -202,7 +202,7 @@ struct SyncTests {
         #expect(moves.count == 2 && moves.allSatisfy { $0.op == "move" })
     }
 
-    /// Две ссылки на разные места одной страницы: в Полке это одна закладка, но в Chrome ни одна не пропадает.
+    /// Две ссылки на разные места одной страницы: в Mewshelf это одна закладка, но в Chrome ни одна не пропадает.
     @Test func keepsNeighboursInChrome() throws {
         let (library, sync) = try setUp()
         var chrome = FakeChrome()
@@ -234,7 +234,7 @@ struct SyncTests {
         #expect(chrome.items.count == 2)
     }
 
-    /// Раньше Полка отбрасывала всё после решётки. После обновления такие закладки получают полный адрес, а не удаляются.
+    /// Раньше Mewshelf отбрасывал всё после решётки. После обновления такие закладки получают полный адрес, а не удаляются.
     @Test func recoversFromOldKeys() throws {
         let (library, sync) = try setUp()
         var chrome = FakeChrome()
@@ -255,7 +255,7 @@ struct SyncTests {
         var chrome = FakeChrome()
         for name in ["a", "b", "c", "d"] { chrome.add("https://\(name).com/", name) }
         exchange(&chrome, sync)
-        // В Chrome удалили a и b, но a успели переименовать в Полке. В Полке удалили c и d, но c переименовали в Chrome.
+        // В Chrome удалили a и b, но a успели переименовать в Mewshelf. В Mewshelf удалили c и d, но c переименовали в Chrome.
         library.update([library.existing("https://a.com")!.id]) { $0.title = "Важное" }
         library.delete(Set(["https://c.com", "https://d.com"].map { library.existing($0)!.id }))
         chrome.items.removeAll { ["https://a.com/", "https://b.com/"].contains($0.url) }
@@ -417,9 +417,9 @@ struct AgentTests {
 
     /// Папку расширения обновляем целиком: старые лишние файлы не остаются, а повторная установка не мешает.
     @Test func installsTheExtension() throws {
-        let files = FileManager.default, root = files.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")
+        let files = FileManager.default, root = files.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")
         defer { try? files.removeItem(at: root) }
-        let source = root.appending(path: "source"), folder = root.appending(path: "Polka/Polka for Chrome")
+        let source = root.appending(path: "source"), folder = root.appending(path: "Mewshelf/Mewshelf for Chrome")
         try files.createDirectory(at: source, withIntermediateDirectories: true)
         try Data(#"{"version":"1.0"}"#.utf8).write(to: source.appending(path: "manifest.json"))
         try Data().write(to: source.appending(path: "old.js"))
@@ -429,7 +429,7 @@ struct AgentTests {
         try files.removeItem(at: source.appending(path: "old.js"))
         try ChromeExtension.install(from: source, to: folder)
         #expect(ChromeExtension.version(at: folder) == "1.1" && !files.fileExists(atPath: folder.appending(path: "old.js").path))
-        #expect(try files.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path) == ["Polka for Chrome"])
+        #expect(try files.contentsOfDirectory(atPath: folder.deletingLastPathComponent().path) == ["Mewshelf for Chrome"])
         #expect(ChromeExtension.version(at: root) == nil)
     }
 }

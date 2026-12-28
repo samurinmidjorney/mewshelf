@@ -1,7 +1,7 @@
 import AppKit
 import UserNotifications
 
-/// Напоминания о закладках и еженедельное письмо о забытых. Приходят, даже если Полка закрыта.
+/// Напоминания о закладках и еженедельное письмо о забытых. Приходят, даже если Mewshelf закрыт.
 @Observable
 final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     @ObservationIgnored private let library: Library
@@ -30,8 +30,18 @@ final class Reminders: NSObject, UNUserNotificationCenterDelegate {
     func allow() async -> Bool {
         let allowed = (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
         isBlocked = !allowed
-        if !allowed { library.errorMessage = tr("macOS не разрешила Полке уведомления. Включи их в Системных настройках → Уведомления → Polka. Сами напоминания сохранятся в разделе «Напоминания».") }
+        if !allowed { library.errorMessage = tr("macOS не разрешила Mewshelf уведомления. Включи их в Системных настройках → Уведомления → Mewshelf. Сами напоминания сохранятся в разделе «Напоминания».") }
         return allowed
+    }
+
+    /// Для macOS это другая программа, поэтому разрешение нужно снова. Без напоминаний не спрашиваем.
+    func move() {
+        guard weekly || !library.planned.isEmpty else { return }
+        Task {
+            await allow()
+            (last, weeklyPlanned) = ([:], nil)
+            refresh()
+        }
     }
 
     /// Вызывается при каждом изменении библиотеки, поэтому ждёт, пока правки закончатся.

@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Внутреннее меньше внешнего: отступ внутри элемента всегда меньше, чем между элементами.
+/// Сетка 8: отступы кратны восьми, четыре только внутри тесных групп, например между названием и подписью. За этим следит Tools/check-spacing.py.
+/// Внутреннее меньше внешнего: отступ внутри группы всегда меньше, чем вокруг неё.
 enum Space {
     static let xs: CGFloat = 4
     static let s: CGFloat = 8
-    static let m: CGFloat = 12
     static let l: CGFloat = 16
     static let xl: CGFloat = 24
 }
@@ -13,7 +13,7 @@ enum Space {
 enum Radius {
     static let chip: CGFloat = 6
     static let control: CGFloat = 8
-    static let cardPadding: CGFloat = 6
+    static let cardPadding: CGFloat = 8
     static let card = control + cardPadding
     static let pane: CGFloat = 12
 }
@@ -58,8 +58,8 @@ extension Font {
 
 struct Icon: View {
     let name: String
-    var size: CGFloat = 17
-    init(_ name: String, size: CGFloat = 17) { (self.name, self.size) = (name, size) }
+    var size: CGFloat = 16
+    init(_ name: String, size: CGFloat = 16) { (self.name, self.size) = (name, size) }
     var body: some View {
         Text(verbatim: IconCatalog.glyph(name)).font(.custom("tabler-icons", fixedSize: size))
             .frame(width: size, height: size).accessibilityHidden(true)
@@ -70,11 +70,11 @@ struct Icon: View {
 struct FolderMark: View {
     static let dot = "dot"
     let folder: Folder
-    var size: CGFloat = 17
+    var size: CGFloat = 16
     var plain = Color.ink2
     @Environment(Library.self) private var library
 
-    init(_ folder: Folder, size: CGFloat = 17, plain: Color = .ink2) { (self.folder, self.size, self.plain) = (folder, size, plain) }
+    init(_ folder: Folder, size: CGFloat = 16, plain: Color = .ink2) { (self.folder, self.size, self.plain) = (folder, size, plain) }
 
     var body: some View {
         let tint = library.color(of: folder).map(Color.folder) ?? plain
@@ -90,7 +90,7 @@ struct FolderDots: View {
     var body: some View {
         let marks = bookmark.folderIDs.compactMap(library.folder).compactMap { f in library.color(of: f).map { (folder: f, color: $0) } }.prefix(4)
         if !marks.isEmpty {
-            HStack(spacing: 3) {
+            HStack(spacing: Space.xs) {
                 ForEach(marks, id: \.folder.id) { mark in Circle().fill(Color.folder(mark.color)).frame(width: 8, height: 8).tip(library.path(mark.folder.id)) }
             }
         }
@@ -99,18 +99,18 @@ struct FolderDots: View {
 
 struct IconButton: View {
     let icon: String, label: String
-    var size: CGFloat = 28
+    var size: CGFloat = 32
     var on = false
     let action: () -> Void
     @State private var hovering = false
 
-    init(_ icon: String, _ label: String, size: CGFloat = 28, on: Bool = false, action: @escaping () -> Void) {
+    init(_ icon: String, _ label: String, size: CGFloat = 32, on: Bool = false, action: @escaping () -> Void) {
         (self.icon, self.label, self.size, self.on, self.action) = (icon, label, size, on, action)
     }
 
     var body: some View {
         Button(action: action) {
-            Icon(icon, size: size * 0.6).foregroundStyle(on || hovering ? Color.ink : .ink2)
+            Icon(icon, size: size < 40 ? 16 : 24).foregroundStyle(on || hovering ? Color.ink : .ink2)
                 .frame(width: size, height: size)
                 .background(on ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.control))
                 .contentShape(.rect)
@@ -126,10 +126,12 @@ struct SteadyButtonStyle: ButtonStyle {
 
 struct PillButtonStyle: ButtonStyle {
     var primary = false
+    /// Для узких мест: рядом стоят две кнопки, и обе должны поместиться.
+    var isCompact = false
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.strong).lineLimit(1)
-            .padding(.horizontal, Space.m).frame(height: 30)
+            .padding(.horizontal, isCompact ? Space.s : Space.l).frame(height: 32)
             .foregroundStyle(primary ? Color.onInk : .ink)
             .background(primary ? Color.ink : .selected, in: .rect(cornerRadius: Radius.control))
             .opacity(!enabled ? 0.4 : configuration.isPressed ? 0.75 : 1)
@@ -139,6 +141,7 @@ struct PillButtonStyle: ButtonStyle {
 
 extension ButtonStyle where Self == PillButtonStyle {
     static var pill: PillButtonStyle { PillButtonStyle() }
+    static var compactPill: PillButtonStyle { PillButtonStyle(isCompact: true) }
     static var primaryPill: PillButtonStyle { PillButtonStyle(primary: true) }
 }
 
@@ -148,12 +151,12 @@ struct Chip: View {
     var icon: String?
     var suggested = false
     var body: some View {
-        HStack(spacing: 3) {
+        HStack(spacing: Space.xs) {
             if let icon { Icon(icon, size: 12) }
             Text(text).lineLimit(1)
         }
         .font(.system(size: 11)).foregroundStyle(Color.ink2)
-        .padding(.horizontal, 7).frame(height: 20)
+        .padding(.horizontal, Space.s).frame(height: 24)
         .background(suggested ? Color.clear : .selected, in: .rect(cornerRadius: Radius.chip))
         .overlay { if suggested { RoundedRectangle(cornerRadius: Radius.chip).strokeBorder(Color.dash, style: .init(lineWidth: 1, dash: [3, 2])) } }
     }
@@ -162,7 +165,7 @@ struct Chip: View {
 struct FieldBackground: ViewModifier {
     func body(content: Content) -> some View {
         content.textFieldStyle(.plain).font(.base)
-            .padding(.horizontal, 10).padding(.vertical, 7)
+            .padding(Space.s)
             .background(Color.hover, in: .rect(cornerRadius: Radius.control))
     }
 }
@@ -180,8 +183,8 @@ struct SwitchStyle: ToggleStyle {
             HStack(spacing: Space.s) {
                 configuration.label
                 Spacer(minLength: 0)
-                Capsule().fill(configuration.isOn ? Color.ink : .dash).frame(width: 30, height: 18)
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().fill(configuration.isOn ? Color.onInk : .white).padding(2) }
+                Capsule().fill(configuration.isOn ? Color.ink : .dash).frame(width: 32, height: 20)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) { Circle().inset(by: 2).fill(configuration.isOn ? Color.onInk : .white).frame(width: 20) }
                     .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: configuration.isOn)
             }
             .opacity(enabled ? 1 : 0.4).contentShape(.rect)
@@ -263,7 +266,7 @@ struct Cover: View {
         }
         .overlay(alignment: .topLeading) {
             if url != nil, !compact, captures.isWorking(bookmark.id) {
-                ProgressView().controlSize(.mini).padding(6).background(Color.pane, in: .circle).padding(Space.s)
+                ProgressView().controlSize(.mini).padding(Space.xs).background(Color.pane, in: .circle).padding(Space.s)
             }
         }
     }

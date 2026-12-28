@@ -1,15 +1,15 @@
 {
   "name": {
-    "message": "Save to Polka"
+    "message": "Save to Mewshelf"
   },
   "description": {
-    "message": "Saves the open page or a link to the Polka app on this Mac."
+    "message": "Saves the open page or a link to the Mewshelf app on this Mac."
   },
   "saveLink": {
-    "message": "Save link to Polka"
+    "message": "Save link to Mewshelf"
   },
   "saveHighlight": {
-    "message": "Save selection to Polka"
+    "message": "Save selection to Mewshelf"
   },
   "saved": {
     "message": "Saved"
@@ -18,7 +18,7 @@
     "message": "Moved"
   },
   "known": {
-    "message": "Already in Polka"
+    "message": "Already in Mewshelf"
   },
   "highlighted": {
     "message": "Selection saved"
@@ -27,10 +27,10 @@
     "message": "Could not save"
   },
   "failedHint": {
-    "message": "Polka answered with an error. Try again."
+    "message": "Mewshelf answered with an error. Try again."
   },
   "slow": {
-    "message": "Polka did not answer in time. Try again."
+    "message": "Mewshelf did not answer in time. Try again."
   },
   "unsupported": {
     "message": "This page cannot be saved"
@@ -39,13 +39,13 @@
     "message": "It belongs to the browser itself. Open a website and try there."
   },
   "closed": {
-    "message": "Polka is not open"
+    "message": "Mewshelf is not open"
   },
   "closedHint": {
     "message": "Open it and you can go on right here."
   },
   "open": {
-    "message": "Open Polka"
+    "message": "Open Mewshelf"
   },
   "saving": {
     "message": "Saving…"
@@ -81,7 +81,7 @@
     "message": "Extension updated"
   },
   "renewedHint": {
-    "message": "Click the Polka icon once more."
+    "message": "Click the Mewshelf icon once more."
   },
   "newFolder": {
     "message": "New folder"

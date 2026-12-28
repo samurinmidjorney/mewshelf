@@ -73,13 +73,14 @@ nonisolated enum Seal {
 struct LockedItem: Identifiable, Hashable {
     var bookmark: Bookmark
     var text = ""
+    var materials: [Material] = []
     var id: String { bookmark.id }
 }
 
 /// Поля записываем по одному и читаем с запасом: папку, закрытую старой версией, новая должна открыть без потерь.
 extension LockedItem: Codable {
     private enum Key: String, CodingKey {
-        case id, url, title, titleLocked, summary, summaryLocked, folders, tags, note, highlights, created, screenshot, captureError, suggestion, organized, copy, opened, checked, linkError, read, remind, kept, text
+        case id, url, title, titleLocked, summary, summaryLocked, folders, tags, note, highlights, created, screenshot, captureError, suggestion, organized, copy, opened, checked, linkError, read, remind, kept, text, materials
     }
 
     init(from decoder: any Decoder) throws {
@@ -94,6 +95,7 @@ extension LockedItem: Codable {
             organizedAt: maybe(.organized), copy: maybe(.copy), openedAt: maybe(.opened), checkedAt: maybe(.checked), linkError: maybe(.linkError),
             readAt: maybe(.read), remindAt: maybe(.remind), keptAt: maybe(.kept))
         text = get(.text, "")
+        materials = get(.materials, [])
     }
 
     func encode(to encoder: any Encoder) throws {
@@ -106,5 +108,6 @@ extension LockedItem: Codable {
         try c.encodeIfPresent(b.organizedAt, forKey: .organized); try c.encodeIfPresent(b.copy, forKey: .copy); try c.encodeIfPresent(b.openedAt, forKey: .opened)
         try c.encodeIfPresent(b.checkedAt, forKey: .checked); try c.encodeIfPresent(b.linkError, forKey: .linkError); try c.encodeIfPresent(b.readAt, forKey: .read)
         try c.encodeIfPresent(b.remindAt, forKey: .remind); try c.encodeIfPresent(b.keptAt, forKey: .kept); try c.encode(text, forKey: .text)
+        if !materials.isEmpty { try c.encode(materials, forKey: .materials) }
     }
 }

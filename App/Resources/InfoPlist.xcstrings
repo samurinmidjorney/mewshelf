@@ -6,25 +6,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полка"
+            "value": "Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
           }
         }
       }
@@ -34,25 +34,53 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Полка"
+            "value": "Mewshelf"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "Polka"
+            "value": "Mewshelf"
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf turns your speech into text on this Mac. The recording is never saved or sent."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf превращает речь в текст прямо на этом Mac. Запись не сохраняется и никуда не отправляется."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf перетворює мовлення на текст прямо на цьому Mac. Запис не зберігається і нікуди не надсилається."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf 在这台 Mac 上把语音转成文字。录音不会保存，也不会发送。"
           }
         }
       }

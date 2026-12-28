@@ -14,6 +14,9 @@ enum ChatKind: String, CaseIterable {
     private static let asks = #"^\W*(как|какие|какая|какой|какое|каких|сколько|что|чем|где|когда|почему|зачем|кто|як|які|яка|який|яке|скільки|що|де|коли|чому|хто|how|what|which|where|when|why|who)(?!\p{L})|^\W*(怎么|如何|什么|哪|多少|为什么)"#
     private static let shows = #"^\W*(покажи|найди|перечисли|знайди|показати|show|find|list)(?!\p{L})|^\W*(显示|查找|列出)"#
 
+    private static let opens = #"откр[оы]|запусти|відкр|\bopen|\blaunch|打开|開啟"#
+    private static let copies = #"копир|копию|копіюй|копію|буфер|\bcop(?:y|ies)|clipboard|复制|拷贝|剪贴板"#
+
     private static let contents = #"(?<!\p{L})(вс[её]|усе|усі|всі|закладк\p{L}*|стат[ьеє]\p{L}*|ссылк\p{L}*|посилан\p{L}*|сайт\p{L}*|страниц\p{L}*|сторінк\p{L}*|all|everything|bookmarks?|articles?|links?|sites?|pages?)(?!\p{L})(?!\s+(пап|folder))|书签|所有|全部|网站|文章|链接"#
 
     /// Небольшая модель путает «как удалить папку?» с просьбой удалить. Такие вопросы узнаём сами.
@@ -21,6 +24,9 @@ enum ChatKind: String, CaseIterable {
         func has(_ pattern: String) -> Bool { question.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
         if self == .saveLink, ChatText.links(question).isEmpty { return .answer }
         if self != .checkSite, has(Self.asks) { return .answer }
+        // «Покажи ссылку» — это вопрос. Браузер и буфер обмена трогаем, только если попросили прямо.
+        if self == .openSites, !has(Self.opens) || has(Self.shows) { return .answer }
+        if self == .copyLinks, !has(Self.copies) { return .answer }
         // «Перенеси всё про шрифты в Дизайн»: переезжают закладки, а не папка.
         if self == .moveFolder, has(Self.contents) { return .sortBookmarks }
         return self == .markRead && has(Self.shows) ? .answer : self
@@ -28,15 +34,15 @@ enum ChatKind: String, CaseIterable {
 }
 
 enum ChatText {
-    /// «Да» и «нет» в ответ на предложение. nil, если это уже другая просьба.
+    /// «Да» и «нет» или буква варианта в ответ на предложение. nil, если это уже другая просьба.
     static func consent(_ text: String) -> Bool? {
         let words = text.lowercased().split { !$0.isLetter && $0 != "'" && $0 != "’" }.joined(separator: " ")
         if yes.contains(words) { return true }
         return no.contains(words) ? false : nil
     }
-    private static let yes: Set<String> = ["да", "ага", "угу", "давай", "да давай", "ок", "окей", "хорошо", "ладно", "подтверждаю", "согласен", "согласна", "создай", "создавай", "удаляй", "удали", "делай", "сделай", "да создай", "да удали", "да удаляй", "да сделай", "всё верно", "верно", "можно",
+    private static let yes: Set<String> = ["a", "а", "да", "ага", "угу", "давай", "да давай", "ок", "окей", "хорошо", "ладно", "подтверждаю", "согласен", "согласна", "создай", "создавай", "удаляй", "удали", "делай", "сделай", "да создай", "да удали", "да удаляй", "да сделай", "всё верно", "верно", "можно",
         "так", "добре", "гаразд", "згода", "підтверджую", "створи", "видали", "роби", "зроби", "так створи", "так видали", "yes", "y", "yep", "yeah", "ok", "okay", "sure", "do it", "go ahead", "confirm", "yes please", "create", "delete", "是", "是的", "好", "好的", "可以", "行", "确认", "对", "创建", "删除"]
-    private static let no: Set<String> = ["нет", "не", "не надо", "не нужно", "нет не надо", "отмена", "отмени", "стоп", "ні", "не треба", "не потрібно", "скасуй", "скасувати", "no", "nope", "cancel", "stop", "don't", "don’t", "no thanks", "不", "不要", "不用", "不是", "取消", "算了"]
+    private static let no: Set<String> = ["b", "в", "б", "нет", "не", "не надо", "не нужно", "нет не надо", "отмена", "отмени", "стоп", "ні", "не треба", "не потрібно", "скасуй", "скасувати", "no", "nope", "cancel", "stop", "don't", "don’t", "no thanks", "不", "不要", "不用", "不是", "取消", "算了"]
 
     /// Адреса из сообщения в том же порядке.
     static func links(_ text: String) -> [String] {
@@ -77,8 +83,8 @@ enum ChatText {
 }
 
 /// Что чат предлагает сделать. Ничего не меняется, пока человек не согласится.
-struct Proposal {
-    enum Action: Equatable {
+struct Proposal: Codable {
+    enum Action: Equatable, Codable {
         case create, deleteFolders, sort, delete, open
         case rename(String, to: String), nest(String, into: String?)
         case tags(add: [String], remove: [String]), read(Bool), remind(Date?)
@@ -90,9 +96,9 @@ struct Proposal {
             return name(self) == name(other)
         }
     }
-    enum State { case waiting, done, declined, undone }
+    enum State: String, Codable { case waiting, done, declined, undone }
     /// Папка, которая уже есть, или путь новой.
-    struct Spot: Hashable { var id: String?; var path: [String] }
+    struct Spot: Hashable, Codable { var id: String?; var path: [String] }
 
     var action: Action
     var folders: [Spot] = []
@@ -157,7 +163,7 @@ extension AIFormat {
     /// Папку модель выбирает только из тех, что есть: придумать путь схема ей не даёт.
     private static func one(of folders: [String]) -> [String: Any] { ["type": ["string", "null"], "enum": folders.map { $0 as Any } + [NSNull()]] }
     private static func shelf(_ folders: [String]) -> String { "Folders:\n" + (folders.isEmpty ? "(none)" : folders.joined(separator: "\n")) }
-    private static let start = "A person writes to Polka, an app with their saved bookmarks. Reply with JSON only."
+    private static let start = "A person writes to Mewshelf, an app with their saved bookmarks. Reply with JSON only."
 
     static func createRequest(folders: [String], language: String) -> (String, [String: Any]) {
         ("""

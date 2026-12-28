@@ -141,7 +141,7 @@ function choose() {
 async function load() {
   const answer = await send("folders", job.url);
   if (answer.error === "closed") return closed();
-  // Старая Полка ещё не умеет отдавать папки: сохранить страницу всё равно можно.
+  // Старый Mewshelf ещё не умеет отдавать папки: сохранить страницу всё равно можно.
   folders = answer.folders ?? [];
   saved = answer.saved;
   choice = saved?.folder ? { key: saved.folder } : nowhere;
@@ -159,7 +159,7 @@ async function save() {
   const { result, id, error } = await send("save", { url, title, highlight, image, text, folder: place.id, newFolder: place.name, move: moves });
   if (error === "closed") return closed();
   if (error) return failed(error);
-  // Полка ответила «known», если страницу успели сохранить раньше.
+  // Mewshelf ответил «known», если страницу успели сохранить раньше.
   say("saved", t({ highlighted: "highlighted", moved: "moved", known: "known" }[result] ?? "saved"), place.name ?? folders.find((folder) => folder.id === place.id)?.name ?? t("noFolder"));
   if (id) { saved = { id }; $("show").hidden = false; }
   fit();
@@ -181,7 +181,7 @@ async function closed() {
     send("launch");
     if (isWaiting) return;
     isWaiting = true;
-    // Полка запускается несколько секунд. Как только ответит, продолжаем с того же места.
+    // Mewshelf запускается несколько секунд. Как только ответит, продолжаем с того же места.
     for (let i = 0; i < 120; i++) {
       await wait(500);
       const { error } = await send("folders", job.url);

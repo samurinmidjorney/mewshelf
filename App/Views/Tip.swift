@@ -107,9 +107,9 @@ final class TipPanel {
         let view = NSHostingView(rootView: TipText(text: text)), size = view.fittingSize
         let screen = (NSScreen.screens.first { $0.frame.contains(CGPoint(x: place.midX, y: place.midY)) } ?? .main)?.visibleFrame ?? place
         let x = min(max(place.midX - size.width / 2, screen.minX + 4), screen.maxX - size.width - 4)
-        let below = place.minY - 6 - size.height
+        let below = place.minY - Space.s - size.height
         panel.contentView = view
-        panel.setFrame(CGRect(x: x.rounded(), y: (below >= screen.minY ? below : place.maxY + 6).rounded(), width: size.width, height: size.height), display: true)
+        panel.setFrame(CGRect(x: x.rounded(), y: (below >= screen.minY ? below : place.maxY + Space.s).rounded(), width: size.width, height: size.height), display: true)
         panel.orderFront(nil)
         panel.invalidateShadow()
     }
@@ -120,7 +120,7 @@ private struct TipText: View {
     var body: some View {
         Text(text).font(.small).foregroundStyle(Color.onInk).multilineTextAlignment(.leading).lineLimit(8)
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: 280, alignment: .leading)
-            .padding(.horizontal, Space.s).padding(.vertical, 5)
+            .padding(.horizontal, Space.s).padding(.vertical, Space.xs)
             .background(Color.ink, in: .rect(cornerRadius: Radius.control))
     }
 }

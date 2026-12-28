@@ -4,11 +4,17 @@ import Testing
 /// Просьбы в чате: что считать просьбой, что предложить и как это сделать и отменить.
 struct ChatActionTests {
     private func library(_ urls: [String] = []) throws -> Library {
-        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")))
+        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")))
         if !urls.isEmpty { library.add(urls, folderID: nil) }
         return library
     }
     private func paths(_ library: Library) -> Set<String> { Set(library.folders.map { library.path($0.id) }) }
+
+    @Test func takesALetterForAnAnswer() {
+        for yes in ["A", "а", "Да"] { #expect(ChatText.consent(yes) == true) }
+        for no in ["B", "Б", "в", "Нет"] { #expect(ChatText.consent(no) == false) }
+        #expect(ChatText.consent("C") == nil && ChatText.consent("А что там про сад?") == nil)
+    }
 
     @Test func tellsQuestionsFromRequests() {
         for q in ["Как удалить папку?", "Какие закладки можно удалить?", "How do I create a folder?", "如何创建文件夹？", "Що можна видалити?"] { #expect(ChatKind.deleteFolder.settled(in: q) == .answer, "\(q)") }
@@ -16,6 +22,9 @@ struct ChatActionTests {
         for q in ["Перенеси всё про шрифты в Icons", "Move all the train articles to Travel", "перенеси всё из папки Дом в папку Дача", "把所有书签移到设计"] { #expect(ChatKind.moveFolder.settled(in: q) == .sortBookmarks, "\(q)") }
         for q in ["Перемести папку Icons в Home", "вынеси Typography из Design", "Move all folders into Home"] { #expect(ChatKind.moveFolder.settled(in: q) == .moveFolder, "\(q)") }
         #expect(ChatKind.markRead.settled(in: "Покажи непрочитанное") == .answer && ChatKind.markRead.settled(in: "Отметь всё прочитанным") == .markRead)
+        for q in ["покажи посилання з першого", "Дай ссылку на него", "find the link"] { #expect(ChatKind.openSites.settled(in: q) == .answer && ChatKind.copyLinks.settled(in: q) == .answer) }
+        for q in ["Открой первый сайт", "Відкрий його", "Open the first one", "打开这个网站"] { #expect(ChatKind.openSites.settled(in: q) == .openSites) }
+        for q in ["Скопируй все ссылки", "Copy the links", "复制链接"] { #expect(ChatKind.copyLinks.settled(in: q) == .copyLinks) }
         #expect(ChatKind.saveLink.settled(in: "Дай ссылку на сайт про цвет") == .answer && ChatKind.saveLink.settled(in: "сохрани https://a.com") == .saveLink)
         #expect(ChatKind.checkSite.settled(in: "Что сейчас на сайте Maren?") == .checkSite)
     }
@@ -132,7 +141,7 @@ struct ChatActionTests {
 
     /// Ссылку чат понимает и без модели.
     @Test func savesALinkOnlyAfterConsent() throws {
-        let library = try library(["https://known.com"]), suite = "polka-tests-\(UUID().uuidString)", assistant = Assistant(library: library, settings: AISettings(defaults: UserDefaults(suiteName: suite)!))
+        let library = try library(["https://known.com"]), suite = "mewshelf-tests-\(UUID().uuidString)", assistant = Assistant(library: library, settings: AISettings(defaults: UserDefaults(suiteName: suite)!))
         assistant.ask("https://known.com")
         #expect(assistant.messages.last?.proposal == nil && assistant.messages.last?.sources == [library.bookmarks[0].id])
         assistant.ask("https://new.com/page")
@@ -149,8 +158,8 @@ struct ChatActionTests {
 
 /// Весь путь от просьбы до дела. Вместо модели отвечает заглушка.
 extension ClientTests {
-    private func chat(_ urls: [String] = [], _ answers: [String]) throws -> (Library, Assistant, () -> [String]) {
-        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "polka-tests/\(UUID().uuidString)")))
+    func chat(_ urls: [String] = [], _ answers: [String]) throws -> (Library, Assistant, () -> [String]) {
+        let library = try Library(store: Store(directory: FileManager.default.temporaryDirectory.appending(path: "mewshelf-tests/\(UUID().uuidString)")))
         if !urls.isEmpty { library.add(urls, folderID: nil) }
         nonisolated(unsafe) var left = answers, asked: [String] = []
         StubService.answer = { _, body in
@@ -162,7 +171,7 @@ extension ClientTests {
         settings.model = "m"
         return (library, Assistant(library: library, settings: settings), { asked })
     }
-    private func ask(_ assistant: Assistant, _ text: String) async throws -> Assistant.Message {
+    func ask(_ assistant: Assistant, _ text: String) async throws -> Assistant.Message {
         assistant.ask(text)
         for _ in 0..<400 where assistant.isWorking { try await Task.sleep(for: .milliseconds(5)) }
         return try #require(assistant.messages.last)
@@ -218,7 +227,7 @@ extension ClientTests {
 
     @Test func copiesLinksAtOnce() async throws {
         let (_, assistant, _) = try chat(["https://a.com/", "https://b.com/"], [#"{"action":"copy_links"}"#, #"{"chosen":"all"}"#])
-        assistant.board = NSPasteboard(name: .init("polka-tests-\(UUID().uuidString)"))
+        assistant.board = NSPasteboard(name: .init("mewshelf-tests-\(UUID().uuidString)"))
         defer { assistant.board.releaseGlobally() }
         let message = try await ask(assistant, "Скопируй все ссылки")
         #expect(message.proposal == nil && Set(assistant.board.string(forType: .string)?.split(separator: "\n").map(String.init) ?? []) == ["https://a.com/", "https://b.com/"])

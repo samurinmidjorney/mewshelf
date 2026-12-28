@@ -1,8 +1,10 @@
 import SwiftUI
 
-/// Что чат собирается сделать: список и две кнопки. Лишние строки можно убрать до того, как согласиться.
+/// Что чат собирается сделать: вопрос, список и варианты. Лишние строки можно убрать до того, как согласиться.
 struct ProposalCard: View {
-    let message: Assistant.Message, proposal: Proposal
+    let message: Assistant.Message, title: String, proposal: Proposal
+    /// «Другое»: человек напишет сам.
+    let other: () -> Void
     @Environment(Assistant.self) private var assistant
     @Environment(Library.self) private var library
     @State private var isOpen = false
@@ -10,34 +12,27 @@ struct ProposalCard: View {
     private var isWaiting: Bool { proposal.state == .waiting }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            let rows = rows, shown = isOpen || rows.count <= 9 ? rows : Array(rows.prefix(8))
+        let rows = rows, shown = isOpen || rows.count <= 9 ? rows : Array(rows.prefix(8))
+        ChatQuestion(title: title, choices: [
+            ChatChoice(title: verb) { assistant.apply(message.id) }, ChatChoice(title: tr("Не нужно")) { assistant.decline(message.id) }, ChatChoice(title: tr("Другое"), isOther: true, action: other),
+        ], outcome: outcome) {
             if !rows.isEmpty {
-                VStack(alignment: .leading, spacing: 1) {
+                VStack(alignment: .leading, spacing: 0) {
                     ForEach(shown) { row($0) }
-                    if shown.count < rows.count { Button("Показать ещё: \(rows.count - shown.count)") { isOpen = true }.buttonStyle(.plain).font(.small).foregroundStyle(Color.ink2).padding(.horizontal, Space.s).frame(height: 28) }
+                    if shown.count < rows.count { Button("Показать ещё: \(rows.count - shown.count)") { isOpen = true }.buttonStyle(.plain).font(.small).foregroundStyle(Color.ink2).padding(.horizontal, Space.s).frame(height: 32) }
                 }
-                .padding(Space.s)
-                Color.line.frame(height: 1)
+                .padding(.horizontal, Space.s).padding(.bottom, Space.s)
+                Color.line.frame(height: 1).padding(.bottom, Space.s)
             }
-            footer.padding(Space.s).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color.card, in: .rect(cornerRadius: Radius.card)).overlay { RoundedRectangle(cornerRadius: Radius.card).strokeBorder(Color.line) }
-        .frame(maxWidth: 480, alignment: .leading)
     }
 
-    @ViewBuilder private var footer: some View {
-        if isWaiting {
-            HStack(spacing: Space.s) {
-                Button(verb) { assistant.apply(message.id) }.buttonStyle(.primaryPill)
-                Button("Не нужно") { assistant.decline(message.id) }.buttonStyle(.pill)
-            }
-        } else {
-            HStack(spacing: 6) {
-                Icon(proposal.state == .done ? "check" : proposal.state == .undone ? "arrow-back-up" : "x", size: 16)
-                Text(proposal.state == .done ? tr("Готово") : proposal.state == .undone ? tr("Отменено") : tr("Оставлено как есть"))
-            }
-            .foregroundStyle(Color.ink2).padding(.horizontal, Space.s).frame(height: 30)
+    private var outcome: ChatOutcome? {
+        switch proposal.state {
+        case .waiting: nil
+        case .done: .init(index: 0, icon: "check", note: tr("Готово"))
+        case .undone: .init(index: 0, icon: "arrow-back-up", note: tr("Отменено"))
+        default: .init(index: 1, icon: "check", note: tr("Оставлено как есть"))
         }
     }
 
@@ -112,7 +107,7 @@ struct ProposalCard: View {
                 if isNew, proposal.action == .sort { Chip(text: tr("новая")) }
                 if let count, count > 0 { Text(verbatim: "\(count)").font(.small).foregroundStyle(Color.ink2) }
             case .bookmark(let b):
-                Cover(bookmark: b, pixels: 200, compact: true).frame(width: 36, height: 23).clipShape(.rect(cornerRadius: 4))
+                Cover(bookmark: b, pixels: 200, compact: true).frame(width: 40, height: 24).clipShape(.rect(cornerRadius: 4))
                 Text(b.title).lineLimit(1)
                 Text(b.host).font(.small).foregroundStyle(Color.ink2).lineLimit(1).layoutPriority(-1)
             case .link(let link):
@@ -132,9 +127,9 @@ private struct ProposalRow<Content: View>: View {
         HStack(spacing: Space.s) {
             content
             Spacer(minLength: 0)
-            if let remove { IconButton("x", tr("Не трогать"), size: 22, action: remove).opacity(hovering ? 1 : 0) }
+            if let remove { IconButton("x", tr("Не трогать"), size: 24, action: remove).opacity(hovering ? 1 : 0) }
         }
-        .padding(.leading, CGFloat(depth) * 22 + Space.s).padding(.trailing, 4).frame(height: 32)
+        .padding(.leading, CGFloat(depth) * Space.xl + Space.s).padding(.trailing, Space.xs).frame(height: 32)
         .background(hovering && remove != nil ? Color.hover : .clear, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
         .onHover { hovering = $0 }
     }

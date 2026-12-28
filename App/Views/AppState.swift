@@ -21,14 +21,23 @@ enum ActiveSheet: Identifiable {
 
 @Observable
 final class AppState {
-    var scope: Scope = .all { didSet { if scope != oldValue { selection = []; query = "" } } }
+    var scope: Scope = .all {
+        didSet {
+            guard scope != oldValue else { return }
+            (selection, query) = ([], "")
+            if scope == .chat { chatFolder = if case .folder(let id) = oldValue { id } else { nil } }
+        }
+    }
+    /// Папка, из которой пришли в чат: новый разговор можно начать только по ней.
+    private(set) var chatFolder: String?
     /// Выбранное держим только среди того, что видно: иначе ⌫ удалила бы и спрятанное поиском.
     var query = "" { didSet { if query != oldValue { selection = [] } } }
     var selection: Set<String> = []
     var anchor: String?
     /// Куда прокрутить список. Меняется только при выборе стрелками, щелчок список не двигает.
     var scrollTarget: String?
-    var sheet: ActiveSheet?
+    /// Новая папка появится в списке слева, поэтому свёрнутый раздел открываем.
+    var sheet: ActiveSheet? { didSet { if case .folder(_, isNew: true) = sheet { fold(.folders, false) } } }
     /// Место в списке, где стояла удалённая закладка: стрелки продолжают оттуда, а не с начала.
     @ObservationIgnored private var place: Int?
     /// Главное окно. По нему видно, что ⌘⌫ нажали именно в нём, а не в настройках.
@@ -38,8 +47,6 @@ final class AppState {
     var saved = 0
     /// Первый запуск: кот большой и посреди окна.
     var isWelcoming = Welcome.isNeeded()
-    /// Кот ждёт ответ в чате, поэтому на полке его нет.
-    var isCatInChat = false
     var importing = false
     var exporting = false
     var folderToDelete: Folder?
@@ -49,15 +56,27 @@ final class AppState {
     var filter = ReadFilter.all { didSet { if filter != oldValue { selection = [] } } }
     /// Панель справа открывает и закрывает только человек, поэтому сетка не перестраивается сама.
     var showsDetails: Bool { didSet { UserDefaults.standard.set(showsDetails, forKey: "view.details") } }
+    /// История разговоров слева от чата.
+    var showsHistory: Bool { didSet { UserDefaults.standard.set(showsHistory, forKey: "view.history") } }
+    /// Ширина панелей, которую выбрал человек.
+    var widths: [Panel: CGFloat] { didSet { UserDefaults.standard.set(Dictionary(uniqueKeysWithValues: widths.map { ($0.key.rawValue, Double($0.value)) }), forKey: "view.widths") } }
     var sort: SortOrder { didSet { UserDefaults.standard.set(sort.rawValue, forKey: "view.sort") } }
     var isList: Bool { didSet { UserDefaults.standard.set(isList, forKey: "view.list") } }
     var expanded: Set<String> { didSet { UserDefaults.standard.set(Array(expanded), forKey: "view.expanded") } }
+    /// Разделы списка слева, которые свернул человек.
+    enum Section: String { case folders, tags }
+    var folded: Set<String> { didSet { UserDefaults.standard.set(Array(folded), forKey: "view.folded") } }
+    func isFolded(_ section: Section) -> Bool { folded.contains(section.rawValue) }
+    func fold(_ section: Section, _ isFolded: Bool) { if isFolded { folded.insert(section.rawValue) } else { folded.remove(section.rawValue) } }
 
     init() {
         showsDetails = UserDefaults.standard.bool(forKey: "view.details")
+        showsHistory = UserDefaults.standard.object(forKey: "view.history") as? Bool ?? true
+        widths = (UserDefaults.standard.dictionary(forKey: "view.widths") as? [String: Double] ?? [:]).reduce(into: [:]) { widths, item in if let panel = Panel(rawValue: item.key) { widths[panel] = item.value } }
         sort = SortOrder(rawValue: UserDefaults.standard.string(forKey: "view.sort") ?? "") ?? .new
         isList = UserDefaults.standard.bool(forKey: "view.list")
         expanded = Set(UserDefaults.standard.stringArray(forKey: "view.expanded") ?? [])
+        folded = Set(UserDefaults.standard.stringArray(forKey: "view.folded") ?? [])
     }
 
     var folderID: String? { if case .folder(let id) = scope { id } else { nil } }

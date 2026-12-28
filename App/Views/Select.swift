@@ -7,14 +7,14 @@ struct SelectLabel<Mark: View>: View {
     @ViewBuilder var mark: Mark
 
     var body: some View {
-        HStack(spacing: 6) {
+        HStack(spacing: Space.s) {
             mark
             // У пути важны и начало, и сама папка в конце.
             Text(title).lineLimit(1).truncationMode(.middle).foregroundStyle(isEmpty ? Color.ink2 : .ink)
             Spacer(minLength: 0)
-            Icon("chevron-down", size: 13).foregroundStyle(Color.ink2)
+            Icon("chevron-down", size: 12).foregroundStyle(Color.ink2)
         }
-        .font(.base).padding(.leading, 10).padding(.trailing, Space.s).frame(height: 30).contentShape(.rect)
+        .font(.base).padding(.horizontal, Space.s).frame(height: 32).contentShape(.rect)
     }
 }
 
@@ -53,7 +53,7 @@ struct PickList: View {
 
     var body: some View {
         let found = query.isEmpty ? items : items.filter { $0.title.localizedStandardContains(query) }
-        let row: CGFloat = 28
+        let row: CGFloat = 32
         VStack(spacing: Space.s) {
             TextField("Поиск", text: $query).field().focused($focused)
                 .onSubmit { // Ничего не искали и не двигали стрелками: остаётся то, что было.
@@ -70,7 +70,7 @@ struct PickList: View {
                             }
                         }
                     }
-                    .frame(height: min(CGFloat(found.count) * row, row * 10.5))
+                    .frame(height: min(CGFloat(found.count) * row, row * 8.5))
                     .onChange(of: current) { if let current { scroll.scrollTo(current) } }
                     .onAppear { scroll.scrollTo(selected, anchor: .center) }
                 }
@@ -97,12 +97,12 @@ private struct PickRow: View {
 
     var body: some View {
         Button(action: choose) {
-            HStack(spacing: 6) {
-                if let folder = item.folder { FolderMark(folder, size: 15) } else if let icon = item.icon { Icon(icon, size: 15).foregroundStyle(Color.ink2) }
+            HStack(spacing: Space.s) {
+                if let folder = item.folder { FolderMark(folder, size: 16) } else if let icon = item.icon { Icon(icon, size: 16).foregroundStyle(Color.ink2) }
                 Text(item.title).lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: Space.s)
                 if let count = item.count { Text(count, format: .number).font(.small).monospacedDigit().foregroundStyle(Color.ink2) }
-                if isSelected { Icon("check", size: 14) }
+                if isSelected { Icon("check", size: 16) }
             }
             .padding(.horizontal, Space.s).frame(height: height)
             .background(isCurrent ? Color.selected : hovering ? .hover : .clear, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
@@ -117,17 +117,17 @@ struct Segments: View {
     @Binding var value: Bool
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 0) {
             ForEach(titles, id: \.value) { item in
                 Button { value = item.value } label: {
                     Text(item.title).font(.small).foregroundStyle(value == item.value ? Color.ink : .ink2)
-                        .padding(.horizontal, 10).frame(height: 22)
+                        .padding(.horizontal, Space.s).frame(height: 24)
                         .background(value == item.value ? Color.sheet : .clear, in: .rect(cornerRadius: Radius.chip)).contentShape(.rect)
                 }
                 .buttonStyle(.plain).accessibilityAddTraits(value == item.value ? .isSelected : [])
             }
         }
         // Радиус снаружи = радиус внутри + отступ.
-        .padding(2).background(Color.selected, in: .rect(cornerRadius: Radius.chip + 2))
+        .padding(Space.xs).background(Color.selected, in: .rect(cornerRadius: Radius.chip + Space.xs))
     }
 }

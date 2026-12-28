@@ -85,13 +85,27 @@ nonisolated enum Thumbnails {
 
     static func cached(_ url: URL, _ pixels: Int) -> NSImage? { cache.object(forKey: "\(url.path())@\(pixels)" as NSString) }
 
+    private static let session = URLSession(configuration: .ephemeral)
+
+    /// Картинка с сайта. Живёт только в памяти.
+    @concurrent static func download(_ url: URL, pixels: Int) async -> NSImage? {
+        let key = "\(url.absoluteString)@\(pixels)"
+        if let old = cache.object(forKey: key as NSString) { return old }
+        guard let (data, response) = try? await session.data(for: URLRequest(url: url, timeoutInterval: 20)), (response as? HTTPURLResponse)?.statusCode == 200, data.count < 30 << 20 else { return nil }
+        return CGImageSourceCreateWithData(data as CFData, nil).flatMap { shrink($0, pixels, key) }
+    }
+
     @concurrent static func load(_ url: URL, pixels: Int) async -> NSImage? {
-        guard let source = CGImageSourceCreateWithURL(url as CFURL, nil), let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
+        CGImageSourceCreateWithURL(url as CFURL, nil).flatMap { shrink($0, pixels, "\(url.path())@\(pixels)") }
+    }
+
+    private static func shrink(_ source: CGImageSource, _ pixels: Int, _ key: String) -> NSImage? {
+        guard let image = CGImageSourceCreateThumbnailAtIndex(source, 0, [
             kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceThumbnailMaxPixelSize: pixels,
             kCGImageSourceShouldCacheImmediately: true,
         ] as CFDictionary) else { return nil }
         let result = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
-        cache.setObject(result, forKey: "\(url.path())@\(pixels)" as NSString, cost: image.width * image.height * 4)
+        cache.setObject(result, forKey: key as NSString, cost: image.width * image.height * 4)
         return result
     }
 }
@@ -102,7 +116,7 @@ enum Clipboard {
     /// Буфер, адрес из которого уже сохранили: второй раз предлагать его незачем.
     static var used: Int?
 
-    /// Адрес, который человек только что скопировал. Сначала спрашиваем macOS, похоже ли скопированное на ссылку, и только тогда читаем: чужой текст Полке не нужен.
+    /// Адрес, который человек только что скопировал. Сначала спрашиваем macOS, похоже ли скопированное на ссылку, и только тогда читаем: чужой текст Mewshelf не нужен.
     static func address(in board: NSPasteboard = .general) async -> String? {
         let count = board.changeCount
         guard count != used, await looksLikeLink(board.name), let text = board.string(forType: .string) ?? board.string(forType: .URL) else { return nil }
@@ -117,7 +131,7 @@ enum Clipboard {
 // MARK: Перетаскивание
 
 extension UTType {
-    nonisolated static let polkaItem = UTType(exportedAs: "local.polka.item")
+    nonisolated static let mewshelfItem = UTType(exportedAs: "com.mewshelf.item")
 }
 
 nonisolated enum DragItem: Codable, Transferable {
@@ -126,7 +140,7 @@ nonisolated enum DragItem: Codable, Transferable {
     case tag(String)
     case link(URL)
 
-    /// Что сейчас тащат из самой Полки: список папок узнаёт это сразу и показывает линию, не дожидаясь, пока отпустят.
+    /// Что сейчас тащат из самой Mewshelf: список папок узнаёт это сразу и показывает линию, не дожидаясь, пока отпустят.
     @MainActor private(set) static var lifted: DragItem?
     @MainActor static func lift(_ item: DragItem) -> DragItem {
         lifted = item
@@ -134,7 +148,7 @@ nonisolated enum DragItem: Codable, Transferable {
     }
 
     static var transferRepresentation: some TransferRepresentation {
-        CodableRepresentation(contentType: .polkaItem)
+        CodableRepresentation(contentType: .mewshelfItem)
         ProxyRepresentation(exporting: { item in
             switch item {
             case .bookmarks(_, let url?), .link(let url): return url

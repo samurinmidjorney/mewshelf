@@ -1,6 +1,6 @@
 import Foundation
 
-/// Запускает программы, которые человек сам поставил и в которые сам вошёл. Их ключи и токены Полка не читает.
+/// Запускает программы, которые человек сам поставил и в которые сам вошёл. Их ключи и токены Mewshelf не читает.
 enum CommandLineTool {
     struct Output { var status: Int32; var text: String; var errors: String }
     enum State: Equatable {
@@ -13,7 +13,7 @@ enum CommandLineTool {
     /// У приложения, открытого из Finder, путь поиска почти пустой, поэтому спрашиваем его у оболочки человека.
     private static func searchPath() async -> String {
         if let knownPath { return knownPath }
-        let home = NSHomeDirectory(), mark = "__polka__"
+        let home = NSHomeDirectory(), mark = "__mewshelf__"
         let shell = ProcessInfo.processInfo.environment["SHELL"] ?? "/bin/zsh"
         let reply = try? await launch(URL(filePath: shell), ["-lic", "printf '\(mark)%s\(mark)' \"$PATH\""], path: nil, timeout: 6)
         let parts = (reply?.text ?? "").components(separatedBy: mark)
@@ -33,7 +33,7 @@ enum CommandLineTool {
 
     private static func launch(_ program: URL, _ arguments: [String], input: String = "", directory: URL? = nil, path: String?, timeout: Double) async throws -> Output {
         let files = FileManager.default
-        let folder = files.temporaryDirectory.appending(path: "polka-\(UUID().uuidString)")
+        let folder = files.temporaryDirectory.appending(path: "mewshelf-\(UUID().uuidString)")
         try files.createDirectory(at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? files.removeItem(at: folder) }
         // Через файлы, а не каналы: длинный вывод не остановит программу.
@@ -89,7 +89,7 @@ enum CommandLineTool {
 
     static func ask(_ preset: AIPreset, model: String, prompt: String, schema: [String: Any]) async throws -> String {
         let files = FileManager.default
-        let folder = files.temporaryDirectory.appending(path: "polka-\(UUID().uuidString)"), work = folder.appending(path: "work")
+        let folder = files.temporaryDirectory.appending(path: "mewshelf-\(UUID().uuidString)"), work = folder.appending(path: "work")
         try files.createDirectory(at: work, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
         defer { try? files.removeItem(at: folder) }
         let schemaFile = folder.appending(path: "schema.json"), answerFile = folder.appending(path: "answer.json")

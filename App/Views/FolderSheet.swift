@@ -62,11 +62,11 @@ struct FolderSheet: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(spacing: Space.s) {
                     Button { picking.toggle() } label: {
-                        mark(size: 18).frame(width: 30, height: 30).background(picking ? Color.selected : .hover, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
+                        mark(size: 16).frame(width: 32, height: 32).background(picking ? Color.selected : .hover, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                     }
                     .buttonStyle(.plain).tip(tr("Выбрать иконку")).accessibilityLabel("Выбрать иконку")
                     .popover(isPresented: $picking, arrowEdge: .bottom) {
-                        IconPicker(selected: folder.icon, tint: tint) { folder.icon = $0; picking = false }.padding(Space.m).frame(width: 396)
+                        IconPicker(selected: folder.icon, tint: tint) { folder.icon = $0; picking = false }.padding(Space.l).frame(width: 424)
                     }
                     TextField("Название", text: $folder.name, prompt: Text(suggestedName.isEmpty ? tr("Название") : suggestedName)).field().focused($focused).onSubmit(save)
                 }
@@ -87,9 +87,9 @@ struct FolderSheet: View {
 
     /// Доступ к папке. Описание и пароль занимают одно место, поэтому окно не меняет высоту.
     @ViewBuilder private var access: some View {
-        Toggle(isOn: $locks) { HStack(spacing: 6) { Icon("lock", size: 15).foregroundStyle(Color.ink2); Text("Закрыть паролем").font(.base) } }
+        Toggle(isOn: $locks) { HStack(spacing: Space.s) { Icon("lock", size: 16).foregroundStyle(Color.ink2); Text("Закрыть паролем").font(.base) } }
             .toggleStyle(SwitchStyle()).disabled(obstacle != nil || library.checking != nil)
-            .padding(.leading, 10).padding(.trailing, 6).frame(height: 30).background(Color.hover, in: .rect(cornerRadius: Radius.control))
+            .padding(.horizontal, Space.s).frame(height: 32).background(Color.hover, in: .rect(cornerRadius: Radius.control))
             .tip(obstacle ?? "")
         if !folder.isLocked {
             NewPasswordFields(password: $password, isOn: isLocking, submit: save).opacity(isLocking ? 1 : 0).disabled(!isLocking || library.checking != nil).accessibilityHidden(!isLocking)
@@ -104,12 +104,12 @@ struct FolderSheet: View {
         let own = tr("Без цвета"), outer = tr("Как у внешней"), name = folder.color?.name ?? (inherited == nil ? own : outer)
         return Button { coloring.toggle() } label: {
             // Ширина по самому длинному названию: другой цвет ничего не сдвигает.
-            ZStack { ForEach([own, outer] + FolderColor.allCases.map(\.name), id: \.self) { SelectLabel(title: $0) { Color.clear.frame(width: 15, height: 15) } } }.hidden()
-                .overlay { SelectLabel(title: name) { ColorDot(color: folder.color, inherited: inherited).frame(width: 13, height: 13).frame(width: 15) } }
+            ZStack { ForEach([own, outer] + FolderColor.allCases.map(\.name), id: \.self) { SelectLabel(title: $0) { Color.clear.frame(width: 16, height: 16) } } }.hidden()
+                .overlay { SelectLabel(title: name) { ColorDot(color: folder.color, inherited: inherited).frame(width: 12, height: 12).frame(width: 16) } }
                 .background(Color.hover, in: .rect(cornerRadius: Radius.control))
         }
         .buttonStyle(.plain).fixedSize().accessibilityLabel("Цвет").accessibilityValue(name)
-        .popover(isPresented: $coloring, arrowEdge: .bottom) { ColorRow(color: Binding { folder.color } set: { folder.color = $0; coloring = false }, inherited: inherited).padding(Space.m) }
+        .popover(isPresented: $coloring, arrowEdge: .bottom) { ColorRow(color: Binding { folder.color } set: { folder.color = $0; coloring = false }, inherited: inherited).padding(Space.l) }
     }
 
     private var parentButton: some View {
@@ -119,7 +119,7 @@ struct FolderSheet: View {
             return [PickItem(id: "", title: tr("Верхний уровень"), icon: "folders")]
                 + library.plainRows.filter { !inside.contains($0.id) }.map { PickItem(id: $0.id, title: library.path($0.id), folder: $0.folder) }
         }, selected: folder.parentID ?? "") { folder.parentID = $0.isEmpty ? nil : $0 } mark: {
-            if let parent { FolderMark(parent, size: 15) } else { Icon("folders", size: 15).foregroundStyle(Color.ink2) }
+            if let parent { FolderMark(parent, size: 16) } else { Icon("folders", size: 16).foregroundStyle(Color.ink2) }
         }
     }
 
@@ -156,7 +156,7 @@ private struct ColorDot: View {
     let color: FolderColor?, inherited: FolderColor?
     var body: some View {
         if let color { Circle().fill(Color.folder(color)) } else {
-            Circle().fill(inherited.map(Color.folder) ?? .clear).padding(3).overlay { Circle().strokeBorder(Color.dash, style: .init(lineWidth: 1, dash: [3, 2])) }
+            Circle().inset(by: 3).fill(inherited.map(Color.folder) ?? .clear).overlay { Circle().strokeBorder(Color.dash, style: .init(lineWidth: 1, dash: [3, 2])) }
         }
     }
 }
@@ -170,7 +170,7 @@ struct ColorRow: View {
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.fixed(24), spacing: Space.xs), count: 7), spacing: Space.xs) {
             swatch(nil, name: plain ?? (inherited == nil ? tr("Без цвета") : tr("Как у внешней папки"))) {
-                if plain != nil { Circle().fill(Color.ink).padding(1) } else { ColorDot(color: nil, inherited: inherited) }
+                if plain != nil { Circle().inset(by: 1).fill(Color.ink) } else { ColorDot(color: nil, inherited: inherited) }
             }
             ForEach(FolderColor.allCases) { item in swatch(item, name: item.name) { Circle().fill(Color.folder(item)) } }
         }
@@ -180,7 +180,7 @@ struct ColorRow: View {
 
     private func swatch(_ value: FolderColor?, name: String, @ViewBuilder _ content: () -> some View) -> some View {
         Button { color = value } label: {
-            content().frame(width: 16, height: 16).padding(2)
+            content().frame(width: 16, height: 16).frame(width: 20, height: 20)
                 .overlay { if color == value { Circle().strokeBorder(Color.ink, lineWidth: 1.5) } }
                 .frame(width: 24, height: 24).contentShape(.rect)
         }
@@ -196,14 +196,14 @@ struct IconPicker: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: Space.m) {
+        VStack(spacing: Space.s) {
             TextField("Поиск: дом, book, chart…", text: $query).field().focused($focused)
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.s) {
                     if query.isEmpty {
                         Button { choose(FolderMark.dot) } label: {
                             HStack(spacing: Space.s) { Circle().fill(tint).frame(width: 12, height: 12); Text("Кружок вместо значка"); Spacer() }
-                                .padding(.horizontal, 10).frame(height: 36).background(selected == FolderMark.dot ? Color.selected : .hover, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
+                                .padding(.horizontal, Space.s).frame(height: 40).background(selected == FolderMark.dot ? Color.selected : .hover, in: .rect(cornerRadius: Radius.control)).contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                         Text("Частые").font(.small).foregroundStyle(Color.ink2).padding(.top, Space.xs)
@@ -216,13 +216,13 @@ struct IconPicker: View {
                 }
             }
         }
-        .frame(height: 340)
+        .frame(height: 344)
         .onAppear { focused = true }
     }
 
     private func grid(_ names: [String]) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Space.xs), count: 9), spacing: Space.xs) {
-            ForEach(names, id: \.self) { name in IconButton(name, name, size: 36, on: name == selected) { choose(name) } }
+            ForEach(names, id: \.self) { name in IconButton(name, name, size: 40, on: name == selected) { choose(name) } }
         }
     }
 }
