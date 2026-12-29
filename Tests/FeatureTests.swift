@@ -412,9 +412,57 @@ struct FeatureTests {
         #expect(store.wholeMatch(of: /[a-p]{32}/) != nil && !Bridge.extensionOrigin.hasSuffix(store))
         #expect((ChromeExtension.storePage != nil) == ChromeExtension.isInStore)
         // Магазин не примет описание длиннее 132 знаков и название длиннее 75.
-        for language in ["en", "ru", "uk", "zh_CN"] {
-            let texts = try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: root.appending(path: "ChromeExtension/_locales/\(language)/messages.json")))
+        // Chrome называет сербский sr и китайский zh_CN. Остальные коды те же, что в программе.
+        let folders = AppLanguage.all.map { ["zh-Hans": "zh_CN", "sr-Latn": "sr"][$0.0] ?? $0.0 }, place = root.appending(path: "ChromeExtension/_locales")
+        #expect(try Set(FileManager.default.contentsOfDirectory(atPath: place.path(percentEncoded: false)).filter { !$0.hasPrefix(".") }) == Set(folders))
+        func texts(_ language: String) throws -> [String: [String: String]] { try JSONDecoder().decode([String: [String: String]].self, from: Data(contentsOf: place.appending(path: "\(language)/messages.json"))) }
+        let english = try texts("en")
+        for language in folders {
+            let texts = try texts(language)
+            // Чего не хватает, браузер покажет по-английски. Знак % карточка заменяет названием.
+            #expect(texts.keys.sorted() == english.keys.sorted() && texts.allSatisfy { $1["message"]?.isEmpty == false && $1["message"]?.contains("%") == english[$0]?["message"]?.contains("%") }, "\(language)")
             #expect((1...132).contains(texts["description"]?["message"]?.count ?? 0) && (1...75).contains(texts["name"]?["message"]?.count ?? 0))
         }
+    }
+
+    /// Сетка дней: начало недели из macOS, названия на языке программы, шесть недель без пропусков.
+    @Test func monthGridIsWhole() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Kyiv"))
+        func day(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0, _ min: Int = 0) throws -> Date { try #require(calendar.date(from: DateComponents(year: y, month: m, day: d, hour: h, minute: min))) }
+        for first in [1, 2, 7] {
+            calendar.firstWeekday = first
+            var month = try MonthGrid(around: day(2026, 1, 31), calendar: calendar, language: "ru")
+            for _ in 0..<24 {
+                let days = month.weeks.flatMap { $0 }
+                #expect(days.count == 42 && days.prefix(7).contains(month.start) && calendar.component(.weekday, from: days[0]) == first)
+                #expect(zip(days, days.dropFirst()).allSatisfy { calendar.dateComponents([.day], from: $0, to: $1).day == 1 })
+                #expect(days.filter(month.contains).count == calendar.range(of: .day, in: .month, for: month.start)?.count)
+                month = month.moved(by: 1)
+            }
+            #expect(try month.start == day(2028, 1, 1))
+        }
+        calendar.firstWeekday = 2
+        func grid(_ language: String) throws -> MonthGrid { try MonthGrid(around: day(2026, 12, 29), calendar: calendar, language: language) }
+        #expect(try grid("ru").title == "Декабрь 2026" && grid("uk").title == "Грудень 2026" && grid("en").title == "December 2026" && grid("zh-Hans").title == "2026年12月")
+        #expect(try grid("ru").weekdays.first == "Пн" && grid("en").weekdays == ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
+        // У каждого языка семь разных названий: по ним SwiftUI отличает столбцы.
+        for language in AppLanguage.all { #expect(try Set(grid(language.0).weekdays).count == 7 && !grid(language.0).weekdays.contains { $0.hasSuffix(".") }) }
+    }
+
+    /// Время не теряется при смене дня и не попадает в прошлое.
+    @Test func remindTimeStaysAhead() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try #require(TimeZone(identifier: "Europe/Kyiv"))
+        func at(_ d: Int, _ h: Int, _ min: Int = 0) throws -> Date { try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: d, hour: h, minute: min))) }
+        let now = try at(29, 15, 10)
+        #expect(try RemindTime.move(at(30, 9, 20), to: at(31, 0), now: now, calendar: calendar) == at(31, 9, 20))
+        #expect(try RemindTime.move(at(30, 19), to: at(29, 0), now: now, calendar: calendar) == at(29, 19))
+        #expect(try RemindTime.move(at(30, 9), to: at(29, 0), now: now, calendar: calendar) == at(29, 15, 30))
+        #expect(try RemindTime.move(at(30, 9), to: at(29, 0), now: at(29, 23, 45), calendar: calendar) == at(30, 0))
+        func shift(_ date: Date, _ later: Bool) -> Date? { RemindTime.shift(date, later: later, now: now, calendar: calendar) }
+        #expect(try shift(at(30, 9), true) == at(30, 9, 30) && shift(at(30, 9), false) == at(30, 8, 30))
+        #expect(try shift(at(30, 9, 10), true) == at(30, 9, 30) && shift(at(30, 9, 10), false) == at(30, 9))
+        #expect(try shift(at(30, 23, 30), true) == nil && shift(at(30, 0), false) == nil && shift(at(29, 15, 30), false) == nil)
     }
 }
