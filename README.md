@@ -72,7 +72,7 @@ The extension comes with the app. Open **Settings → Browsers** in Mewshelf, th
 - **Safari.** Press **Turn On…** and follow the steps. Mewshelf has no paid Apple signature, so Safari asks you to allow unsigned extensions again every time it restarts.
 - **Firefox and everything else.** Press **Open…** next to **Button for any browser** and drag the button to the bookmarks bar. There is nothing to install.
 
-Click the cat in the toolbar, choose a folder and press **Save**. Select some text or right-click a link to save just that.
+Click the cat in the toolbar, choose a folder and press **Save**. To keep a passage, select it, right-click and choose **Save selection to Mewshelf**: the whole page is saved, with the passage as a highlight. Right-click a link to save the page it leads to.
 
 ## Models
 
