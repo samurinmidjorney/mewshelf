@@ -1,0 +1,29 @@
+{
+  "name": "mewshelf-site",
+  "private": true,
+  "version": "0.9.4",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "tokens": "node scripts/tokens.mjs",
+    "dev": "npm run tokens && vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run tokens && tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir .prerender && node scripts/prerender.mjs",
+    "preview": "vite preview --port 4175 --strictPort",
+    "check": "node scripts/check.mjs",
+    "cards": "node scripts/cards.mjs"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

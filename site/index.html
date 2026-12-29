@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="<!--lang-->">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title><!--title--></title>
+<meta name="description" content="<!--description-->">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="<!--light-->" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="<!--dark-->" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="<!--url-->">
+<!--alternates-->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mewshelf">
+<meta property="og:title" content="<!--title-->">
+<meta property="og:description" content="<!--description-->">
+<meta property="og:url" content="<!--url-->">
+<meta property="og:locale" content="<!--locale-->">
+<meta property="og:image" content="<!--image-->">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="<!--imagealt-->">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>
+// Before the first paint: the language of a first visit. Only the address "/" chooses for the reader, a link to /ru/ stays Russian.
+(function (root, store) {
+  // The theme follows the system. ?theme=dark or ?theme=light shows the other one.
+  var theme = /[?&]theme=(dark|light)/.exec(location.search);
+  if (theme) root.dataset.theme = theme[1];
+  try { store = localStorage } catch (e) { store = {} }
+  var lang = store["mewshelf.lang"], list = navigator.languages || [navigator.language || "en"], i, name;
+  if (location.pathname !== "/" || /bot|crawl|spider/i.test(navigator.userAgent)) return;
+  for (i = 0; !lang && i < list.length; i++) { name = list[i].slice(0, 2).toLowerCase(); if (name === "ru" || name === "en") lang = name }
+  if (lang === "ru") { root.style.visibility = "hidden"; location.replace("/ru/" + location.search + location.hash) }
+})(document.documentElement);
+</script>
+</head>
+<body>
+<div id="root"><!--app--></div>
+<script type="module" src="/src/entry-client.tsx"></script>
+</body>
+</html>

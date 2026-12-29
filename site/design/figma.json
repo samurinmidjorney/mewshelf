@@ -1,0 +1,1533 @@
+{
+ "prim": {
+  "color/neutral/0": "#ffffff",
+  "color/neutral/50": "#f5f5f5",
+  "color/neutral/500": "#9e9e9e",
+  "color/neutral/800": "#282828",
+  "color/neutral/850": "#222222",
+  "color/neutral/900": "#191919",
+  "color/neutral/950": "#141414",
+  "color/neutral/1000": "#101010",
+  "color/alpha/ink-8": "#14141414",
+  "color/alpha/ink-9": "#14141417",
+  "color/alpha/ink-35": "#14141459",
+  "color/alpha/paper-6": "#f5f5f50f",
+  "color/alpha/paper-10": "#f5f5f51a",
+  "color/alpha/paper-11": "#f5f5f51c",
+  "color/alpha/paper-40": "#f5f5f566",
+  "color/alpha/black-55": "#0000008c",
+  "color/red/deep": "#dc3b3b",
+  "color/red/bright": "#ff6f6f",
+  "color/orange/deep": "#db6e0b",
+  "color/orange/bright": "#ffa04d",
+  "color/yellow/deep": "#bf8c00",
+  "color/yellow/bright": "#f3cb52",
+  "color/green/deep": "#2a964a",
+  "color/green/bright": "#62d183",
+  "color/teal/deep": "#0b8f84",
+  "color/teal/bright": "#43d0c2",
+  "color/blue/deep": "#2d6be0",
+  "color/blue/bright": "#74a5ff",
+  "color/purple/deep": "#9444d4",
+  "color/purple/bright": "#c58bfd",
+  "color/pink/deep": "#d63a99",
+  "color/pink/bright": "#ff80c8",
+  "number/0": 0,
+  "number/1": 1,
+  "number/1_5": 1.5,
+  "number/4": 4,
+  "number/8": 8,
+  "number/12": 12,
+  "number/14": 14,
+  "number/16": 16,
+  "number/20": 20,
+  "number/24": 24,
+  "number/32": 32,
+  "number/40": 40,
+  "number/48": 48,
+  "number/56": 56,
+  "number/64": 64,
+  "number/72": 72,
+  "number/80": 80,
+  "number/999": 999,
+  "number/304": 304,
+  "number/224": 224,
+  "number/208": 208,
+  "number/200": 200,
+  "number/280": 280,
+  "number/800": 800,
+  "number/560": 560,
+  "number/320": 320,
+  "number/360": 360,
+  "number/480": 480,
+  "number/600": 600,
+  "number/720": 720,
+  "number/400": 400,
+  "number/500": 500,
+  "number/18": 18,
+  "color/sand/50": "#f8f7f4",
+  "color/sand/100": "#f0eeea",
+  "color/sand/200": "#e5e2dc",
+  "color/stone/500": "#6b6862",
+  "color/stone/700": "#474540",
+  "color/yellow/soft": "#ffe27a",
+  "font/onest": "Onest",
+  "number/96": 96,
+  "number/128": 128,
+  "number/144": 144,
+  "number/160": 160,
+  "number/168": 168,
+  "number/240": 240,
+  "number/272": 272,
+  "number/368": 368,
+  "number/440": 440,
+  "number/464": 464,
+  "number/564": 564,
+  "number/760": 760,
+  "number/1152": 1152,
+  "number/1440": 1440,
+  "number/456": 456,
+  "number/192": 192,
+  "number/536": 536,
+  "number/136": 136,
+  "number/408": 408,
+  "color/alpha/ink-5": "#1010100d",
+  "color/alpha/ink-10": "#1010101a",
+  "color/alpha/ink-18": "#1010102e",
+  "color/neutral/300": "#c2c2c2",
+  "number/36": 36,
+  "number/28": 28,
+  "number/390": 390,
+  "number/152": 152,
+  "number/264": 264,
+  "number/512": 512,
+  "number/112": 112
+ },
+ "app": {
+  "system/traffic-close": "#ff5f57",
+  "system/traffic-minimize": "#febc2e",
+  "system/traffic-zoom": "#28c840"
+ },
+ "theme": {
+  "theme/page": [
+   "@prim:color/sand/50",
+   "@prim:color/neutral/1000"
+  ],
+  "theme/card": [
+   "@prim:color/sand/100",
+   "@prim:color/neutral/900"
+  ],
+  "theme/panel": [
+   "@prim:color/neutral/0",
+   "@prim:color/neutral/950"
+  ],
+  "theme/panel-soft": [
+   "@prim:color/neutral/50",
+   "@prim:color/neutral/900"
+  ],
+  "theme/raised": [
+   "@prim:color/neutral/0",
+   "@prim:color/neutral/850"
+  ],
+  "theme/raised-soft": [
+   "@prim:color/neutral/50",
+   "@prim:color/alpha/paper-6"
+  ],
+  "theme/button": [
+   "@prim:color/neutral/1000",
+   "@prim:color/neutral/0"
+  ],
+  "theme/on-button": [
+   "@prim:color/neutral/0",
+   "@prim:color/neutral/1000"
+  ],
+  "theme/plate": [
+   "@prim:color/neutral/1000",
+   "@prim:color/neutral/800"
+  ],
+  "theme/on-plate": [
+   "@prim:color/neutral/0",
+   "@prim:color/neutral/50"
+  ],
+  "theme/on-plate-soft": "@prim:color/neutral/500",
+  "theme/line-plate": "@prim:color/alpha/paper-11",
+  "theme/plate-button": "@prim:color/neutral/0",
+  "theme/on-plate-button": "@prim:color/neutral/1000",
+  "theme/hover": [
+   "@prim:color/alpha/ink-8",
+   "@prim:color/alpha/paper-10"
+  ],
+  "theme/mark": "@prim:color/yellow/soft",
+  "theme/on-mark": "@prim:color/neutral/1000",
+  "theme/ink": [
+   "@prim:color/neutral/1000",
+   "@prim:color/neutral/50"
+  ],
+  "theme/text": [
+   "@prim:color/stone/700",
+   "@prim:color/neutral/300"
+  ],
+  "theme/text-soft": [
+   "@prim:color/stone/500",
+   "@prim:color/neutral/500"
+  ],
+  "theme/line": [
+   "@prim:color/alpha/ink-9",
+   "@prim:color/alpha/paper-11"
+  ],
+  "theme/dash": [
+   "@prim:color/alpha/ink-35",
+   "@prim:color/alpha/paper-40"
+  ],
+  "theme/shadow/panel-hairline": [
+   "@prim:color/alpha/ink-5",
+   "@prim:color/alpha/paper-6"
+  ],
+  "theme/shadow/panel-drop": [
+   "@prim:color/alpha/ink-10",
+   "@prim:color/alpha/black-55"
+  ],
+  "theme/shadow/window-hairline": [
+   "@prim:color/alpha/ink-8",
+   "@prim:color/alpha/paper-10"
+  ],
+  "theme/shadow/window-drop": [
+   "@prim:color/alpha/ink-18",
+   "@prim:color/alpha/black-55"
+  ],
+  "theme/accent/red": [
+   "@prim:color/red/deep",
+   "@prim:color/red/bright"
+  ],
+  "theme/accent/orange": [
+   "@prim:color/orange/deep",
+   "@prim:color/orange/bright"
+  ],
+  "theme/accent/yellow": [
+   "@prim:color/yellow/deep",
+   "@prim:color/yellow/bright"
+  ],
+  "theme/accent/green": [
+   "@prim:color/green/deep",
+   "@prim:color/green/bright"
+  ],
+  "theme/accent/teal": [
+   "@prim:color/teal/deep",
+   "@prim:color/teal/bright"
+  ],
+  "theme/accent/blue": [
+   "@prim:color/blue/deep",
+   "@prim:color/blue/bright"
+  ],
+  "theme/accent/purple": [
+   "@prim:color/purple/deep",
+   "@prim:color/purple/bright"
+  ],
+  "theme/accent/pink": [
+   "@prim:color/pink/deep",
+   "@prim:color/pink/bright"
+  ]
+ },
+ "site": {
+  "color/page": "@theme:theme/page",
+  "color/card": "@theme:theme/card",
+  "color/card-strong": "@prim:color/sand/200",
+  "color/panel": "@theme:theme/panel",
+  "color/panel-soft": "@theme:theme/panel-soft",
+  "color/button": "@theme:theme/button",
+  "color/plate": "@theme:theme/plate",
+  "color/hover": "@theme:theme/hover",
+  "color/mark": "@theme:theme/mark",
+  "color/ink": "@theme:theme/ink",
+  "color/text": "@theme:theme/text",
+  "color/text-soft": "@theme:theme/text-soft",
+  "color/on-button": "@theme:theme/on-button",
+  "color/on-plate-soft": "@theme:theme/on-plate-soft",
+  "color/line": "@theme:theme/line",
+  "color/line-plate": "@theme:theme/line-plate",
+  "color/dash": "@theme:theme/dash",
+  "color/accent/red": "@theme:theme/accent/red",
+  "color/accent/orange": "@theme:theme/accent/orange",
+  "color/accent/yellow": "@theme:theme/accent/yellow",
+  "color/accent/green": "@theme:theme/accent/green",
+  "color/accent/teal": "@theme:theme/accent/teal",
+  "color/accent/blue": "@theme:theme/accent/blue",
+  "color/accent/purple": "@theme:theme/accent/purple",
+  "color/accent/pink": "@theme:theme/accent/pink",
+  "color/window/close": "@app:system/traffic-close",
+  "color/window/minimize": "@app:system/traffic-minimize",
+  "color/window/zoom": "@app:system/traffic-zoom",
+  "space/4": "@prim:number/4",
+  "space/8": "@prim:number/8",
+  "space/12": "@prim:number/12",
+  "space/16": "@prim:number/16",
+  "space/24": "@prim:number/24",
+  "space/32": "@prim:number/32",
+  "space/40": "@prim:number/40",
+  "space/48": "@prim:number/48",
+  "space/64": "@prim:number/64",
+  "space/80": "@prim:number/80",
+  "space/96": "@prim:number/96",
+  "space/margin": [
+   "@prim:number/144",
+   "@prim:number/16"
+  ],
+  "space/section": [
+   "@prim:number/128",
+   "@prim:number/80"
+  ],
+  "space/gutter": [
+   "@prim:number/24",
+   "@prim:number/16"
+  ],
+  "space/card": [
+   "@prim:number/32",
+   "@prim:number/24"
+  ],
+  "radius/chip": "@prim:number/8",
+  "radius/control": "@prim:number/12",
+  "radius/panel": "@prim:number/16",
+  "radius/card": [
+   "@prim:number/32",
+   "@prim:number/24"
+  ],
+  "radius/window": [
+   "@prim:number/24",
+   "@prim:number/16"
+  ],
+  "radius/pill": "@prim:number/999",
+  "radius/mark": "@prim:number/4",
+  "size/8": "@prim:number/8",
+  "size/12": "@prim:number/12",
+  "size/16": "@prim:number/16",
+  "size/20": "@prim:number/20",
+  "size/24": "@prim:number/24",
+  "size/32": "@prim:number/32",
+  "size/40": "@prim:number/40",
+  "size/48": "@prim:number/48",
+  "size/56": "@prim:number/56",
+  "size/64": "@prim:number/64",
+  "size/80": "@prim:number/80",
+  "size/128": "@prim:number/128",
+  "size/144": "@prim:number/144",
+  "size/160": "@prim:number/160",
+  "size/224": "@prim:number/224",
+  "size/240": "@prim:number/240",
+  "size/272": "@prim:number/272",
+  "size/280": "@prim:number/280",
+  "size/304": "@prim:number/304",
+  "size/320": "@prim:number/320",
+  "size/368": "@prim:number/368",
+  "size/400": "@prim:number/400",
+  "size/440": "@prim:number/440",
+  "size/464": "@prim:number/464",
+  "size/480": "@prim:number/480",
+  "size/560": "@prim:number/560",
+  "size/564": "@prim:number/564",
+  "size/600": "@prim:number/600",
+  "size/720": "@prim:number/720",
+  "size/760": "@prim:number/760",
+  "size/1152": "@prim:number/1152",
+  "size/1440": "@prim:number/1440",
+  "stroke/line": "@prim:number/1",
+  "stroke/icon": "@prim:number/1_5",
+  "type/family": "@prim:font/onest",
+  "type/weight/regular": "@prim:number/400",
+  "type/weight/medium": "@prim:number/500",
+  "type/weight/semibold": "@prim:number/600",
+  "type/size/display": [
+   "@prim:number/64",
+   "@prim:number/36"
+  ],
+  "type/line/display": [
+   "@prim:number/64",
+   "@prim:number/40"
+  ],
+  "type/tracking/display": [
+   -2,
+   -1.2
+  ],
+  "type/size/title": [
+   "@prim:number/40",
+   "@prim:number/28"
+  ],
+  "type/line/title": [
+   "@prim:number/48",
+   "@prim:number/32"
+  ],
+  "type/tracking/title": [
+   -1,
+   -0.6
+  ],
+  "type/size/heading": [
+   "@prim:number/24",
+   "@prim:number/20"
+  ],
+  "type/line/heading": [
+   "@prim:number/32",
+   "@prim:number/28"
+  ],
+  "type/tracking/heading": [
+   -0.4,
+   -0.2
+  ],
+  "type/size/lead": [
+   "@prim:number/20",
+   "@prim:number/18"
+  ],
+  "type/line/lead": [
+   "@prim:number/32",
+   "@prim:number/28"
+  ],
+  "type/tracking/lead": -0.2,
+  "type/size/body": "@prim:number/16",
+  "type/line/body": "@prim:number/24",
+  "type/tracking/body": 0,
+  "type/size/small": "@prim:number/14",
+  "type/line/small": "@prim:number/20",
+  "type/tracking/small": 0,
+  "type/size/caption": "@prim:number/12",
+  "type/line/caption": "@prim:number/16",
+  "type/tracking/caption": 0,
+  "type/size/number": [
+   "@prim:number/72",
+   "@prim:number/56"
+  ],
+  "type/line/number": [
+   "@prim:number/80",
+   "@prim:number/64"
+  ],
+  "type/tracking/number": [
+   -2.4,
+   -1.6
+  ],
+  "type/size/overline": "@prim:number/12",
+  "type/line/overline": "@prim:number/16",
+  "type/tracking/overline": 1,
+  "size/456": "@prim:number/456",
+  "size/536": "@prim:number/536",
+  "size/136": "@prim:number/136",
+  "size/408": "@prim:number/408",
+  "shadow/panel/hairline-color": "@theme:theme/shadow/panel-hairline",
+  "shadow/panel/hairline-spread": 1,
+  "shadow/panel/drop-color": "@theme:theme/shadow/panel-drop",
+  "shadow/panel/drop-y": "@prim:number/8",
+  "shadow/panel/drop-blur": "@prim:number/24",
+  "shadow/panel/drop-spread": -8,
+  "shadow/window/hairline-color": "@theme:theme/shadow/window-hairline",
+  "shadow/window/hairline-spread": 1,
+  "shadow/window/drop-color": "@theme:theme/shadow/window-drop",
+  "shadow/window/drop-y": "@prim:number/24",
+  "shadow/window/drop-blur": "@prim:number/64",
+  "shadow/window/drop-spread": -24,
+  "color/raised": "@theme:theme/raised",
+  "color/raised-soft": "@theme:theme/raised-soft",
+  "color/on-plate": "@theme:theme/on-plate",
+  "color/plate-button": "@theme:theme/plate-button",
+  "color/on-plate-button": "@theme:theme/on-plate-button",
+  "color/on-mark": "@theme:theme/on-mark",
+  "size/page": [
+   "@prim:number/1440",
+   "@prim:number/390"
+  ],
+  "size/360": "@prim:number/360",
+  "size/152": "@prim:number/152",
+  "size/192": "@prim:number/192",
+  "size/264": "@prim:number/264",
+  "size/800": "@prim:number/800",
+  "size/512": "@prim:number/512",
+  "size/112": "@prim:number/112",
+  "size/208": "@prim:number/208",
+  "size/200": "@prim:number/200",
+  "space/0": "@prim:number/0",
+  "size/96": "@prim:number/96",
+  "space/20": "@prim:number/20",
+  "size/168": "@prim:number/168"
+ },
+ "text": {
+  "nav/features": [
+   "Features",
+   "Возможности"
+  ],
+  "nav/models": [
+   "AI models",
+   "Модели"
+  ],
+  "nav/privacy": [
+   "Privacy",
+   "Приватность"
+  ],
+  "nav/questions": [
+   "Questions",
+   "Вопросы"
+  ],
+  "nav/language": [
+   "Русский",
+   "English"
+  ],
+  "nav/download": [
+   "Download",
+   "Скачать"
+  ],
+  "hero/eyebrow": [
+   "Free and open source",
+   "Бесплатно, код открыт"
+  ],
+  "hero/title": [
+   "Bookmarks that keep\nthe whole page.",
+   "Закладки, которые\nхранят всю страницу."
+  ],
+  "hero/lead": [
+   "A bookmark manager for Mac.",
+   "Менеджер закладок для Mac."
+  ],
+  "hero/text": [
+   "It saves the page itself, suggests a folder and finds it later by its text.",
+   "Сохраняет саму страницу, подсказывает папку и потом находит её по тексту."
+  ],
+  "hero/download": [
+   "Download for Mac",
+   "Скачать для Mac"
+  ],
+  "hero/source": [
+   "Source code",
+   "Исходный код"
+  ],
+  "hero/note": [
+   "Free and open source. macOS 26 or later, Apple silicon and Intel.",
+   "Бесплатно, код открыт. macOS 26 или новее, Apple silicon и Intel."
+  ],
+  "app/search": [
+   "Search",
+   "Поиск"
+  ],
+  "app/add": [
+   "Add",
+   "Добавить"
+  ],
+  "app/all": [
+   "All",
+   "Все"
+  ],
+  "app/all-title": [
+   "All bookmarks",
+   "Все закладки"
+  ],
+  "app/none": [
+   "No folder",
+   "Без папки"
+  ],
+  "app/review": [
+   "To review",
+   "На проверку"
+  ],
+  "app/ask": [
+   "Ask",
+   "Спросить"
+  ],
+  "app/folders": [
+   "Folders",
+   "Папки"
+  ],
+  "app/tags": [
+   "Tags",
+   "Теги"
+  ],
+  "app/organize": [
+   "Organize",
+   "Разобрать"
+  ],
+  "app/design": [
+   "Design",
+   "Дизайн"
+  ],
+  "app/type": [
+   "Typography",
+   "Типографика"
+  ],
+  "app/code": [
+   "Code",
+   "Код"
+  ],
+  "app/travel": [
+   "Travel",
+   "Поездки"
+  ],
+  "app/home": [
+   "Home",
+   "Дом"
+  ],
+  "app/month": [
+   "Read this month",
+   "Прочитать за месяц"
+  ],
+  "app/tools": [
+   "Tools",
+   "Инструменты"
+  ],
+  "app/websites": [
+   "Websites",
+   "Сайты"
+  ],
+  "tag/studio": [
+   "studio",
+   "студия"
+  ],
+  "tag/identity": [
+   "identity",
+   "айдентика"
+  ],
+  "tag/tools": [
+   "tools",
+   "инструменты"
+  ],
+  "tag/landing": [
+   "landing",
+   "лендинг"
+  ],
+  "tag/illustration": [
+   "illustration",
+   "иллюстрации"
+  ],
+  "tag/type": [
+   "type",
+   "шрифты"
+  ],
+  "tag/archive": [
+   "archive",
+   "архив"
+  ],
+  "tag/color": [
+   "color",
+   "цвет"
+  ],
+  "tag/product": [
+   "product",
+   "продукт"
+  ],
+  "tag/launcher": [
+   "launcher",
+   "лаунчер"
+  ],
+  "tag/types": [
+   "types",
+   "шрифт"
+  ],
+  "tag/typography": [
+   "typography",
+   "типографика"
+  ],
+  "save/label": [
+   "Save",
+   "Сохранение"
+  ],
+  "save/title": [
+   "Save a page\nright from the browser.",
+   "Сохрани страницу\nпрямо из браузера."
+  ],
+  "save/text": [
+   "Press the button in your browser and pick a folder. Mewshelf does the rest: a picture, the text and a full copy of the page.",
+   "Нажми кнопку в браузере и выбери папку. Остальное сделает Mewshelf: снимок, текст и полную копию страницы."
+  ],
+  "save/browsers-title": [
+   "A button in every browser",
+   "Кнопка в любом браузере"
+  ],
+  "save/browsers-text": [
+   "An extension for Chrome, Edge, Brave, Arc, Opera, Vivaldi and Safari. A button for the rest.",
+   "Расширение для Chrome, Edge, Brave, Arc, Opera, Vivaldi и Safari. Для остальных есть кнопка."
+  ],
+  "save/copy-title": [
+   "The page stays with you",
+   "Страница остаётся у тебя"
+  ],
+  "save/copy-text": [
+   "The copy opens without the internet, even after the site is gone.",
+   "Копия открывается без интернета, даже если сайт уже исчез."
+  ],
+  "save/copy-picture": [
+   "Picture",
+   "Снимок"
+  ],
+  "save/copy-words": [
+   "Text",
+   "Текст"
+  ],
+  "save/any-title": [
+   "Paste, drop or select",
+   "Вставь, перетащи, выдели"
+  ],
+  "save/any-text": [
+   "Paste a link or drop it onto the window. A paragraph you select is saved along with the page.",
+   "Вставь ссылку или перетащи её в окно. Выделенный абзац сохранится вместе со страницей."
+  ],
+  "save/any-quote": [
+   "“95% of the information on the web is written language.”",
+   "«95% of the information on the web is written language.»"
+  ],
+  "save/import-title": [
+   "Bring your old bookmarks",
+   "Перенеси старые закладки"
+  ],
+  "save/import-text": [
+   "From Chrome, Safari and X, or from HTML, CSV and JSON files, such as those from Raindrop and Pocket. Export is in HTML.",
+   "Из Chrome, Safari и X или из файлов HTML, CSV и JSON, например от Raindrop и Pocket. Экспорт в HTML."
+  ],
+  "save/import-result": [
+   "Added: 120, already saved: 5",
+   "Добавлено: 120, уже были: 5"
+  ],
+  "popup/find": [
+   "Find or create a folder",
+   "Найти или создать папку"
+  ],
+  "popup/new": [
+   "New folder",
+   "Новая папка"
+  ],
+  "popup/cancel": [
+   "Cancel",
+   "Отмена"
+  ],
+  "popup/save": [
+   "Save",
+   "Сохранить"
+  ],
+  "find/label": [
+   "Search",
+   "Поиск"
+  ],
+  "find/title": [
+   "Find it by a word\nfrom the page.",
+   "Найди по слову\nсо страницы."
+  ],
+  "find/text": [
+   "One word you remember is enough.",
+   "Достаточно одного слова, которое запомнилось."
+  ],
+  "find/count": [
+   "3 bookmarks",
+   "3 закладки"
+  ],
+  "find/1-title": [
+   "It reads the page text",
+   "Читает текст страницы"
+  ],
+  "find/1-text": [
+   "Search looks through titles, tags, folders, descriptions and the text of saved pages. Locked folders have their own search.",
+   "Поиск смотрит названия, теги, папки, описания и текст сохранённых страниц. В закрытых папках поиск свой."
+  ],
+  "find/2-title": [
+   "Notes and highlights",
+   "Заметки и выделения"
+  ],
+  "find/2-text": [
+   "Mark a line on the page or add a note. Search finds those too.",
+   "Отметь строку на странице или добавь заметку. Поиск найдёт и их."
+  ],
+  "find/3-title": [
+   "One folder or everything",
+   "Одна папка или всё сразу"
+  ],
+  "find/3-text": [
+   "Search the whole library or only the folder you are in. Show only what you have not read.",
+   "Ищи по всей библиотеке или только в открытой папке. Можно показать только непрочитанное."
+  ],
+  "ask/label": [
+   "Chat",
+   "Чат"
+  ],
+  "ask/title": [
+   "Ask your bookmarks\na question.",
+   "Задай вопрос\nсвоим закладкам."
+  ],
+  "ask/text": [
+   "The answer comes from your own library, together with the pages it was taken from.",
+   "Ответ собирается из твоей библиотеки, рядом видны страницы, откуда он взят."
+  ],
+  "ask/1-title": [
+   "Takes out what you need",
+   "Достаёт нужное"
+  ],
+  "ask/1-text": [
+   "Links, pictures, videos, files and install commands come as cards you can open or copy.",
+   "Ссылки, картинки, видео, файлы и команды установки приходят карточками. Их можно открыть или скопировать."
+  ],
+  "ask/2-title": [
+   "Checks the live site",
+   "Проверяет сам сайт"
+  ],
+  "ask/2-text": [
+   "It can open a saved site, look at one or two more of its pages and say where the answer came from.",
+   "Может открыть сохранённый сайт, заглянуть ещё на одну или две его страницы и сказать, откуда ответ."
+  ],
+  "ask/3-title": [
+   "Does the work for you",
+   "Делает работу за тебя"
+  ],
+  "ask/3-text": [
+   "Ask it to create folders, sort links, add tags or set a reminder. You see the list first and confirm it.",
+   "Попроси создать папки, разложить ссылки, добавить теги или поставить напоминание. Сначала увидишь список и подтвердишь его."
+  ],
+  "ask/4-title": [
+   "Listens",
+   "Слушает"
+  ],
+  "ask/4-text": [
+   "Dictate in English, Russian, Ukrainian or Chinese. Speech is recognized on your Mac.",
+   "Диктуй на русском, английском, украинском или китайском. Речь распознаётся на твоём Mac."
+  ],
+  "ask/5-title": [
+   "Remembers",
+   "Помнит"
+  ],
+  "ask/5-text": [
+   "The chat keeps track of what you are talking about. Past chats stay in history: find, rename or delete them.",
+   "Чат держит нить разговора. Прошлые беседы остаются в истории: их можно найти, переименовать или удалить."
+  ],
+  "chat/q1": [
+   "Which of my sites teach design for free?",
+   "На каких из моих сайтов учат дизайну бесплатно?"
+  ],
+  "chat/a1": [
+   "There are two. Method of Action has free design games, and Laws of UX collects best practices for interfaces.",
+   "Таких два. У Method of Action бесплатные игры про дизайн, а Laws of UX собирает лучшие приёмы для интерфейсов."
+  ],
+  "chat/q2": [
+   "Find the install command for Tabler Icons",
+   "Найди команду установки Tabler Icons"
+  ],
+  "chat/a2": [
+   "Here it is, from the documentation.",
+   "Вот она, из документации."
+  ],
+  "chat/source": [
+   "Checked just now: docs.tabler.io",
+   "Проверено сейчас: docs.tabler.io"
+  ],
+  "chat/copy": [
+   "Copy",
+   "Скопировать"
+  ],
+  "chat/input": [
+   "Ask your bookmarks",
+   "Спросить закладки"
+  ],
+  "sort/label": [
+   "Organize",
+   "Порядок"
+  ],
+  "sort/title": [
+   "It suggests a folder\nfor a new link.",
+   "Подскажет папку\nдля новой ссылки."
+  ],
+  "sort/text": [
+   "Folders, tags and rules keep the library tidy. The model helps, but it moves nothing without your consent.",
+   "Папки, теги и правила держат библиотеку в порядке. Модель помогает, но без твоего согласия ничего не переносит."
+  ],
+  "sort/1-title": [
+   "Accept or decline",
+   "Прими или отклони"
+  ],
+  "sort/1-text": [
+   "The model describes the page, picks a folder and suggests tags. Accept one by one or all at once.",
+   "Модель описывает страницу, выбирает папку и предлагает теги. Принимай по одному или всё сразу."
+  ],
+  "sort/2-title": [
+   "Folders inside folders",
+   "Папки внутри папок"
+  ],
+  "sort/2-text": [
+   "Nest them, drag them into any order, and keep one bookmark in several folders.",
+   "Вкладывай их друг в друга, меняй порядок и держи одну закладку сразу в нескольких."
+  ],
+  "sort/3-title": [
+   "Smart folders",
+   "Умные папки"
+  ],
+  "sort/3-text": [
+   "Set the rules once, and matching bookmarks gather there.",
+   "Задай условия один раз, и подходящие закладки соберутся сами."
+  ],
+  "sort/4-title": [
+   "Similar tags",
+   "Похожие теги"
+  ],
+  "sort/4-text": [
+   "Find duplicates and synonyms and make them one tag.",
+   "Найди дубли и синонимы и сделай из них один тег."
+  ],
+  "sort/5-title": [
+   "5,000 icons",
+   "5000 иконок"
+  ],
+  "sort/5-text": [
+   "Give every folder its own icon and color.",
+   "Выбери каждой папке свою иконку и цвет."
+  ],
+  "sort/hint": [
+   "The model suggests",
+   "Модель предлагает"
+  ],
+  "sort/summary": [
+   "A launcher for Mac with extensions and quick commands.",
+   "Лаунчер для Mac с расширениями и быстрыми командами."
+  ],
+  "sort/accept": [
+   "Accept",
+   "Принять"
+  ],
+  "sort/decline": [
+   "Decline",
+   "Отклонить"
+  ],
+  "sort/rule-1": [
+   "Tag is type",
+   "Тег: шрифты"
+  ],
+  "sort/rule-2": [
+   "Added in the last 30 days",
+   "За последние 30 дней"
+  ],
+  "sort/rule-3": [
+   "Unread",
+   "Не прочитано"
+  ],
+  "sort/rule-count": [
+   "Matching bookmarks: 12",
+   "Подходит закладок: 12"
+  ],
+  "sort/merge": [
+   "Merge",
+   "Объединить"
+  ],
+  "models/label": [
+   "AI models",
+   "Модели"
+  ],
+  "models/title": [
+   "Bring any model,\nor use none.",
+   "Подключи любую модель\nили обойдись без неё."
+  ],
+  "models/text": [
+   "The model writes descriptions, suggests folders and answers questions. You choose where it runs.",
+   "Модель пишет описания, предлагает папки и отвечает на вопросы. Где она работает, выбираешь ты."
+  ],
+  "models/1-title": [
+   "On your Mac",
+   "На твоём Mac"
+  ],
+  "models/1-text": [
+   "Page text stays on the computer.",
+   "Текст страниц остаётся на компьютере."
+  ],
+  "models/2-title": [
+   "By subscription",
+   "По подписке"
+  ],
+  "models/2-text": [
+   "Uses the plan you already have.",
+   "Работает на подписке, которая у тебя уже есть."
+  ],
+  "models/3-title": [
+   "By API key",
+   "По ключу API"
+  ],
+  "models/3-text": [
+   "Or any compatible https address.",
+   "Или любой совместимый адрес с https."
+  ],
+  "models/4-title": [
+   "No model",
+   "Без модели"
+  ],
+  "models/4-names": [
+   "Saving\nSearch\nFolders\nCopies\nSync\nReminders",
+   "Сохранение\nПоиск\nПапки\nКопии\nСинхронизация\nНапоминания"
+  ],
+  "models/4-text": [
+   "Everything except the chat and suggestions.",
+   "Всё, кроме чата и подсказок."
+  ],
+  "keep/label": [
+   "Every day",
+   "На каждый день"
+  ],
+  "keep/title": [
+   "Saved links\ncome back to you.",
+   "Сохранённое\nвозвращается к тебе."
+  ],
+  "keep/text": [
+   "Mewshelf reminds you what to read and notices when a link stops working.",
+   "Mewshelf напомнит, что прочитать, и заметит, если ссылка перестала открываться."
+  ],
+  "keep/1-title": [
+   "Reminders",
+   "Напоминания"
+  ],
+  "keep/1-text": [
+   "Pick a day and an hour. The notification comes even when Mewshelf is closed.",
+   "Выбери день и час. Уведомление придёт, даже если Mewshelf закрыт."
+  ],
+  "keep/1-a": [
+   "This evening",
+   "Сегодня вечером"
+  ],
+  "keep/1-b": [
+   "Tomorrow morning",
+   "Завтра утром"
+  ],
+  "keep/1-c": [
+   "In a week",
+   "Через неделю"
+  ],
+  "keep/2-title": [
+   "Forgotten bookmarks",
+   "Забытые закладки"
+  ],
+  "keep/2-text": [
+   "Up to twelve a day that you have not opened for half a year.",
+   "До двенадцати в день, если ты не открываешь их полгода."
+  ],
+  "keep/2-keep": [
+   "Keep",
+   "Оставить"
+  ],
+  "keep/2-open": [
+   "Open",
+   "Открыть"
+  ],
+  "keep/3-title": [
+   "Broken links",
+   "Неработающие ссылки"
+  ],
+  "keep/3-text": [
+   "Checked once a month. If the page is gone, open your copy or look on archive.org.",
+   "Проверка раз в месяц. Если страница исчезла, открой свою копию или поищи на archive.org."
+  ],
+  "keep/3-status": [
+   "Page not found (404)",
+   "Страница не найдена (404)"
+  ],
+  "keep/3-copy": [
+   "Open copy",
+   "Открыть копию"
+  ],
+  "keep/3-archive": [
+   "Find on archive.org",
+   "Найти на archive.org"
+  ],
+  "link/label": [
+   "Browsers and agents",
+   "Браузеры и агенты"
+  ],
+  "link/title": [
+   "In step with your browser\nand your agents.",
+   "Вместе с браузером\nи агентами."
+  ],
+  "link/text": [
+   "Turn on only what you need.",
+   "Включай только то, что нужно."
+  ],
+  "link/1-title": [
+   "Chrome and Safari",
+   "Chrome и Safari"
+  ],
+  "link/1-text": [
+   "With Chrome, changes to bookmarks and folders go both ways. New bookmarks and the Reading List come in from Safari every five minutes.",
+   "С Chrome изменения в закладках и папках идут в обе стороны. Из Safari каждые пять минут приходят новые закладки и список для чтения."
+  ],
+  "link/2-title": [
+   "Claude Code, Codex and others",
+   "Claude Code, Codex и другие"
+  ],
+  "link/2-text": [
+   "Agents search, read, add and edit bookmarks over MCP. You set the access, and they cannot delete bookmarks.",
+   "Агенты ищут, читают, добавляют и меняют закладки через MCP. Доступ задаёшь ты, удалять закладки они не могут."
+  ],
+  "link/agents": [
+   "Agents",
+   "Агенты"
+  ],
+  "link/access": [
+   "Read, add and edit",
+   "Читать, добавлять и менять"
+  ],
+  "privacy/label": [
+   "Privacy",
+   "Приватность"
+  ],
+  "privacy/title": [
+   "Your library stays\non your Mac.",
+   "Библиотека остаётся\nна твоём Mac."
+  ],
+  "privacy/text": [
+   "There is no account, no analytics and no server of ours.",
+   "Нет аккаунта, нет аналитики и нет нашего сервера."
+  ],
+  "privacy/lock-title": [
+   "Locked folders",
+   "Закрытые папки"
+  ],
+  "privacy/lock-text": [
+   "Encrypted with AES-256. The password cannot be reset, and after five wrong tries in a row the folder deletes itself.",
+   "Зашифрованы AES-256. Пароль нельзя сбросить, а после пяти ошибок подряд папка удаляется."
+  ],
+  "privacy/lock-name": [
+   "Documents",
+   "Документы"
+  ],
+  "privacy/lock-error": [
+   "Wrong password. Attempts left: 3",
+   "Пароль не подошёл. Осталось попыток: 3"
+  ],
+  "privacy/lock-open": [
+   "Open",
+   "Открыть"
+  ],
+  "privacy/1-title": [
+   "An ordinary database",
+   "Обычная база"
+  ],
+  "privacy/1-text": [
+   "Bookmarks live in a SQLite file on your disk. Copy it or open it with any SQLite tool.",
+   "Закладки лежат в файле SQLite на твоём диске. Его можно скопировать и открыть любой программой для SQLite."
+  ],
+  "privacy/2-title": [
+   "A backup every day",
+   "Резервная копия каждый день"
+  ],
+  "privacy/2-text": [
+   "The last 14 are kept. In Settings you can go back to any of the newest 7.",
+   "Хранятся последние 14. В настройках можно вернуться к любой из 7 свежих."
+  ],
+  "privacy/3-title": [
+   "Keys in Keychain",
+   "Ключи в Связке ключей"
+  ],
+  "privacy/3-text": [
+   "macOS stores your API keys. They are not in the library file.",
+   "Ключи API хранит macOS. В файле библиотеки их нет."
+  ],
+  "privacy/4-title": [
+   "What a cloud model sees",
+   "Что видит облачная модель"
+  ],
+  "privacy/4-text": [
+   "New pages and a few saved ones as examples, to suggest a folder. Your chat, with the pages and notes found for it. Folders and tags. Locked folders are not sent.",
+   "Новые страницы и несколько сохранённых для примера, чтобы предложить папку. Твой чат с найденными страницами и заметками. Папки и теги. Закрытые папки не отправляются."
+  ],
+  "look/label": [
+   "Appearance",
+   "Внешний вид"
+  ],
+  "look/title": [
+   "Light, dark, and a cat\nin 13 colors.",
+   "Светлая тема, тёмная\nи кот 13 цветов."
+  ],
+  "look/text": [
+   "Press the cat and pick a color. The app speaks English, Russian, Ukrainian and Chinese.",
+   "Нажми на кота и выбери цвет. Интерфейс есть на русском, английском, украинском и китайском."
+  ],
+  "free/label": [
+   "Open source",
+   "Открытый код"
+  ],
+  "free/title": [
+   "Free, and the code\nis open.",
+   "Бесплатно,\nи код открыт."
+  ],
+  "free/text": [
+   "There is no paid version. The code is on GitHub: read it, build it yourself or send a fix.",
+   "Платной версии нет. Код лежит на GitHub: его можно прочитать, собрать самому или предложить исправление."
+  ],
+  "free/1": [
+   "No price, subscription or trial",
+   "Ни цены, ни подписки, ни пробного срока"
+  ],
+  "free/2": [
+   "Accounts, ads and trackers",
+   "Аккаунтов, рекламы и слежки"
+  ],
+  "free/3": [
+   "Languages in the app",
+   "Языка интерфейса"
+  ],
+  "free/button": [
+   "Open on GitHub",
+   "Открыть на GitHub"
+  ],
+  "faq/label": [
+   "Questions",
+   "Вопросы"
+  ],
+  "faq/title": [
+   "Before you\ndownload.",
+   "Перед тем\nкак скачать."
+  ],
+  "faq/1-title": [
+   "Is it really free?",
+   "Это правда бесплатно?"
+  ],
+  "faq/1-text": [
+   "Yes. You pay only for outside services you connect yourself, such as a cloud model or the X API.",
+   "Да. Платить придётся только сторонним сервисам, если их подключить: облачной модели или API X."
+  ],
+  "faq/2-title": [
+   "Does it work without AI?",
+   "Работает без ИИ?"
+  ],
+  "faq/2-text": [
+   "Yes. Saving, search, folders, copies, reminders and sync need no model.",
+   "Да. Для сохранения, поиска, папок, копий, напоминаний и синхронизации модель не нужна."
+  ],
+  "faq/3-title": [
+   "Why does macOS stop the first launch?",
+   "Почему macOS останавливает первый запуск?"
+  ],
+  "faq/3-text": [
+   "The app is not notarized by Apple. Open System Settings, go to Privacy & Security and press Open Anyway. You do this once for each version you download.",
+   "Программа не заверена в Apple. Открой «Системные настройки», раздел «Конфиденциальность и безопасность», и нажми «Всё равно открыть». Это нужно один раз для каждой скачанной версии."
+  ],
+  "faq/4-title": [
+   "Can I take my bookmarks elsewhere?",
+   "Можно забрать закладки с собой?"
+  ],
+  "faq/4-text": [
+   "Yes. Export them to an HTML file that any browser can read. Locked folders are left out.",
+   "Да. Экспорт сохраняет их в файл HTML, который понимает любой браузер. Закрытые папки в него не попадают."
+  ],
+  "get/title": [
+   "Download Mewshelf.",
+   "Скачай Mewshelf."
+  ],
+  "get/text": [
+   "Free and open source. No account needed.",
+   "Бесплатно, код открыт. Аккаунт не нужен."
+  ],
+  "get/mac": [
+   "Apple silicon and Intel, macOS 26 or later",
+   "Apple silicon и Intel, macOS 26 или новее"
+  ],
+  "get/extension": [
+   "Browser extension",
+   "Расширение для браузера"
+  ],
+  "get/source-text": [
+   "GitHub, with all versions",
+   "GitHub, там же все версии"
+  ],
+  "foot/text": [
+   "Bookmark manager for Mac.\nFree and open source.",
+   "Менеджер закладок для Mac.\nБесплатно, код открыт."
+  ],
+  "foot/product": [
+   "Product",
+   "Программа"
+  ],
+  "foot/code": [
+   "Code",
+   "Код"
+  ],
+  "foot/contact": [
+   "Contact",
+   "Связь"
+  ],
+  "foot/versions": [
+   "All versions",
+   "Все версии"
+  ],
+  "foot/licence": [
+   "License",
+   "Лицензия"
+  ],
+  "foot/issue": [
+   "Report a problem",
+   "Сообщить об ошибке"
+  ],
+  "foot/write": [
+   "Write to us",
+   "Написать"
+  ],
+  "foot/author": [
+   "Made by Samurin Roman",
+   "Автор: Samurin Roman"
+  ],
+  "foot/icons": [
+   "Icons: Tabler",
+   "Иконки: Tabler"
+  ],
+  "get/extension-text": [
+   "Comes with the app. The steps are in Settings, Browsers.",
+   "Уже в программе. Как включить, написано в «Настройках», раздел «Браузеры»."
+  ]
+ },
+ "ts": [
+  [
+   "Display",
+   {
+    "letterSpacing": "type/tracking/display",
+    "fontSize": "type/size/display",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/display",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   64,
+   64,
+   {
+    "unit": "PIXELS",
+    "value": -2
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Title",
+   {
+    "letterSpacing": "type/tracking/title",
+    "fontSize": "type/size/title",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/title",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   40,
+   48,
+   {
+    "unit": "PIXELS",
+    "value": -1
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Heading",
+   {
+    "letterSpacing": "type/tracking/heading",
+    "fontSize": "type/size/heading",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/heading",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   24,
+   32,
+   {
+    "unit": "PIXELS",
+    "value": -0.4000000059604645
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Lead",
+   {
+    "letterSpacing": "type/tracking/lead",
+    "fontSize": "type/size/lead",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/lead",
+    "fontWeight": "type/weight/regular"
+   },
+   "Regular",
+   20,
+   32,
+   {
+    "unit": "PIXELS",
+    "value": -0.20000000298023224
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Lead medium",
+   {
+    "letterSpacing": "type/tracking/lead",
+    "fontSize": "type/size/lead",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/lead",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   20,
+   32,
+   {
+    "unit": "PIXELS",
+    "value": -0.20000000298023224
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Body",
+   {
+    "letterSpacing": "type/tracking/body",
+    "fontSize": "type/size/body",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/body",
+    "fontWeight": "type/weight/regular"
+   },
+   "Regular",
+   16,
+   24,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Body medium",
+   {
+    "letterSpacing": "type/tracking/body",
+    "fontSize": "type/size/body",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/body",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   16,
+   24,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Small",
+   {
+    "letterSpacing": "type/tracking/small",
+    "fontSize": "type/size/small",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/small",
+    "fontWeight": "type/weight/regular"
+   },
+   "Regular",
+   14,
+   20,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Small medium",
+   {
+    "letterSpacing": "type/tracking/small",
+    "fontSize": "type/size/small",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/small",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   14,
+   20,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Caption",
+   {
+    "letterSpacing": "type/tracking/caption",
+    "fontSize": "type/size/caption",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/caption",
+    "fontWeight": "type/weight/regular"
+   },
+   "Regular",
+   12,
+   16,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Caption medium",
+   {
+    "letterSpacing": "type/tracking/caption",
+    "fontSize": "type/size/caption",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/caption",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   12,
+   16,
+   {
+    "unit": "PIXELS",
+    "value": 0
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Number",
+   {
+    "letterSpacing": "type/tracking/number",
+    "fontSize": "type/size/number",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/number",
+    "fontWeight": "type/weight/medium"
+   },
+   "Medium",
+   72,
+   80,
+   {
+    "unit": "PIXELS",
+    "value": -2.4000000953674316
+   },
+   "ORIGINAL"
+  ],
+  [
+   "Overline",
+   {
+    "letterSpacing": "type/tracking/overline",
+    "fontSize": "type/size/overline",
+    "fontFamily": "type/family",
+    "lineHeight": "type/line/overline",
+    "fontWeight": "type/weight/semibold"
+   },
+   "SemiBold",
+   12,
+   16,
+   {
+    "unit": "PIXELS",
+    "value": 1
+   },
+   "UPPER"
+  ]
+ ],
+ "fx": [
+  [
+   "Panel",
+   [
+    {
+     "color": "shadow/panel/hairline-color",
+     "spread": "shadow/panel/hairline-spread"
+    },
+    {
+     "color": "shadow/panel/drop-color",
+     "spread": "shadow/panel/drop-spread",
+     "offsetY": "shadow/panel/drop-y",
+     "radius": "shadow/panel/drop-blur"
+    }
+   ]
+  ],
+  [
+   "Window",
+   [
+    {
+     "color": "shadow/window/hairline-color",
+     "spread": "shadow/window/hairline-spread"
+    },
+    {
+     "color": "shadow/window/drop-color",
+     "spread": "shadow/window/drop-spread",
+     "offsetY": "shadow/window/drop-y",
+     "radius": "shadow/window/drop-blur"
+    }
+   ]
+  ]
+ ]
+}
