@@ -25,3 +25,7 @@ The Mac app may access the web to open saved pages and check links. If you choos
 ## Contact
 
 Questions about this policy can be raised through [Mewshelf's GitHub issues](https://github.com/samurinmidjorney/mewshelf/issues).
+
+## Limited Use
+
+Mewshelf's use and transfer of user data received through the Chrome extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements.
