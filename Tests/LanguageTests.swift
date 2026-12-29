@@ -98,8 +98,16 @@ struct LanguageTests {
         #expect(ChatText.newName("de otra forma", in: "Renombra la carpeta Code de otra forma por favor") == nil && ChatText.newName("Casa", in: "Renombra la carpeta Home a Casa") == "Casa")
     }
 
-    @Test func warnsWhenDictationDoesNotKnowTheLanguage() {
-        for app in ["es", "de", "fr", "sr-Latn"] { #expect(SpeechText.isForeign(app)) }
-        for app in ["en", "ru", "uk", "zh-Hans"] { #expect(!SpeechText.isForeign(app)) }
+    /// Диктовать можно на любом языке программы, и для каждого скачивается только его модель.
+    @Test func dictationKnowsEveryLanguage() {
+        for (app, _) in AppLanguage.all {
+            let spoken = SpeechText.spoken(system: [], keyboards: [], app: app)
+            #expect(spoken.count == 1 && app.hasPrefix(spoken[0]), "\(app)")
+            #expect(SpeechFiles.needed(for: spoken).count == 3, "\(app)")
+        }
+        #expect(SpeechFiles.needed(for: ["de", "fr"]) == [SpeechFiles.germanFrench, SpeechFiles.pauses, SpeechFiles.languages])
+        #expect(SpeechFiles.needed(for: ["ru", "sr-Latn", "en"]).prefix(2) == [SpeechFiles.main, SpeechFiles.serbian])
+        // Испанская модель знает и английский, поэтому вторая не нужна, пока человек не говорит по-русски или по-украински.
+        #expect(SpeechFiles.needed(for: ["en", "es"]).count == 3 && SpeechFiles.needed(for: ["es", "en", "uk"]).prefix(2) == [SpeechFiles.spanish, SpeechFiles.main])
     }
 }

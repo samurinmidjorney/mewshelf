@@ -15,14 +15,29 @@ nonisolated struct SpeechFiles: Sendable {
 
     static let main = File(name: "en-ru-uk.tzf", size: 33_400_935, sum: "5215d4e6c90b9c119f1267862d83833ba5b6ea9c28c5df4ebefe4265e26f2f53")
     static let chinese = File(name: "zh.tzf", size: 37_248_441, sum: "5c381dab6ed388ac485c957835e3fe0d67edaebf00c98163b0666dabab478eea")
+    static let spanish = File(name: "en-es-it-pt.tzf", size: 32_201_841, sum: "7f2dcfcf16abd076769291aff538afa48ae08697c1ec69b90c7b9896f28b2e20")
+    static let germanFrench = File(name: "fr-de.tzf", size: 32_274_593, sum: "bad824503ae2250abab9004e36e863746e540209e01200a2294314e185a6b226")
+    static let serbian = File(name: "bg-sr-hr-bs-sl-mk.tzf", size: 36_792_926, sum: "633afa5ce0d5f8395bf340c40d74135e8c688e9039d7a29b2f3793ceb1fe55a9")
     static let pauses = File(name: "silero_vad.onnx", size: 1_936_861, sum: "4f4fd094f7d05a852d037c5c190c91fd2c0b87047f4f788da63ad7322e7fbc13")
     static let languages = File(name: "tinylid.bin", size: 3_878_012, sum: "3c5a84e8ef21c8245f07a9fe1f3ea2c0bf1366b2a2db7ecc26668d491ecf8e79")
 
     let folder: URL
     var source = URL(string: "https://raw.githubusercontent.com/dkaraush/tinyasr/39021c5372df3d311c9968583c60331e03ab097b/models/")!
 
+    /// Какой моделью слушать язык. Испанская модель знает и английский: кому русский и украинский не нужны, тому хватит её одной.
+    static func model(for language: String, among spoken: [String]) -> File {
+        switch language {
+        case "en" where spoken.contains("es") && !spoken.contains("ru") && !spoken.contains("uk"): spanish
+        case "zh": chinese
+        case "es": spanish
+        case "de", "fr": germanFrench
+        case "sr-Latn": serbian
+        default: main
+        }
+    }
+
     static func needed(for spoken: [String]) -> [File] {
-        (spoken.contains { $0 != "zh" } ? [main] : []) + (spoken.contains("zh") ? [chinese] : []) + [pauses, languages]
+        spoken.map { model(for: $0, among: spoken) }.reduce(into: []) { if !$0.contains($1) { $0.append($1) } } + [pauses, languages]
     }
 
     func path(_ file: File) -> URL { folder.appending(path: file.name) }
@@ -138,7 +153,9 @@ actor SpeechEngine {
         // Первые секунды язык ещё не ясен. Если угадали не тот, переслушиваем с начала: это доли секунды.
         if audio.count - checked >= Self.rate * 3 / 2, audio.count < Self.rate * 15 {
             checked = audio.count
-            if let found = detect(), found != language, (try? listen(in: found)) != nil { take(audio.withUnsafeBufferPointer { tinyasr_session_push(session, $0.baseAddress, $0.count) }) }
+            // Уже три секунды речи, а текста нет: язык точно не тот, верим самой осторожной догадке.
+            let found = text.isEmpty && audio.count >= Self.rate * 3 ? guess()?.language : detect()
+            if let found, found != language, (try? listen(in: found)) != nil { take(audio.withUnsafeBufferPointer { tinyasr_session_push(session, $0.baseAddress, $0.count) }) }
         }
         return text
     }
@@ -148,9 +165,22 @@ actor SpeechEngine {
         take(tinyasr_session_finish(session))
         let live = text
         if let found = detect(), found != language, (try? model(for: found)) != nil { language = found }
-        let final = (try? whole()) ?? ""
+        var final = (try? whole()) ?? ""
+        if final.isEmpty, live.isEmpty { final = rescue() }
         forget()
         return final.isEmpty ? live : final
+    }
+
+    /// На чужом языке модель обычно молчит. Если речь была, а текста нет, пробуем остальные языки человека, чтобы фраза не пропала.
+    private func rescue() -> String {
+        guard let guess = guess()?.language else { return "" }
+        let before = language
+        for other in [guess] + spoken.filter({ $0 != guess }) where other != before {
+            language = other
+            if let text = try? whole(), !text.isEmpty { return text }
+        }
+        language = before
+        return ""
     }
 
     func forget() {
@@ -159,6 +189,9 @@ actor SpeechEngine {
         (audio, settled, open, hint) = ([], [], [], ("", ""))
     }
 
+    /// Папки и теги человека вместе со словами самой Mewshelf на этом языке.
+    private var names: String { [SpeechText.vocabulary[language] ?? "", hint.names].filter { !$0.isEmpty }.joined(separator: ", ") }
+
     private var text: String { SpeechText.clean(SpeechText.join(settled + open)) }
 
     private func listen(in language: String) throws {
@@ -166,15 +199,15 @@ actor SpeechEngine {
         tinyasr_session_free(session)
         (session, settled, open) = (nil, [], [])
         guard let new = tinyasr_session_new(model, language, nil, 0, 0, &failure, failure.count) else { throw broken }
-        tinyasr_session_set_context(new, hint.names, hint.brands, nil, Self.strength)
         (session, self.language) = (new, language)
+        tinyasr_session_set_context(new, names, hint.brands, nil, Self.strength)
     }
 
     private func whole() throws -> String {
         guard !audio.isEmpty else { return "" }
         guard let file = tinyasr_file_new(try model(for: language), language, 0, &failure, failure.count) else { throw broken }
         defer { tinyasr_file_free(file) }
-        tinyasr_file_set_context(file, hint.names, hint.brands, nil, Self.strength)
+        tinyasr_file_set_context(file, names, hint.brands, nil, Self.strength)
         // Тишина по краям: без неё теряются слова в самом начале и в самом конце.
         let edge = [Float](repeating: 0, count: Self.rate / 2)
         for part in [edge, audio, edge] { part.withUnsafeBufferPointer { tinyasr_file_push(file, $0.baseAddress, $0.count) } }
@@ -184,17 +217,20 @@ actor SpeechEngine {
         return SpeechText.clean(SpeechText.join(words))
     }
 
-    private func detect() -> String? {
+    /// Язык записи, если в нём можно быть уверенными.
+    private func detect() -> String? { guess().flatMap { $0.chance > SpeechText.doubt(from: language, to: $0.language) ? $0.language : nil } }
+
+    /// Самый похожий из языков человека. nil, если речи в записи нет.
+    private func guess() -> (language: String, chance: Float)? {
         guard spoken.count > 1, let detector else { return nil }
         var code = [CChar](repeating: 0, count: 32), chance: Float = 0
         let found = audio.withUnsafeBufferPointer { tinylid_detect(detector, $0.baseAddress, min($0.count, Self.rate * 60), spoken.joined(separator: ","), &code, code.count, &chance) }
         guard found == 1 else { return nil }
-        let new = String(decoding: code.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self)
-        return chance > SpeechText.doubt(from: language, to: new) ? new : nil
+        return (String(decoding: code.prefix { $0 != 0 }.map(UInt8.init(bitPattern:)), as: UTF8.self), chance)
     }
 
     private func model(for language: String) throws -> OpaquePointer {
-        let file = language == "zh" ? SpeechFiles.chinese : SpeechFiles.main
+        let file = SpeechFiles.model(for: language, among: spoken)
         if let ready = models[file.name] { return ready }
         guard let new = tinyasr_load_file(files.path(file).path(percentEncoded: false), files.path(SpeechFiles.pauses).path(percentEncoded: false), &failure, failure.count) else { throw broken }
         var cores: Int32 = 0, size = MemoryLayout<Int32>.size

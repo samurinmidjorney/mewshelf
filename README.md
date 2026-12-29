@@ -90,7 +90,7 @@ Mewshelf works without any model. If you want tags, descriptions and answers, pi
 - Bookmarks, screenshots and copies are kept in `~/Library/Application Support/Mewshelf`, in a plain SQLite database and ordinary files.
 - API keys are kept in the macOS Keychain.
 - Mewshelf goes online to open the pages you save, check links and talk to the model you picked. With a local model, your library stays on your Mac.
-- Dictation works on your Mac. The recording lives in memory until you finish speaking and is never saved or sent. The speech model, about 39 MB, is downloaded from GitHub the first time you use it.
+- Dictation works on your Mac. The recording lives in memory until you finish speaking and is never saved or sent. The speech model for your languages, about 40 MB for one, is downloaded from GitHub the first time you use it.
 - Locked folders are never shown to models, agents or browsers. Bookmarks you lock also leave Chrome if the two are kept in sync.
 - Locked folders use AES-256-GCM with a key derived from your password (PBKDF2-SHA512, one million rounds). The folder's name stays readable, and Mewshelf removes what it locked from its own older backups. Copies made outside Mewshelf, such as Time Machine, still hold what was there before you locked the folder.
 

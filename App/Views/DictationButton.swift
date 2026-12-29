@@ -61,13 +61,12 @@ private struct Ring: View {
 /// Перед первой диктовкой: скачать модель или разрешить микрофон. Размер окошка не меняется.
 private struct DictationQuestion: View {
     @Environment(Dictation.self) private var dictation
-    private let isForeign = SpeechText.isForeign(AppLanguage.current)
 
     var body: some View {
         VStack(alignment: .leading, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(dictation.question == .microphone ? tr("Нет доступа к микрофону") : tr("Диктовка")).font(.strong)
-                Text(details).foregroundStyle(Color.ink2).lineLimit(isForeign ? 5 : 3, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
+                Text(details).foregroundStyle(Color.ink2).lineLimit(3, reservesSpace: true).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: Space.s) {
                 if case .downloading(let part) = dictation.stage {
@@ -89,8 +88,7 @@ private struct DictationQuestion: View {
     private var details: String {
         if dictation.question == .microphone { return tr("Разреши Mewshelf микрофон в настройках системы и попробуй снова") }
         if let problem = dictation.problem { return problem }
-        let start = isForeign ? tr("Диктовка понимает английский, русский, украинский и китайский.") + " " : ""
-        return start + tr("Нужно один раз скачать модель речи, \(max(1, dictation.weight / 1_000_000)) МБ. Голос не покидает этот Mac.")
+        return tr("Нужно один раз скачать модель речи, \(max(1, dictation.weight / 1_000_000)) МБ. Голос не покидает этот Mac.")
     }
 }
 

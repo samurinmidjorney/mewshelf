@@ -3,17 +3,15 @@ import Foundation
 /// Всё о надиктованном тексте, что можно посчитать без модели и микрофона.
 nonisolated enum SpeechText {
     /// Языки, которые понимает диктовка в Mewshelf.
-    static let languages = ["en", "ru", "uk", "zh"]
-
-    /// Языка Mewshelf диктовка не знает. Об этом говорим до скачивания модели.
-    static func isForeign(_ app: String) -> Bool { !languages.contains { app.lowercased().hasPrefix($0) } }
+    /// Сербский пишем латиницей, как весь интерфейс: чат разбирает просьбы только в ней.
+    static let languages = ["en", "ru", "uk", "zh", "es", "de", "fr", "sr-Latn"]
 
     /// На каких языках человек может говорить: языки системы, раскладки клавиатуры и язык Mewshelf. Чем их меньше, тем реже русский путается с украинским.
     static func spoken(system: [String], keyboards: [String], app: String) -> [String] {
         var found: [String] = []
         for code in system + [app] + keyboards {
             let base = code.lowercased().split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map(String.init) ?? ""
-            if languages.contains(base), !found.contains(base) { found.append(base) }
+            if let known = languages.first(where: { $0.hasPrefix(base) && !base.isEmpty }), !found.contains(known) { found.append(known) }
         }
         return found.isEmpty ? ["en"] : found
     }
@@ -45,6 +43,9 @@ nonisolated enum SpeechText {
         guard let last = draft.last, let first = spoken.first else { return draft + spoken }
         return draft + (last.isWhitespace || isWide(last) || isWide(first) ? "" : " ") + spoken
     }
+
+    /// Слова Mewshelf, которые модель без подсказки слышит неверно. Проверено на записях: «fasciklu» превращалось в «fast ciklu».
+    static let vocabulary = ["sr-Latn": "fascikla, fasciklu, fascikle, fascikli, obeleživač, obeleživače", "de": "Ordner, Lesezeichen"]
 
     /// Подсказка модели: как пишутся папки, теги и названия вроде Figma. Обычные слова из заголовков только мешают, поэтому из них берём лишь имена на латинице.
     static func hint(folders: [String], tags: [String], titles: [String]) -> (names: String, brands: String) {

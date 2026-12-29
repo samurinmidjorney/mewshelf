@@ -28,7 +28,9 @@ import Testing
     @Test func picksSpokenLanguages() {
         #expect(SpeechText.spoken(system: ["ru-RU", "en-RU"], keyboards: ["en", "ru"], app: "en") == ["ru", "en"])
         #expect(SpeechText.spoken(system: ["zh-Hans-CN"], keyboards: [], app: "zh-Hans") == ["zh"])
-        #expect(SpeechText.spoken(system: ["fr-FR"], keyboards: [], app: "en") == ["en"] && SpeechText.spoken(system: ["fr"], keyboards: [], app: "de") == ["en"])
+        #expect(SpeechText.spoken(system: ["fr-FR"], keyboards: ["de"], app: "en") == ["fr", "en", "de"] && SpeechText.spoken(system: ["ja-JP"], keyboards: [], app: "") == ["en"])
+        // Кириллица или латиница в системе, пишем всё равно латиницей.
+        #expect(SpeechText.spoken(system: ["sr-RS", "sr-Latn-RS"], keyboards: ["sr"], app: "sr-Latn") == ["sr-Latn"])
     }
 
     @Test func changesCloseLanguagesCarefully() {

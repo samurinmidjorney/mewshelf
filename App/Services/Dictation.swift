@@ -148,7 +148,7 @@ final class Dictation {
         (feed, level) = (nil, 0)
     }
 
-    /// Модель занимает около 50 МБ памяти. Через три минуты без диктовки отпускаем её.
+    /// Каждая модель занимает около 50 МБ памяти. Через три минуты без диктовки отпускаем её.
     private func rest() {
         resting?.cancel()
         resting = Task { try? await Task.sleep(for: .seconds(180)); if !Task.isCancelled, !isOn { engine = nil } }

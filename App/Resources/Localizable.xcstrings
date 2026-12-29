@@ -5461,58 +5461,6 @@
         }
       }
     },
-    "Диктовка понимает английский, русский, украинский и китайский.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dictation understands English, Russian, Ukrainian and Chinese."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диктування розуміє англійську, російську, українську та китайську."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "听写支持英语、俄语、乌克兰语和中文。"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El dictado entiende inglés, ruso, ucraniano y chino."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Diktierfunktion versteht Englisch, Russisch, Ukrainisch und Chinesisch."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La dictée comprend l’anglais, le russe, l’ukrainien et le chinois."
-          }
-        },
-        "sr-Latn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diktiranje razume engleski, ruski, ukrajinski i kineski."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Диктовка понимает английский, русский, украинский и китайский."
-          }
-        }
-      }
-    },
     "Добавить": {
       "localizations": {
         "en": {
