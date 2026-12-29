@@ -1126,8 +1126,8 @@
    "Светлая тема, тёмная\nи кот 13 цветов."
   ],
   "look/text": [
-   "Press the cat and pick a color. The app speaks English, Russian, Ukrainian and Chinese.",
-   "Нажми на кота и выбери цвет. Интерфейс есть на русском, английском, украинском и китайском."
+   "Press the cat and pick a color. The app speaks English, Spanish, German, French, Serbian, Russian, Ukrainian and Chinese.",
+   "Нажми на кота и выбери цвет. Интерфейс есть на русском, английском, испанском, немецком, французском, сербском, украинском и китайском."
   ],
   "free/label": [
    "Open source",
@@ -1151,7 +1151,7 @@
   ],
   "free/3": [
    "Languages in the app",
-   "Языка интерфейса"
+   "Языков интерфейса"
   ],
   "free/button": [
    "Open on GitHub",
