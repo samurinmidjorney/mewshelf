@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "Guardar en Mewshelf"
+  },
+  "description": {
+    "message": "Guarda páginas, enlaces y citas en Mewshelf, un gestor de marcadores gratuito para Mac."
+  },
+  "saveLink": {
+    "message": "Guardar enlace en Mewshelf"
+  },
+  "saveHighlight": {
+    "message": "Guardar selección en Mewshelf"
+  },
+  "saved": {
+    "message": "Guardado"
+  },
+  "moved": {
+    "message": "Movido"
+  },
+  "known": {
+    "message": "Ya está en Mewshelf"
+  },
+  "highlighted": {
+    "message": "Selección guardada"
+  },
+  "failed": {
+    "message": "No se pudo guardar"
+  },
+  "failedHint": {
+    "message": "Mewshelf respondió con un error. Inténtalo de nuevo."
+  },
+  "slow": {
+    "message": "Mewshelf no respondió a tiempo. Inténtalo de nuevo."
+  },
+  "unsupported": {
+    "message": "Esta página no se puede guardar"
+  },
+  "unsupportedHint": {
+    "message": "Es una página del propio navegador. Abre un sitio web e inténtalo allí."
+  },
+  "closed": {
+    "message": "Mewshelf está cerrado"
+  },
+  "closedHint": {
+    "message": "Ábrelo y podrás seguir aquí mismo."
+  },
+  "open": {
+    "message": "Abrir Mewshelf"
+  },
+  "saving": {
+    "message": "Guardando…"
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "move": {
+    "message": "Mover"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "close": {
+    "message": "Cerrar"
+  },
+  "again": {
+    "message": "Reintentar"
+  },
+  "show": {
+    "message": "Mostrar"
+  },
+  "find": {
+    "message": "Buscar o crear una carpeta"
+  },
+  "noFolder": {
+    "message": "Sin carpeta"
+  },
+  "create": {
+    "message": "Crear «%»"
+  },
+  "renewed": {
+    "message": "Extensión actualizada"
+  },
+  "renewedHint": {
+    "message": "Haz clic otra vez en el icono de Mewshelf."
+  },
+  "newFolder": {
+    "message": "Nueva carpeta"
+  },
+  "quote": {
+    "message": "«%»"
+  },
+  "needed": {
+    "message": "Primero necesitas Mewshelf"
+  },
+  "neededHint": {
+    "message": "Es una app gratuita para Mac. Tus páginas se guardan en ella, en tu Mac."
+  },
+  "download": {
+    "message": "Descargar"
+  },
+  "outdated": {
+    "message": "Hay que actualizar Mewshelf"
+  },
+  "outdatedHint": {
+    "message": "Tu versión aún no conoce esta extensión. Descarga la nueva: tus marcadores se conservarán."
+  }
+}

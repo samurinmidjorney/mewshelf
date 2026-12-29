@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "Sačuvaj u Mewshelf"
+  },
+  "description": {
+    "message": "Čuva stranice, linkove i citate u Mewshelf-u, besplatnom programu za obeleživače na Mac-u."
+  },
+  "saveLink": {
+    "message": "Sačuvaj link u Mewshelf"
+  },
+  "saveHighlight": {
+    "message": "Sačuvaj izabrani tekst u Mewshelf"
+  },
+  "saved": {
+    "message": "Sačuvano"
+  },
+  "moved": {
+    "message": "Premešteno"
+  },
+  "known": {
+    "message": "Već je u Mewshelf-u"
+  },
+  "highlighted": {
+    "message": "Izabrani tekst je sačuvan"
+  },
+  "failed": {
+    "message": "Čuvanje nije uspelo"
+  },
+  "failedHint": {
+    "message": "Mewshelf je prijavio grešku. Pokušaj ponovo."
+  },
+  "slow": {
+    "message": "Mewshelf nije odgovorio na vreme. Pokušaj ponovo."
+  },
+  "unsupported": {
+    "message": "Ova stranica ne može da se sačuva"
+  },
+  "unsupportedHint": {
+    "message": "To je stranica samog pregledača. Otvori neki sajt i pokušaj tamo."
+  },
+  "closed": {
+    "message": "Mewshelf nije otvoren"
+  },
+  "closedHint": {
+    "message": "Otvori ga i možeš da nastaviš ovde."
+  },
+  "open": {
+    "message": "Otvori Mewshelf"
+  },
+  "saving": {
+    "message": "Čuvam…"
+  },
+  "save": {
+    "message": "Sačuvaj"
+  },
+  "move": {
+    "message": "Premesti"
+  },
+  "cancel": {
+    "message": "Otkaži"
+  },
+  "close": {
+    "message": "Zatvori"
+  },
+  "again": {
+    "message": "Pokušaj ponovo"
+  },
+  "show": {
+    "message": "Prikaži"
+  },
+  "find": {
+    "message": "Pronađi ili napravi fasciklu"
+  },
+  "noFolder": {
+    "message": "Bez fascikle"
+  },
+  "create": {
+    "message": "Napravi „%“"
+  },
+  "renewed": {
+    "message": "Dodatak je ažuriran"
+  },
+  "renewedHint": {
+    "message": "Klikni još jednom na ikonu Mewshelf."
+  },
+  "newFolder": {
+    "message": "Nova fascikla"
+  },
+  "quote": {
+    "message": "„%“"
+  },
+  "needed": {
+    "message": "Prvo ti treba Mewshelf"
+  },
+  "neededHint": {
+    "message": "To je besplatna aplikacija za Mac. Stranice se čuvaju u njoj, na tvom računaru."
+  },
+  "download": {
+    "message": "Preuzmi"
+  },
+  "outdated": {
+    "message": "Mewshelf treba ažurirati"
+  },
+  "outdatedHint": {
+    "message": "Tvoja verzija još ne poznaje ovaj dodatak. Preuzmi novu, obeleživači ostaju."
+  }
+}

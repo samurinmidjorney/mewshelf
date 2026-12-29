@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "Enregistrer dans Mewshelf"
+  },
+  "description": {
+    "message": "Enregistre pages, liens et citations dans Mewshelf, un gestionnaire de signets gratuit pour Mac."
+  },
+  "saveLink": {
+    "message": "Enregistrer le lien dans Mewshelf"
+  },
+  "saveHighlight": {
+    "message": "Enregistrer la sélection dans Mewshelf"
+  },
+  "saved": {
+    "message": "Enregistré"
+  },
+  "moved": {
+    "message": "Déplacé"
+  },
+  "known": {
+    "message": "Déjà dans Mewshelf"
+  },
+  "highlighted": {
+    "message": "Sélection enregistrée"
+  },
+  "failed": {
+    "message": "Échec de l’enregistrement"
+  },
+  "failedHint": {
+    "message": "Mewshelf a renvoyé une erreur. Réessaie."
+  },
+  "slow": {
+    "message": "Mewshelf n’a pas répondu à temps. Réessaie."
+  },
+  "unsupported": {
+    "message": "Impossible d’enregistrer cette page"
+  },
+  "unsupportedHint": {
+    "message": "Elle appartient au navigateur lui-même. Ouvre un site et réessaie là-bas."
+  },
+  "closed": {
+    "message": "Mewshelf n’est pas ouvert"
+  },
+  "closedHint": {
+    "message": "Ouvre-le et tu pourras continuer ici même."
+  },
+  "open": {
+    "message": "Ouvrir Mewshelf"
+  },
+  "saving": {
+    "message": "Enregistrement…"
+  },
+  "save": {
+    "message": "Enregistrer"
+  },
+  "move": {
+    "message": "Déplacer"
+  },
+  "cancel": {
+    "message": "Annuler"
+  },
+  "close": {
+    "message": "Fermer"
+  },
+  "again": {
+    "message": "Réessayer"
+  },
+  "show": {
+    "message": "Afficher"
+  },
+  "find": {
+    "message": "Trouver ou créer un dossier"
+  },
+  "noFolder": {
+    "message": "Sans dossier"
+  },
+  "create": {
+    "message": "Créer « % »"
+  },
+  "renewed": {
+    "message": "Extension mise à jour"
+  },
+  "renewedHint": {
+    "message": "Clique encore une fois sur l’icône Mewshelf."
+  },
+  "newFolder": {
+    "message": "Nouveau dossier"
+  },
+  "quote": {
+    "message": "« % »"
+  },
+  "needed": {
+    "message": "Il te faut d’abord Mewshelf"
+  },
+  "neededHint": {
+    "message": "C’est une app gratuite pour Mac. Tes pages y sont conservées, sur ton ordinateur."
+  },
+  "download": {
+    "message": "Télécharger"
+  },
+  "outdated": {
+    "message": "Mewshelf doit être mis à jour"
+  },
+  "outdatedHint": {
+    "message": "Ta version ne connaît pas encore cette extension. Télécharge la nouvelle, tes signets seront conservés."
+  }
+}

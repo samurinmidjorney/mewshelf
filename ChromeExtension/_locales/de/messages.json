@@ -1,0 +1,107 @@
+{
+  "name": {
+    "message": "In Mewshelf speichern"
+  },
+  "description": {
+    "message": "Speichert Seiten, Links und Zitate in Mewshelf, einer kostenlosen Lesezeichenverwaltung für den Mac."
+  },
+  "saveLink": {
+    "message": "Link in Mewshelf speichern"
+  },
+  "saveHighlight": {
+    "message": "Auswahl in Mewshelf speichern"
+  },
+  "saved": {
+    "message": "Gespeichert"
+  },
+  "moved": {
+    "message": "Verschoben"
+  },
+  "known": {
+    "message": "Schon in Mewshelf"
+  },
+  "highlighted": {
+    "message": "Auswahl gespeichert"
+  },
+  "failed": {
+    "message": "Speichern nicht möglich"
+  },
+  "failedHint": {
+    "message": "Mewshelf hat einen Fehler gemeldet. Versuch es noch einmal."
+  },
+  "slow": {
+    "message": "Mewshelf hat nicht rechtzeitig geantwortet. Versuch es noch einmal."
+  },
+  "unsupported": {
+    "message": "Diese Seite lässt sich nicht speichern"
+  },
+  "unsupportedHint": {
+    "message": "Sie gehört zum Browser selbst. Öffne eine Website und versuch es dort."
+  },
+  "closed": {
+    "message": "Mewshelf ist nicht geöffnet"
+  },
+  "closedHint": {
+    "message": "Öffne es, dann geht es gleich hier weiter."
+  },
+  "open": {
+    "message": "Mewshelf öffnen"
+  },
+  "saving": {
+    "message": "Wird gespeichert …"
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "move": {
+    "message": "Verschieben"
+  },
+  "cancel": {
+    "message": "Abbrechen"
+  },
+  "close": {
+    "message": "Schließen"
+  },
+  "again": {
+    "message": "Noch einmal"
+  },
+  "show": {
+    "message": "Anzeigen"
+  },
+  "find": {
+    "message": "Ordner suchen oder erstellen"
+  },
+  "noFolder": {
+    "message": "Ohne Ordner"
+  },
+  "create": {
+    "message": "„%“ erstellen"
+  },
+  "renewed": {
+    "message": "Erweiterung aktualisiert"
+  },
+  "renewedHint": {
+    "message": "Klick noch einmal auf das Mewshelf-Symbol."
+  },
+  "newFolder": {
+    "message": "Neuer Ordner"
+  },
+  "quote": {
+    "message": "„%“"
+  },
+  "needed": {
+    "message": "Zuerst brauchst du Mewshelf"
+  },
+  "neededHint": {
+    "message": "Das ist eine kostenlose App für den Mac. Deine Seiten bleiben dort, auf deinem Computer."
+  },
+  "download": {
+    "message": "Laden"
+  },
+  "outdated": {
+    "message": "Mewshelf braucht ein Update"
+  },
+  "outdatedHint": {
+    "message": "Deine Version kennt diese Erweiterung noch nicht. Lade die neue, deine Lesezeichen bleiben erhalten."
+  }
+}
