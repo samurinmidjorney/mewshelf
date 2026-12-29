@@ -18,7 +18,7 @@ nonisolated func trStored(_ text: String) -> String {
 }
 
 enum AppLanguage {
-    static let all = [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), ("zh-Hans", "简体中文")]
+    static let all = [("ru", "Русский"), ("en", "English"), ("uk", "Українська"), ("zh-Hans", "简体中文"), ("es", "Español"), ("de", "Deutsch"), ("fr", "Français"), ("sr-Latn", "Srpski")]
     static var current: String { Bundle.main.preferredLocalizations.first ?? "en" }
 
     /// Язык разговора: последний вопрос, по которому он ясен. По слову вроде «UI» язык не понять, тогда смотрим на вопросы раньше.
@@ -28,18 +28,28 @@ enum AppLanguage {
             if isLatin, question.split(whereSeparator: \.isWhitespace).count < 3 { continue }
             // «Перемести папку Icons в Home»: названия на латинице сбивают с толку. Русский от украинского отличают буквы.
             if let cyrillic = cyrillic(question) { return cyrillic }
+            // На языке, которого в Mewshelf нет, готовых фраз тоже нет: берём английские.
+            let free = NLLanguageRecognizer()
+            free.processString(question)
+            if isLatin, let (other, chance) = free.languageHypotheses(withMaximum: 1).first, chance > 0.7, code(other) == nil { return "en" }
             let recognizer = NLLanguageRecognizer()
-            recognizer.languageConstraints = [.russian, .ukrainian, .english, .simplifiedChinese]
+            recognizer.languageConstraints = [.russian, .ukrainian, .english, .simplifiedChinese, .spanish, .german, .french, .croatian]
             recognizer.processString(question)
-            if let found = recognizer.dominantLanguage?.rawValue, all.contains(where: { $0.0 == found }) { return found }
+            if let found = recognizer.dominantLanguage.flatMap(code) { return found }
         }
         return current
+    }
+
+    /// Сербского macOS не знает и принимает его за хорватский.
+    private static func code(_ language: NLLanguage) -> String? {
+        language == .croatian ? "sr-Latn" : all.first { $0.0 == language.rawValue }?.0
     }
 
     private static func cyrillic(_ text: String) -> String? {
         let words = text.lowercased().split { !$0.isLetter }.filter { $0.unicodeScalars.allSatisfy { (0x400...0x52F).contains($0.value) } }
         guard words.count > 1 else { return nil }
         if words.contains(where: { $0.contains { "іїєґ".contains($0) } }) { return "uk" }
+        if words.contains(where: { $0.contains { "ђјљњћџ".contains($0) } }) { return "sr-Latn" }
         if words.contains(where: { $0.contains { "ыэъё".contains($0) } }) { return "ru" }
         // Просьбы короткие, и распознавание ошибается: «Перемести папку» оно считает украинским. Узнаём их по глаголу.
         func has(_ stems: [String]) -> Bool { words.contains { w in stems.contains { w.hasPrefix($0) } } }
@@ -54,7 +64,8 @@ enum AppLanguage {
     /// Как назвать модели язык ответа. Вопрос может быть и на языке, которого в Mewshelf нет.
     static func forAnswer(to questions: [String]) -> String {
         let last = questions.last ?? "", language = spoken(in: questions)
-        guard language == "en", last.split(whereSeparator: \.isWhitespace).count > 2, NLLanguageRecognizer.dominantLanguage(for: last) != .english else { return name(language) }
+        if language == "sr-Latn", last.unicodeScalars.contains(where: { (0x400...0x52F).contains($0.value) }) { return "Serbian (Cyrillic script)" }
+        guard !["ru", "uk", "zh-Hans"].contains(language), last.split(whereSeparator: \.isWhitespace).count > 2, let asked = NLLanguageRecognizer.dominantLanguage(for: last), code(asked) != language else { return name(language) }
         return "the language of the question"
     }
 
@@ -65,6 +76,10 @@ enum AppLanguage {
         case "ru": "Russian"
         case "uk": "Ukrainian"
         case "zh-Hans": "Simplified Chinese"
+        case "es": "Spanish"
+        case "de": "German"
+        case "fr": "French"
+        case "sr-Latn": "Serbian (Latin script)"
         default: "English"
         }
     }

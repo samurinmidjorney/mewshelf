@@ -8,7 +8,7 @@ settings:
     SWIFT_VERSION: "6.0"
     SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
     SWIFT_APPROACHABLE_CONCURRENCY: YES
-    MARKETING_VERSION: "0.9.4"
+    MARKETING_VERSION: "0.9.5"
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "-"
@@ -33,7 +33,7 @@ targets:
         CFBundleDisplayName: Mewshelf
         CFBundleName: Mewshelf
         CFBundleDevelopmentRegion: en
-        CFBundleLocalizations: [en, ru, uk, zh-Hans]
+        CFBundleLocalizations: [en, ru, uk, zh-Hans, es, de, fr, sr-Latn]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)

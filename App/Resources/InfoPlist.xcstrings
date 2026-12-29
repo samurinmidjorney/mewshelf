@@ -26,6 +26,30 @@
             "state": "translated",
             "value": "Mewshelf"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
         }
       }
     },
@@ -50,6 +74,30 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf"
+          }
+        },
+        "sr-Latn": {
           "stringUnit": {
             "state": "translated",
             "value": "Mewshelf"
@@ -81,6 +129,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mewshelf 在这台 Mac 上把语音转成文字。录音不会保存，也不会发送。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf convierte tu voz en texto en este Mac. La grabación nunca se guarda ni se envía."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf wandelt deine Sprache auf diesem Mac in Text um. Die Aufnahme wird nie gespeichert oder gesendet."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf transforme ta voix en texte sur ce Mac. L’enregistrement n’est jamais conservé ni envoyé."
+          }
+        },
+        "sr-Latn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mewshelf pretvara tvoj govor u tekst na ovom Mac računaru. Snimak se nikad ne čuva i ne šalje."
           }
         }
       }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Сверяет тексты в коде с Localizable.xcstrings: у каждого должен быть перевод на все языки. С ключом --keys печатает список."""
 import glob, json, re, sys
-LANGS = ["en", "ru", "uk", "zh-Hans"]
+LANGS = ["en", "ru", "uk", "zh-Hans", "es", "de", "fr", "sr-Latn"]
 keys = set()
 for path in glob.glob("build/Build/Intermediates.noindex/Mewshelf.build/Debug/Mewshelf.build/**/*.stringsdata", recursive=True):
     for table in json.load(open(path)).get("tables", {}).values():

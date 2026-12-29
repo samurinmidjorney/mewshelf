@@ -20,6 +20,10 @@
 		<string>ru</string>
 		<string>uk</string>
 		<string>zh-Hans</string>
+		<string>es</string>
+		<string>de</string>
+		<string>fr</string>
+		<string>sr-Latn</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>Mewshelf</string>

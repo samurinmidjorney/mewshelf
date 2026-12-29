@@ -49,7 +49,7 @@
 - Two way sync with Chrome bookmarks. Safari bookmarks and the Reading List are read every five minutes.
 - Locked folders: links, page text and screenshots are encrypted with a password only you know. It can't be reset, and after five wrong passwords in a row the folder deletes itself with everything in it.
 - An MCP server, so Claude, Codex and other agents can search your bookmarks.
-- Light and dark themes. English, Українська, 简体中文, Русский.
+- Light and dark themes. English, Español, Deutsch, Français, Srpski, Українська, 简体中文, Русский.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/chat-dark.png">

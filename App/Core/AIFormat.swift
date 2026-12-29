@@ -203,12 +203,15 @@ enum AIFormat {
     """ }
 
     private static func example(_ language: String) -> String {
-        [AppLanguage.name("ru"): "Создай папку Рецепты с подпапками", AppLanguage.name("uk"): "Створи папку Рецепти з підпапками", AppLanguage.name("zh-Hans"): "创建食谱文件夹和子文件夹"][language] ?? "Create a Recipes folder with subfolders"
+        [AppLanguage.name("ru"): "Создай папку Рецепты с подпапками", AppLanguage.name("uk"): "Створи папку Рецепти з підпапками", AppLanguage.name("zh-Hans"): "创建食谱文件夹和子文件夹",
+         AppLanguage.name("es"): "Crea una carpeta Recetas con subcarpetas", AppLanguage.name("de"): "Erstelle einen Ordner Rezepte mit Unterordnern",
+         AppLanguage.name("fr"): "Crée un dossier Recettes avec des sous-dossiers", AppLanguage.name("sr-Latn"): "Napravi fasciklu Recepti sa podfasciklama"][language] ?? "Create a Recipes folder with subfolders"
     }
 
     /// «Ты» и «ти» есть не во всех языках: в английский ответ модель вставляла лишнее «ty».
     private static func manner(_ language: String) -> String {
-        [AppLanguage.name("ru"): " Address the person informally, as ты.", AppLanguage.name("uk"): " Address the person informally, as ти."][language] ?? ""
+        [AppLanguage.name("ru"): " Address the person informally, as ты.", AppLanguage.name("uk"): " Address the person informally, as ти.", AppLanguage.name("es"): " Address the person informally, as tú.",
+         AppLanguage.name("de"): " Address the person informally, as du.", AppLanguage.name("fr"): " Address the person informally, as tu.", AppLanguage.name("sr-Latn"): " Address the person informally, as ti."][language] ?? ""
     }
 
     static func mergePrompt(language: String) -> String { """

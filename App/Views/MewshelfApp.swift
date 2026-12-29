@@ -444,6 +444,7 @@ private struct ChromeQuestion: ViewModifier {
     }
 }
 
+/// «Отмена» в диалогах своя: системную macOS не переводит на сербский.
 private struct FolderRemoval: ViewModifier {
     @Environment(Library.self) private var library
     @Environment(AppState.self) private var state
@@ -455,6 +456,7 @@ private struct FolderRemoval: ViewModifier {
                 if !folder.isLocked { library.deleteFolder(folder.id) }
                 else if library.destroy(folder.id) { library.show(tr("Папка «\(folder.name)» удалена вместе со ссылками")) }
             }
+            Button("Отмена", role: .cancel) {}
         } message: { Text($0.isLocked ? "Папка закрыта паролем, поэтому ссылки из неё удалятся навсегда. Отменить это или достать их из резервной копии Mewshelf нельзя." : $0.isSmart ? "Закладки, которые в ней видны, останутся на своих местах." : "Подпапки тоже удалятся. Закладки останутся в других своих папках или в разделе «Без папки».") }
     }
 }
@@ -466,6 +468,7 @@ private struct LockRemoval: ViewModifier {
         content
         .confirmationDialog("Убрать пароль с папки «\(state.folderToUnlock?.name ?? "")»?", isPresented: Binding { state.folderToUnlock != nil } set: { if !$0 { state.folderToUnlock = nil } }, presenting: state.folderToUnlock) { folder in
             Button("Убрать пароль") { Task { await library.removeLock(folder.id) } }
+            Button("Отмена", role: .cancel) {}
         } message: { _ in Text("Закладки снова станут обычными: появятся в списках и поиске, их увидят модели и браузер, если они подключены.") }
     }
 }

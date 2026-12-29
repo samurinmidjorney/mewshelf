@@ -49,6 +49,7 @@ struct HistoryPane: View {
         }
         .confirmationDialog("Удалить всю историю чата?", isPresented: $isClearing) {
             Button("Удалить историю", role: .destructive) { assistant.delete(all.map(\.id)) }
+            Button("Отмена", role: .cancel) {}
         } message: { Text("Закладки останутся на месте.") }
     }
 }

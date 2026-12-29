@@ -11,13 +11,18 @@ enum ChatKind: String, CaseIterable {
     /// Папки можно заводить и в пустой библиотеке.
     var needsBookmarks: Bool { ![.createFolders, .renameFolder, .moveFolder, .deleteFolder, .saveLink].contains(self) }
 
-    private static let asks = #"^\W*(как|какие|какая|какой|какое|каких|сколько|что|чем|где|когда|почему|зачем|кто|як|які|яка|який|яке|скільки|що|де|коли|чому|хто|how|what|which|where|when|why|who)(?!\p{L})|^\W*(怎么|如何|什么|哪|多少|为什么)"#
-    private static let shows = #"^\W*(покажи|найди|перечисли|знайди|показати|show|find|list)(?!\p{L})|^\W*(显示|查找|列出)"#
+    private static let asks = #"^\W*(как|какие|какая|какой|какое|каких|сколько|что|чем|где|когда|почему|зачем|кто|як|які|яка|який|яке|скільки|що|де|коли|чому|хто|how|what|which|where|when|why|who"#
+        + #"|c[oó]mo|qu[eé]|cu[aá]l(?:es)?|cu[aá]nt[oa]s?|d[oó]nde|cu[aá]ndo|por qu[eé]|qui[eé]n(?:es)?|wie|wieviele?|was|welche[nrsm]?|wo|wann|warum|wieso|wer|womit|comment|quoi|quels?|quelles?|combien|où|quand|pourquoi|qui"#
+        + #"|kako|[šs]ta|[šs]to|koj[aei]|koliko|gde|kada?|za[šs]to|ko|[čc]ime)(?!\p{L})|^\W*qu['’]|^\W*(怎么|如何|什么|哪|多少|为什么)"#
+    private static let shows = #"^\W*(покажи|найди|перечисли|знайди|показати|show|find|list"#
+        + #"|mu[eé]stra(?:me)?|ens[eé]ña(?:me)?|b[uú]sca(?:me)?|encuentra|lista|zeige?|such|suche|finde|liste|montre(?:-moi)?|affiche|trouve(?:-moi)?|cherche|prika[žz]i|poka[žz]i|na[đd]i|nadji|prona[đd]i|izlistaj)(?!\p{L})|^\W*(显示|查找|列出)"#
 
-    private static let opens = #"откр[оы]|запусти|відкр|\bopen|\blaunch|打开|開啟"#
-    private static let copies = #"копир|копию|копіюй|копію|буфер|\bcop(?:y|ies)|clipboard|复制|拷贝|剪贴板"#
+    private static let opens = #"откр[оы]|запусти|відкр|\bopen|\blaunch|打开|開啟|\b[aá]br(?:e|ir|a)(?:me)?(?:l[oa]s?)?\b|\blanza|\böffne|\bstarte(?!d)|\bouvr|\botvori|\bpokreni"#
+    private static let copies = #"копир|копию|копіюй|копію|буфер|\bcop(?:y|ies)|clipboard|复制|拷贝|剪贴板|\bc[oó]pi(?:a|e|er|ar|ez)(?:me)?(?:l[oa]s?)?\b|portapapeles|\bkopier|zwischenablage|presse-papiers|kopiraj"#
 
-    private static let contents = #"(?<!\p{L})(вс[её]|усе|усі|всі|закладк\p{L}*|стат[ьеє]\p{L}*|ссылк\p{L}*|посилан\p{L}*|сайт\p{L}*|страниц\p{L}*|сторінк\p{L}*|all|everything|bookmarks?|articles?|links?|sites?|pages?)(?!\p{L})(?!\s+(пап|folder))|书签|所有|全部|网站|文章|链接"#
+    private static let contents = #"(?<!\p{L})(вс[её]|усе|усі|всі|закладк\p{L}*|стат[ьеє]\p{L}*|ссылк\p{L}*|посилан\p{L}*|сайт\p{L}*|страниц\p{L}*|сторінк\p{L}*|all|everything|bookmarks?|articles?|links?|sites?|pages?"#
+        + #"|todo (?:lo|sobre|de)|tod[oa]s l[oa]s|marcador(?:es)?|art[ií]culos?|enlaces?|sitios?|p[aá]ginas?|alles?|lesezeichen|artikel|seiten?|webseiten?|tout|tous|toutes|signets?|liens?|sve|svi|obele[žz]iva[čc]\p{L}*|[čc]lan(?:ak|k)\p{L}*|link(?:ov)?[ei]|sajt\p{L}*|stranic\p{L}*)"#
+        + #"(?!\p{L})(?!\s+(?:les\s+|mes\s+|meine\s+|moje\s+)?(пап|folder|carpet|ordner|dossier|fascikl))|书签|所有|全部|网站|文章|链接"#
 
     /// Небольшая модель путает «как удалить папку?» с просьбой удалить. Такие вопросы узнаём сами.
     func settled(in question: String) -> ChatKind {
@@ -41,8 +46,15 @@ enum ChatText {
         return no.contains(words) ? false : nil
     }
     private static let yes: Set<String> = ["a", "а", "да", "ага", "угу", "давай", "да давай", "ок", "окей", "хорошо", "ладно", "подтверждаю", "согласен", "согласна", "создай", "создавай", "удаляй", "удали", "делай", "сделай", "да создай", "да удали", "да удаляй", "да сделай", "всё верно", "верно", "можно",
-        "так", "добре", "гаразд", "згода", "підтверджую", "створи", "видали", "роби", "зроби", "так створи", "так видали", "yes", "y", "yep", "yeah", "ok", "okay", "sure", "do it", "go ahead", "confirm", "yes please", "create", "delete", "是", "是的", "好", "好的", "可以", "行", "确认", "对", "创建", "删除"]
-    private static let no: Set<String> = ["b", "в", "б", "нет", "не", "не надо", "не нужно", "нет не надо", "отмена", "отмени", "стоп", "ні", "не треба", "не потрібно", "скасуй", "скасувати", "no", "nope", "cancel", "stop", "don't", "don’t", "no thanks", "不", "不要", "不用", "不是", "取消", "算了"]
+        "так", "добре", "гаразд", "згода", "підтверджую", "створи", "видали", "роби", "зроби", "так створи", "так видали", "yes", "y", "yep", "yeah", "ok", "okay", "sure", "do it", "go ahead", "confirm", "yes please", "create", "delete",
+        "sí", "si", "vale", "claro", "dale", "de acuerdo", "confirmo", "adelante", "hazlo", "correcto", "crea", "créala", "créalas", "borra", "bórrala", "bórralo", "elimina", "elimínala", "elimínalo", "sí por favor", "sí claro", "sí crea", "sí borra", "sí elimina", "sí hazlo",
+        "ja", "klar", "gerne", "gern", "einverstanden", "genau", "richtig", "in ordnung", "bestätigen", "ich bestätige", "mach", "mach das", "mach es", "erstellen", "erstelle", "anlegen", "löschen", "lösche", "ja bitte", "ja klar", "ja gerne", "ja mach", "ja mach das", "ja erstellen", "ja löschen",
+        "oui", "ouais", "d'accord", "d’accord", "vas y", "bien sûr", "exact", "parfait", "c'est bon", "c’est bon", "je confirme", "crée", "créer", "crée le", "supprime", "supprimer", "supprime le", "fais le", "oui merci", "oui vas y", "oui crée", "oui supprime", "oui s'il te plaît", "oui s’il te plaît",
+        "da", "važi", "vazi", "može", "moze", "u redu", "dobro", "naravno", "tačno", "slažem se", "potvrđujem", "potvrdi", "napravi", "kreiraj", "obriši", "obrisi", "izbriši", "uradi", "hajde", "da molim", "da napravi", "da kreiraj", "da obriši", "da izbriši", "da uradi",
+        "是", "是的", "好", "好的", "可以", "行", "确认", "对", "创建", "删除"]
+    private static let no: Set<String> = ["b", "в", "б", "нет", "не", "не надо", "не нужно", "нет не надо", "отмена", "отмени", "стоп", "ні", "не треба", "не потрібно", "скасуй", "скасувати", "no", "nope", "cancel", "stop", "don't", "don’t", "no thanks",
+        "no gracias", "cancela", "cancelar", "mejor no", "déjalo", "no hace falta", "nein", "nee", "nicht", "nein danke", "abbrechen", "abbruch", "stopp", "lass es", "lieber nicht", "nicht nötig", "non", "non merci", "annule", "annuler", "arrête", "laisse", "laisse tomber", "pas besoin",
+        "ne", "nemoj", "ne treba", "ne hvala", "otkaži", "otkazi", "otkazati", "nije potrebno", "ne želim", "stani", "prekini", "不", "不要", "不用", "不是", "取消", "算了"]
 
     /// Адреса из сообщения в том же порядке.
     static func links(_ text: String) -> [String] {
@@ -52,7 +64,11 @@ enum ChatText {
         return found.compactMap(URLTools.normalize).filter { seen.insert(URLTools.key($0)).inserted }
     }
 
-    private static let filler = #"(?<!\p{L})(создай|создать|создавай|сделай|сделать|добавь|добавить|заведи|завести|можешь|можно|мне|нужна|нужны|нужно|хочу|пожалуйста|плиз|ещ[её]|один|одну|нов\p{L}*|пап\p{L}*|подпап\p{L}*|с|и|для|в|створи|створити|зроби|додай|можеш|будь|ласка|мені|потрібн\p{L}*|з|та|create|make|add|can|could|you|please|me|i|want|need|a|an|the|some|new|folders?|subfolders?|with|and|for)(?!\p{L})|创建|新建|建立|建|一个|个|新|子|文件夹|请|帮我|我|的|带"#
+    private static let filler = #"(?<!\p{L})(создай|создать|создавай|сделай|сделать|добавь|добавить|заведи|завести|можешь|можно|мне|нужна|нужны|нужно|хочу|пожалуйста|плиз|ещ[её]|один|одну|нов\p{L}*|пап\p{L}*|подпап\p{L}*|с|и|для|в|створи|створити|зроби|додай|можеш|будь|ласка|мені|потрібн\p{L}*|з|та|create|make|add|can|could|you|please|me|i|want|need|a|an|the|some|new|folders?|subfolders?|with|and|for"#
+        + #"|cr[eé]a(?:r|me)?|haz(?:me)?|hacer|añad[ei]r?|agregar?|puedes|podrías|por|favor|quiero|necesito|un[ao]?|nuev[oa]s?|carpetas?|subcarpetas?|con|y|para|otr[oa]"#
+        + #"|erstellen?|anlegen|lege?|machen?|füge|hinzu|kannst|könntest|du|bitte|mir|ich|will|möchte|brauche|eine?[nrsm]?|neue?[nrsm]?|ordnern?|unterordnern?|mit|und|für|noch"#
+        + #"|crée[rz]?|fais|faire|ajoute[rz]?|peux|pourrais|tu|s['’]il|te|plaît|plait|moi|je|veux|voudrais|besoin|de|une|des|nouve(?:au|l|lle)|dossiers?|sous-dossiers?|avec|et|pour|encore|autre"#
+        + #"|napravi(?:ti)?|kreiraj|kreirati|doda(?:j|ti)|mo[žz]e[šs]|molim|mi|[žz]elim|treba|ho[ćc]u|jedn[uo]|nov[uoeia]|fascikl\p{L}*|podfascikl\p{L}*|sa|s|i|za|jo[šs])(?!\p{L})|创建|新建|建立|建|一个|个|新|子|文件夹|请|帮我|我|的|带"#
     /// Есть ли в просьбе хоть что-то, кроме самой просьбы: на «создай папку» модель придумала бы папку «Создай».
     static func namesSomething(_ text: String) -> Bool {
         text.replacingOccurrences(of: filler, with: " ", options: [.regularExpression, .caseInsensitive]).contains { $0.isLetter || $0.isNumber }
@@ -61,12 +77,12 @@ enum ChatText {
     /// Новое название из просьбы. Когда его не назвали, модель повторяет саму просьбу или «по-другому».
     static func newName(_ name: String?, in question: String) -> String? {
         guard let name, name.count * 10 < question.count * 8 || question.count < 10 else { return nil }
-        return name.range(of: #"^(по[- ]?(другому|новому|інш\p{L}*)|иначе|інакше|нов\p{L}+ назв\p{L}*|другое|інша|something else|differently|another name|new name|别的|其他名字|新名称)$"#, options: [.regularExpression, .caseInsensitive]) == nil ? name : nil
+        return name.range(of: #"^(по[- ]?(другому|новому|інш\p{L}*)|иначе|інакше|нов\p{L}+ назв\p{L}*|другое|інша|something else|differently|another name|new name|de otra (?:forma|manera)|otro nombre|(?:un )?nuevo nombre|anders|ander(?:er|en) name\p{L}*|(?:ein )?neuer name|autrement|différemment|(?:un )?autre nom|(?:un )?nouveau nom|druga[čc]ije|drugo ime|novo ime|别的|其他名字|新名称)$"#, options: [.regularExpression, .caseInsensitive]) == nil ? name : nil
     }
 
-    static func cancels(_ text: String) -> Bool { text.range(of: #"(?<!\p{L})(убер|убра|отмен|сним|удал|прибер|скасу|видал|remove|cancel|delete|clear)|取消|删除"#, options: [.regularExpression, .caseInsensitive]) != nil }
-    static func mentionsFolder(_ text: String) -> Bool { text.range(of: #"пап(к|ок|ц)|folder|夹"#, options: [.regularExpression, .caseInsensitive]) != nil }
-    static func mentionsTag(_ text: String) -> Bool { text.range(of: #"т[еэ]г|\btag|标签"#, options: [.regularExpression, .caseInsensitive]) != nil }
+    static func cancels(_ text: String) -> Bool { text.range(of: #"(?<!\p{L})(убер|убра|отмен|сним|удал|прибер|скасу|видал|remove|cancel|delete|clear|quita|elimina|borra|anula|entfern|lösch|abbrech|storn|supprim|enl[eè]v|annul|retir|effac|ukloni|obri[šs]|izbri[šs]|otka[žz]|poni[šs]t|skini)|取消|删除"#, options: [.regularExpression, .caseInsensitive]) != nil }
+    static func mentionsFolder(_ text: String) -> Bool { text.range(of: #"пап(к|ок|ц)|folder|夹|carpeta|\bordner|dossier|fascikl"#, options: [.regularExpression, .caseInsensitive]) != nil }
+    static func mentionsTag(_ text: String) -> Bool { text.range(of: #"т[еэ]г|\btag|标签|etiquet|\boznak"#, options: [.regularExpression, .caseInsensitive]) != nil }
 
     /// Самое нужное из длинной страницы: начало и куски, в которых есть слова вопроса.
     static func excerpt(_ text: String, words: [String], limit: Int) -> String {

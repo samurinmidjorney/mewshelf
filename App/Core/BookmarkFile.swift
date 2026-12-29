@@ -18,6 +18,10 @@ enum BookmarkFile {
         "панель закладок", "закладки", "другие закладки", "мобильные закладки", "избранное", "unsorted", "bookmarks menu",
         "bookmarks toolbar", "favourites", "інші закладки", "закладки на мобільному", "обране",
         "书签栏", "书签", "其他书签", "移动设备书签", "收藏夹栏", "收藏夹", "个人收藏",
+        "barra de marcadores", "marcadores", "otros marcadores", "marcadores móviles", "marcadores del móvil", "barra de herramientas de marcadores", "menú de marcadores", "barra de favoritos", "otros favoritos", "favoritos",
+        "lesezeichenleiste", "lesezeichen", "weitere lesezeichen", "andere lesezeichen", "mobile lesezeichen", "lesezeichen-symbolleiste", "lesezeichen-menü", "favoritenleiste", "weitere favoriten", "favoriten",
+        "barre de favoris", "favoris", "autres favoris", "favoris sur mobile", "favoris mobiles", "signets", "barre personnelle", "marque-pages", "menu des marque-pages", "autres marque-pages", "barre des favoris",
+        "traka sa obeleživačima", "obeleživači", "drugi obeleživači", "mobilni obeleživači", "трака са обележивачима", "обележивачи", "други обележивачи", "мобилни обележивачи",
     ]
 
     private static let ownMark = "<!-- Mewshelf -->"

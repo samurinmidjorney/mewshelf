@@ -255,6 +255,7 @@ struct SettingsView: View {
         .frame(width: 560)
         .confirmationDialog("Вернуть закладки к этой копии?", isPresented: Binding { chosen != nil } set: { if !$0 { chosen = nil } }, presenting: chosen) { backup in
             Button("Восстановить") { library.restore(backup); backups = library.store.listBackups() }
+            Button("Отмена", role: .cancel) {}
         } message: { Text("В копии от \($0.date.formatted(date: .long, time: .shortened)) закладок: \($0.count). То, что есть сейчас, тоже сохранится отдельной копией.") }
     }
 

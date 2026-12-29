@@ -21,11 +21,15 @@ enum SearchTools {
         query.lowercased().replacingOccurrences(of: "ё", with: "е").split(whereSeparator: \.isWhitespace).map { stem(String($0)) }
     }
 
-    private static let common = "^(сохран|добав|збер|дода|закладк|прошл|последн|минул|останн|как(ой|ая|ие|ую|ое|их)?$|что$|был|есть$|меня$|мо[йияю]|все|всё|всі|мен[іе]$|як(ий|а|і|у|их)?$|щось$|було$|були$|покаж|найди|знайд|сколько|скільки|спис|что-|save|add|bookmark|last$|past$|this$|what|which|have$|had$|were$|was$|did$|with$|from$|that$|about$|show|find|list|many$|much$|there$|the$|and$|any|during$)"
+    private static let common = "^(сохран|добав|збер|дода|закладк|прошл|последн|минул|останн|как(ой|ая|ие|ую|ое|их)?$|что$|был|есть$|меня$|мо[йияю]|все|всё|всі|мен[іе]$|як(ий|а|і|у|их)?$|щось$|було$|були$|покаж|найди|знайд|сколько|скільки|спис|что-|save|add|bookmark|last$|past$|this$|what|which|have$|had$|were$|was$|did$|with$|from$|that$|about$|show|find|list|many$|much$|there$|the$|and$|any|during$"
+        + "|guard(é|e|a|ado|ada|ados|adas|ar|aste)$|añad|agreg(ué|a|ado|ar)|marcador|pasad[oa]|últim|qué$|cuál|cuánt|teng[oa]$|tiene|había$|está|estos$|estas$|este$|esta$|sobre$|tod[oa]s?$|muestr|muéstr|enséña|enseña|busca|encuentr|para$|desde$|durante$|cómo$|como$|algo$|algun|algún"
+        + "|gespeicher|speicher|hinzugef|lesezeichen|letzte|vergangen|welche|habe$|hast$|hatte|wurde|waren$|sind$|mein(e[nrsm]?)?$|alles?$|über$|diese|zeig|suche?$|viele$|gibt$|etwas$|noch$|eine[nrsm]?$|nach$|auch$|während$|seit$"
+        + "|enregistr|sauvegard|ajout|signet|favoris$|derni[eè]r|passée?s?$|quel|quoi$|combien$|avec$|sont$|était|tous$|tout$|toute|cette$|dans$|pour$|montre|trouve|cherche|depuis$|pendant$|propos$|concernant$|est-ce$|(ai|as|avons|avez|ont|puis|peux)-(je|tu|nous|vous|ils|elles)$"
+        + "|sa[čc]uva|snimi|doda[otln]|obele[žz]iva[čc]|pro[šs]l|poslednj|zadnj|koj[aei]$|kojih$|koliko$|imam$|moj[aeiu]$|mojih$|bil[aeio]$|sve$|prika[žz]i|poka[žz]i|na[đd]i$|nadji$|prona[đd]|spisak$|[šs]ta$|ne[šs]to$|ovog$|tokom$|kako$|jesam$)"
 
     /// Слова самой темы: без «что», «сохранил» и без слов о времени. «Что я сохранил вчера про шрифты?» → «шрифт».
     static func topic(_ question: String) -> [String] {
-        question.replacingOccurrences(of: "ё", with: "е").split { !$0.isLetter && !$0.isNumber && !"-#+".contains($0) }.filter { word in
+        TimePhrase.withoutMonths(question).replacingOccurrences(of: "ё", with: "е").split { !$0.isLetter && !$0.isNumber && !"-#+".contains($0) }.filter { word in
             // Короткие берём, только если это сокращение: UI, CSS, C++.
             word.count > 3 || isSolid(String(word)) || (word.count > 1 && word.contains { $0.isASCII && $0.isUppercase } && !word.contains { $0.isLowercase })
         }.map { $0.lowercased() }.filter { word in

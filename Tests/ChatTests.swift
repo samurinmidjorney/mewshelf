@@ -126,7 +126,7 @@ struct ChatTests {
     @Test func namesTheLanguageOfTheAnswer() {
         #expect(AppLanguage.forAnswer(to: ["Что нового?", "What did I save last month?"]) == "English")
         #expect(AppLanguage.forAnswer(to: ["Что у меня про шрифты?"]) == "Russian")
-        #expect(AppLanguage.forAnswer(to: ["Welche Lesezeichen habe ich über Schriften gespeichert?"]) == "the language of the question")
+        #expect(AppLanguage.forAnswer(to: ["Quali segnalibri ho salvato sui caratteri?"]) == "the language of the question")
     }
 
     @Test(arguments: [

@@ -29,11 +29,11 @@ struct Material: Codable, Hashable, Identifiable {
     init(kind: Kind, title: String, url: String = "") { (self.kind, self.title, self.url) = (kind, title, url) }
 
     private static let forms: [(Kind, String)] = [
-        (.link, #"ссылк|ссылок|адрес|линк|посиланн|link|\burls?\b|address|链接|网址|(?<!\p{L})(?:где|де|where)(?!\p{L})|哪里"#),
-        (.image, #"картин|изображен|фот(?:о|к)|скрин|иллюстрац|логотип|зображенн|світлин|image|picture|photo|screenshot|logo|图片|照片|截图|图像"#),
-        (.video, #"виде[оа]|ролик|трейлер|відео|video|trailer|视频"#),
-        (.file, #"файл|скача|загруз|архив|архів|завантаж|\bpdf\b|\bdmg\b|\bzip\b|download|\bfiles?\b|installer|文件|下载"#),
-        (.command, #"команд|установ|устанавл|инстал|інстал|встанов|command|install|命令|安装"#),
+        (.link, #"ссылк|ссылок|адрес|линк|посиланн|link|\burls?\b|address|链接|网址|(?<!\p{L})(?:где|де|where|d[oó]nde|wo|où|gde|liens?)(?!\p{L})|哪里|enlace|vínculo|direcci[oó]n|adres|verknüpfung"#),
+        (.image, #"картин|изображен|фот(?:о|к)|скрин|иллюстрац|логотип|зображенн|світлин|image|picture|photo|screenshot|logo|图片|照片|截图|图像|im[aá]gen|\bfoto|captura|ilustraci|\bbild|abbildung|\bslik"#),
+        (.video, #"виде[оа]|ролик|трейлер|відео|v[ií]d[eé]o|trailer|视频|tráiler|bande-annonce"#),
+        (.file, #"файл|скача|загруз|архив|архів|завантаж|\bpdf\b|\bdmg\b|\bzip\b|download|\bfiles?\b|installer|文件|下载|archivo|fichero|descarg|\bdatei|herunterlad|fichier|télécharg|\bfajl|datotek|preuzm|preuzim"#),
+        (.command, #"команд|установ|устанавл|инстал|інстал|встанов|comm?and|install|命令|安装|instal|befehl|\bkomand"#),
     ]
 
     private static func has(_ pattern: String, _ text: String) -> Bool { text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil }
@@ -43,10 +43,12 @@ struct Material: Codable, Hashable, Identifiable {
 
     /// «Дай ссылку на него»: нужна сама закладка, а не ссылки с её страницы.
     static func isPageItself(_ question: String) -> Bool {
-        asked(in: question) == [.link] && topic(question).isEmpty && !has(#"(?<!\p{L})(?:ссылки|ссылок|адреса|links|urls|addresses)(?!\p{L})|所有|哪些"#, question)
+        asked(in: question) == [.link] && topic(question).isEmpty && !has(#"(?<!\p{L})(?:ссылки|ссылок|адреса|links|urls|addresses|enlaces|vínculos|direcciones|adressen|liens|adresses|linkov[ei]|adrese)(?!\p{L})|所有|哪些"#, question)
     }
 
-    private static let polite = #"^(найди|покаж|пришл|скин|дай|есть|можеш|нужн|сайт|страниц|этом|этот|знайд|надішл|потрібн|сторінц|find|show|send|give|need|please|дать|отправ|кинь|github|gitlab|перв|втор|трет|четв|последн|перш|друг|останн|first|second|third|last|from|this|that|site|page|there)"#
+    private static let polite = #"^(найди|покаж|пришл|скин|дай|есть|можеш|нужн|сайт|страниц|этом|этот|знайд|надішл|потрібн|сторінц|find|show|send|give|need|please|дать|отправ|кинь|github|gitlab|перв|втор|трет|четв|последн|перш|друг|останн|first|second|third|last|from|this|that|site|page|there"#
+        + #"|busca|muéstr|muestr|envía|manda(?:me)?$|dame$|pása|puede|necesit|sitio|página|est[ea]$|primer|segund|tercer|últim|zeig|schick|gib(?:t|st)?$|kannst$|brauch|webs(?:ite|eite)|seite|diese|erste|zweite|dritte|letzte|bitte$"#
+        + #"|trouv|montr|envoi|donne|peux$|besoin$|cette$|premi[eè]r|deuxi|troisi|derni[eè]r|na[đd]i$|nadji$|prona[đd]|poka[žz]i|prika[žz]i|po[šs]alji|daj$|ima[šs]?$|mo[žz]e[šs]?$|treba$|sajt|stranic|ovom$|ovaj$|prv[aeiou]|drug[iu]$|tre[ćc]|poslednj)"#
 
     /// Чего именно ищут: «ссылку на установку» → «установк». Сами слова «ссылка» и «картинка» не помогают.
     static func topic(_ question: String) -> [String] {

@@ -431,7 +431,7 @@ final class Assistant {
     /// Просят повторить: тот же вопрос или «ещё раз».
     static func asksAgain(_ question: String, _ earlier: [String]) -> Bool {
         func plain(_ text: String) -> String { text.lowercased().filter { $0.isLetter || $0.isNumber } }
-        return earlier.map(plain).contains(plain(question)) || question.range(of: #"повтор|ещ[её] раз|ще раз|\brepeat|\bagain\b|再说|重复"#, options: [.regularExpression, .caseInsensitive]) != nil
+        return earlier.map(plain).contains(plain(question)) || question.range(of: #"повтор|ещ[её] раз|ще раз|\brepeat|\bagain\b|再说|重复|\brepite|\botra vez\b|\bde nuevo\b|\bwiederhol|\bnoch ?(?:ein)?mal\b|\brép[eéè]t|\bencore une fois|\bà nouveau\b|\bponovi|\bjo[šs] jednom|\bopet\b|\bponovo\b"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Убирает из начала ответа предложения, которые человек уже читал. Пусто, если нового нет совсем.
@@ -463,13 +463,13 @@ final class Assistant {
     /// Номера закладок человеку ни о чём не говорят: «[1]», «(Source 2)». Годы в скобках не трогаем.
     static func withoutNumbers(_ text: String, materials: [Material] = []) -> String {
         var text = text
-        if let pattern = try? NSRegularExpression(pattern: #"(?i)(?<!\p{L})(?:items?|materials?|матеріал\p{L}*|материал\p{L}*|材料) ?№?(\d+)"#) {
+        if let pattern = try? NSRegularExpression(pattern: #"(?i)(?<!\p{L})(?:items?|materials?|матеріал\p{L}*|материал\p{L}*|材料|elementos?|material(?:es|ien)|éléments?|elementi?|stavk[aeu]|materijal\p{L}*) ?№?(\d+)"#) {
             for match in pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).reversed() {
                 guard let range = Range(match.range, in: text), let digits = Range(match.range(at: 1), in: text), let n = Int(text[digits]), materials.indices.contains(n - 1) else { continue }
                 text.replaceSubrange(range, with: "«\(materials[n - 1].title.prefix(60))»")
             }
         }
-        return text.replacingOccurrences(of: #" ?(\[\d+(, ?\d+)*\]|\((?i:sources?|bookmarks?|источники?|джерел[оа]|закладк[аи]) ?№?\d+(, ?\d+)*\))"#, with: "", options: .regularExpression)
+        return text.replacingOccurrences(of: #" ?(\[\d+(, ?\d+)*\]|\((?i:sources?|bookmarks?|источники?|джерел[оа]|закладк[аи]|fuentes?|marcador(?:es)?|quellen?|lesezeichen|signets?|izvor[ia]?|obeleživač[ia]?) ?№?\d+(, ?\d+)*\))"#, with: "", options: .regularExpression)
     }
 
     static func isCut(_ text: String) -> Bool {

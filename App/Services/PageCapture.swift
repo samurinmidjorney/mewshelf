@@ -97,7 +97,7 @@ final class PageCapture: NSObject, WKNavigationDelegate {
     private func materials() async -> [Material] { ((try? await script(Self.materials, seconds: 4) as? [[String]]) ?? []).compactMap { Material($0) } }
 
     private static func isRobotCheck(_ title: String) -> Bool {
-        title.range(of: "^(just a moment|attention required|access denied|один момент|зачекайте|трохи зачекайте|请稍候|verifying you are human|vercel security checkpoint)", options: [.regularExpression, .caseInsensitive]) != nil
+        title.range(of: "^(just a moment|attention required|access denied|один момент|зачекайте|трохи зачекайте|请稍候|verifying you are human|vercel security checkpoint|nur einen moment|einen moment, bitte|samo trenutak|un (momento|instant)( por favor)?(…|\\.\\.\\.)?$)", options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// Вся страница целиком в PDF. Сначала прокручиваем, чтобы подгрузились картинки ниже первого экрана.
@@ -251,7 +251,7 @@ final class PageCapture: NSObject, WKNavigationDelegate {
     const known = ['#onetrust-reject-all-handler', '#CybotCookiebotDialogBodyButtonDecline', '#didomi-notice-disagree-button',
       '.fc-cta-do-not-consent', '[data-testid="uc-deny-all-button"]', '.cky-btn-reject', '.cc-deny', '#axeptio_btn_dismiss',
       '.osano-cm-denyAll', '[data-cookiefirst-action="reject"]', '.iubenda-cs-reject-btn', '#truste-consent-required'];
-    const words = /^(reject( all)?( cookies)?|decline( all)?( cookies)?|deny( all)?|refuse( all)?|(accept |use )?(only )?(necessary|essential)( cookies)?( only)?|no,? thanks|отклонить( все)?|отказаться|только необходимые|відхилити( все| всі)?|лише необхідні|全部拒绝|拒绝(全部|所有)?|仅(限)?必要( ?cookie)?|alle ablehnen|ablehnen|tout refuser|refuser|rechazar( todo)?)$/i;
+    const words = /^(reject( all)?( cookies)?|decline( all)?( cookies)?|deny( all)?|refuse( all)?|(accept |use )?(only )?(necessary|essential)( cookies)?( only)?|no,? thanks|отклонить( все)?|отказаться|только необходимые|відхилити( все| всі)?|лише необхідні|全部拒绝|拒绝(全部|所有)?|仅(限)?必要( ?cookie)?|alle ablehnen|ablehnen|nur (notwendige|erforderliche|essenzielle)( cookies)?|tout refuser|refuser( tout)?|continuer sans accepter|rechazar( tod[oa]s?| cookies)?|s[oó]lo (las )?necesarias|odbij( sve)?|samo neophodn[ei]( kolačić[ei])?)$/i;
     let button = known.map(s => document.querySelector(s)).find(e => e && seen(e));
     if (!button) button = [...document.querySelectorAll('button, [role=button], a')].find(e => words.test((e.innerText || '').trim()) && seen(e));
     if (button && !(button.tagName === 'A' && button.href && !button.getAttribute('href').startsWith('#'))) { button.click(); await new Promise(r => setTimeout(r, 500)); }

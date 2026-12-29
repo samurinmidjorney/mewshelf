@@ -5,6 +5,9 @@ nonisolated enum SpeechText {
     /// Языки, которые понимает диктовка в Mewshelf.
     static let languages = ["en", "ru", "uk", "zh"]
 
+    /// Языка Mewshelf диктовка не знает. Об этом говорим до скачивания модели.
+    static func isForeign(_ app: String) -> Bool { !languages.contains { app.lowercased().hasPrefix($0) } }
+
     /// На каких языках человек может говорить: языки системы, раскладки клавиатуры и язык Mewshelf. Чем их меньше, тем реже русский путается с украинским.
     static func spoken(system: [String], keyboards: [String], app: String) -> [String] {
         var found: [String] = []
