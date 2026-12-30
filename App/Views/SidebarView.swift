@@ -12,6 +12,7 @@ struct SidebarView: View {
     @Environment(\.openSettings) private var openSettings
     @AppStorage("theme") private var theme = "system"
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var allTags = false
 
     var body: some View {
@@ -22,7 +23,9 @@ struct SidebarView: View {
                 // Заголовки разделов остаются сверху при прокрутке: длинный список можно свернуть с любого места.
                 LazyVStack(alignment: .leading, spacing: 0, pinnedViews: .sectionHeaders) {
                     SidebarRow(icon: "bookmark", title: tr("Все"), count: library.bookmarks.count, scope: .all)
-                    SidebarRow(icon: "inbox", title: tr("Без папки"), count: library.unsortedCount, scope: .unsorted, drop: { items in
+                    SidebarRow(icon: "inbox", title: tr("Без папки"), count: library.unsortedCount, scope: .unsorted, takes: { item in
+                        if case .folder = item { false } else if case .tag = item { false } else { true }
+                    }, drop: { items in
                         for case .bookmarks(let ids, _) in items { library.move(ids, to: nil) }
                         add(items)
                     })
@@ -54,7 +57,7 @@ struct SidebarView: View {
                             } label: { Icon("plus").foregroundStyle(Color.ink2).frame(width: 24, height: 24).contentShape(.rect) }
                                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize().tip(tr("Новая папка")).accessibilityLabel("Новая папка")
                         } drop: { items in
-                            for case .folder(let id) in items { library.placeFolder(id, into: nil, before: library.folders.first { $0.parentID == nil && $0.id != id }?.id) }
+                            for case .folder(let id) in items { glide { library.placeFolder(id, into: nil, before: library.folders.first { $0.parentID == nil && $0.id != id }?.id) } }
                             add(items)
                         }
                     }
@@ -122,7 +125,14 @@ struct SidebarView: View {
 
     private func tagRow(_ row: TagRow) -> some View {
         SidebarRow(icon: "hash", title: TagTools.name(row.tag), count: row.count, scope: .tag(row.tag), depth: row.depth,
-                   isOpen: row.hasChildren ? state.expanded.contains("#" + row.tag) : nil, toggle: { state.expanded.formSymmetricDifference(["#" + row.tag]) }) { items in
+                   isOpen: row.hasChildren ? state.expanded.contains("#" + row.tag) : nil, toggle: { state.expanded.formSymmetricDifference(["#" + row.tag]) }, takes: { item in
+            // Тег нельзя вложить в него самого и в то, что внутри него.
+            switch item {
+            case .folder: false
+            case .tag(let tag): !TagTools.isInside(row.tag, tag)
+            default: true
+            }
+        }) { items in
             for item in items {
                 switch item {
                 case .bookmarks(let ids, _): library.addTags([row.tag], to: ids)
@@ -145,7 +155,7 @@ struct SidebarView: View {
     }
 
     private func nest(_ tag: String, under parent: String?) {
-        if let new = library.nestTag(tag, under: parent) { state.follow(tag, to: new) }
+        glide { if let new = library.nestTag(tag, under: parent) { state.follow(tag, to: new) } }
     }
 
     /// Ссылка, которую бросили из браузера.
@@ -163,14 +173,17 @@ struct SidebarView: View {
         // Закрытую паролем папку сначала нужно открыть: показываем, где ввести пароль.
         if case .into(let id) = place, library.folder(id)?.isLocked == true, !library.isOpen(id) { state.scope = .folder(id) }
         switch (item, place) {
-        case (.folder(let id), .into(let parent)): library.moveFolder(id, into: parent); state.expanded.insert(parent)
-        case (.folder(let id), .line(let parent, let next, _, _)): library.placeFolder(id, into: parent, before: next)
+        case (.folder(let id), .into(let parent)): glide { library.moveFolder(id, into: parent); state.expanded.insert(parent) }
+        case (.folder(let id), .line(let parent, let next, _, _)): glide { library.placeFolder(id, into: parent, before: next) }
         // С зажатой клавишей ⌥ закладка остаётся и в прежней папке, как файлы в Finder.
         case (.bookmarks(let ids, _), .into(let id)): if NSEvent.modifierFlags.contains(.option) { library.addFolder(id, to: ids) } else { library.move(ids, to: id, from: state.folderID) }
         case (.link(let url), .into(let id)): if !url.isFileURL { library.add([url.absoluteString], folderID: id) }
         default: break
         }
     }
+
+    /// Строки доезжают до новых мест, а не перескакивают: видно, что куда встало.
+    private func glide(_ change: () -> Void) { withAnimation(reduceMotion ? nil : .snappy(duration: 0.2), change) }
 
     private func folderRow(_ row: FolderRow) -> some View {
         let folder = row.folder, open = state.expanded.contains(folder.id)
@@ -202,10 +215,10 @@ private struct SidebarHeader<Action: View>: View {
     let drop: ([DragItem]) -> Void
     @Environment(AppState.self) private var state
     @State private var hovering = false
-    @State private var targeted = false
+    @State private var spot = DropSpot<Bool>()
 
     var body: some View {
-        let isFolded = state.isFolded(section)
+        let isFolded = state.isFolded(section), targeted = spot.place != nil
         HStack(spacing: 0) {
             Button { state.fold(section, !isFolded) } label: {
                 HStack(spacing: Space.xs) {
@@ -223,7 +236,7 @@ private struct SidebarHeader<Action: View>: View {
             action
         }
         .padding(.trailing, Space.xs).frame(height: 24).background(Color.window).contentShape(.rect)
-        .dropDestination(for: DragItem.self) { items, _ in drop(items); return true } isTargeted: { targeted = $0 }
+        .dropZone(spot) { _, _ in true } drop: { items, _ in drop(items) }
         .task(id: targeted) {
             guard targeted, isFolded else { return }
             try? await Task.sleep(for: .seconds(0.8))
@@ -284,11 +297,12 @@ private struct ColorChoices: View {
 /// Принимает папки, закладки и ссылки. Папку можно и вложить, и поставить на линию между соседями.
 private struct FolderDropTarget: ViewModifier {
     let index: Int, rows: [FolderRow]
-    let drop: @MainActor (DragItem, FolderDrop) -> Void
+    let drop: (DragItem, FolderDrop) -> Void
     @Environment(Library.self) private var library
     @Environment(AppState.self) private var state
-    @State private var place: FolderDrop?
+    @State private var spot = DropSpot<FolderDrop>()
 
+    private var place: FolderDrop? { spot.place }
     private var isInto: Bool { if case .into = place { true } else { false } }
 
     func body(content: Content) -> some View {
@@ -301,12 +315,12 @@ private struct FolderDropTarget: ViewModifier {
                         Capsule().fill(Color.ink).frame(height: 2)
                     }
                     .padding(.leading, FolderDrop.inset + CGFloat(depth) * FolderDrop.indent - Space.xs).padding(.trailing, FolderDrop.inset)
-                    // Линия стоит ровно посередине между двумя строками.
-                    .offset(y: isAbove ? -Space.xs : FolderDrop.height - Space.xs)
+                    // Линия стоит ровно посередине между двумя строками. Над самой первой она чуть ниже: выше её закрывает заголовок раздела.
+                    .offset(y: isAbove ? (index == 0 ? 0 : -Space.xs) : FolderDrop.height - Space.xs)
                     .allowsHitTesting(false)
                 }
             }
-            .onDrop(of: [.mewshelfItem, .url], delegate: Delegate(place: $place, find: find, drop: drop))
+            .dropZone(spot, find: find) { items, place in for item in items { drop(item, place) } }
             // Закрытая папка раскроется, если подержать над ней: так можно попасть и вглубь.
             .task(id: place) {
                 guard case .into(let id) = place, rows[index].hasChildren, !state.expanded.contains(id) else { return }
@@ -315,51 +329,18 @@ private struct FolderDropTarget: ViewModifier {
             }
     }
 
-    private func find(_ info: DropInfo) -> FolderDrop? {
+    private func find(_ item: DragItem?, at point: CGPoint) -> FolderDrop? {
         guard rows.indices.contains(index) else { return nil }
-        // Из других программ сюда приходят только ссылки.
-        let item = info.hasItemsConforming(to: [.mewshelfItem]) ? DragItem.lifted : nil
         guard case .folder(let id) = item else {
             if case .tag = item { return nil }
             return rows[index].folder.isSmart ? nil : .into(rows[index].folder.id)
         }
-        guard let place = FolderDrop.place(info.location, over: index, in: rows) else { return nil }
+        guard let place = FolderDrop.place(point, over: index, in: rows) else { return nil }
         // Папку нельзя положить в неё саму или в то, что лежит внутри неё.
         let inner = library.subtree(id)
         switch place {
         case .into(let parent): return inner.contains(parent) ? nil : place
         case .line(let parent, let next, _, _): return next == id || parent.map(inner.contains) == true ? nil : place
-        }
-    }
-
-    private struct Delegate: DropDelegate {
-        @Binding var place: FolderDrop?
-        let find: (DropInfo) -> FolderDrop?
-        let drop: @MainActor (DragItem, FolderDrop) -> Void
-
-        func dropEntered(info: DropInfo) { place = find(info) }
-        func dropExited(info: DropInfo) { place = nil }
-        func dropUpdated(info: DropInfo) -> DropProposal? {
-            let new = find(info)
-            if place != new { place = new }
-            return DropProposal(operation: new == nil ? .forbidden : info.hasItemsConforming(to: [.mewshelfItem]) ? .move : .copy)
-        }
-        func performDrop(info: DropInfo) -> Bool {
-            let target = find(info), drop = drop
-            place = nil
-            guard let target else { return false }
-            if info.hasItemsConforming(to: [.mewshelfItem]) {
-                guard let item = DragItem.lifted else { return false }
-                drop(item, target)
-                return true
-            }
-            for provider in info.itemProviders(for: [.url]) {
-                _ = provider.loadTransferable(type: URL.self) { result in
-                    guard case .success(let url) = result else { return }
-                    Task { @MainActor in drop(.link(url), target) }
-                }
-            }
-            return true
         }
     }
 }
@@ -370,11 +351,13 @@ struct SidebarRow: View {
     var folder: Folder?
     var isOpen: Bool?
     var toggle: () -> Void = {}
+    /// Что сюда можно положить. Ссылка из другой программы приходит как nil.
+    var takes: (DragItem?) -> Bool = { _ in true }
     var drop: (([DragItem]) -> Void)?
     @Environment(AppState.self) private var state
     @Environment(Library.self) private var library
     @State private var hovering = false
-    @State private var targeted = false
+    @State private var spot = DropSpot<Bool>()
 
     @Environment(\.sidebarWidth) private var width
 
@@ -386,7 +369,7 @@ struct SidebarRow: View {
     }
 
     var body: some View {
-        let selected = state.scope == scope
+        let selected = state.scope == scope, targeted = spot.place != nil
         Button { state.scope = scope } label: {
             HStack(spacing: Space.s) {
                 if let folder { FolderMark(folder, plain: selected ? .ink : .ink2) } else { Icon(icon).foregroundStyle(selected ? Color.ink : .ink2) }
@@ -418,14 +401,14 @@ struct SidebarRow: View {
             }
         }
         .onHover { hovering = $0 }
-        .modifier(DropModifier(targeted: $targeted, action: drop))
+        .modifier(DropModifier(spot: spot, takes: takes, action: drop))
     }
 
     private struct DropModifier: ViewModifier {
-        @Binding var targeted: Bool
+        let spot: DropSpot<Bool>, takes: (DragItem?) -> Bool
         let action: (([DragItem]) -> Void)?
         func body(content: Content) -> some View {
-            if let action { content.dropDestination(for: DragItem.self) { items, _ in action(items); return true } isTargeted: { targeted = $0 } }
+            if let action { content.dropZone(spot) { item, _ in takes(item) ? true : nil } drop: { items, _ in action(items) } }
             else { content }
         }
     }

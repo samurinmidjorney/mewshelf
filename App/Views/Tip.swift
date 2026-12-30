@@ -80,6 +80,9 @@ final class TipPanel {
     func change(_ view: TipArea.Tracker) { if view === current { hide() } }
 
     private func choose() {
+        // При перетаскивании macOS не сообщает, что курсор ушёл. Вид, над которым его давно нет, не в счёт.
+        let mouse = NSEvent.mouseLocation
+        under.removeAll { $0.place?.insetBy(dx: -1, dy: -1).contains(mouse) != true }
         let best = under.filter { !$0.text.isEmpty }.min { $0.area < $1.area }
         guard best !== current else { return }
         hide()
